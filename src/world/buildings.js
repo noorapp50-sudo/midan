@@ -187,8 +187,8 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
       const [ux, uz] = local(cx, cz, ry, lx, d / 2 + 0.012);
       col.surrounds.push({ m: mat(ux, y, uz, ry, winSpec.w * jitter * 1.16, winSpec.h * jitter * 1.13, 1), c: color.clone().multiplyScalar(0.72) });
 
-      // balcony per building style
-      if (btype !== 'none') {
+      // balcony per building style (كل دور تاني بس: نص عدد البلكونات، مشهد طبيعي وأخف)
+      if (btype !== 'none' && (f % 2 === 0 || btype === 'french')) {
         const [bx, bz] = local(cx, cz, ry, lx, d / 2 + (btype === 'french' ? 0.22 : 0.52));
         const bw = Math.min(winSpec.w + 1.0, colStep * 0.96) * rnd(0.82, 1.0);
         const yb = btype === 'french' ? y - 0.5 : y - 1.05;

@@ -43,7 +43,7 @@ function palmGeo() {
   for (let i = 0; i < seg; i++) {
     const r0 = 0.31 - i * 0.021;
     const r1 = 0.31 - (i + 1) * 0.021;
-    const c = new THREE.CylinderGeometry(Math.max(0.11, r1), r0, H, 7);
+    const c = new THREE.CylinderGeometry(Math.max(0.11, r1), r0, H, 6);
     c.translate(Math.sin(i * 0.42) * 0.11, H * 0.5 + i * H, Math.cos(i * 0.42) * 0.05);
     trunkParts.push(c);
   }
@@ -53,20 +53,20 @@ function palmGeo() {
   trunkParts.push(fl);
   const top = seg * H;
   // حلقات بارزة على الجذع تكسر السيلويت (آثار قواعد السعف القديمة)
-  for (let i = 1; i < 13; i++) {
-    const y = i * (top / 13);
+  for (let i = 1; i < 8; i++) {
+    const y = i * (top / 8);
     const rr = 0.31 - (y / top) * 0.19;
-    const ringG = new THREE.CylinderGeometry(rr + 0.035, rr + 0.045, 0.055, 6);
+    const ringG = new THREE.CylinderGeometry(rr + 0.035, rr + 0.045, 0.06, 5);
     ringG.translate(Math.sin((y / H) * 0.42) * 0.11, y, Math.cos((y / H) * 0.42) * 0.05);
     trunkParts.push(ringG);
   }
 
   const frondParts = [];
-  const N = 16;
+  const N = 12;
   for (let f = 0; f < N; f++) {
     const a = (f / N) * Math.PI * 2 + rnd(-0.12, 0.12);
     const len = 2.2 + Math.random() * 0.7;
-    const g = new THREE.PlaneGeometry(len, 0.46, 5, 1);
+    const g = new THREE.PlaneGeometry(len, 0.46, 4, 1);
     const pos = g.attributes.position;
     const droop = 1.1 + Math.random() * 1.5;
     const twist = rnd(-0.3, 0.3);
@@ -85,10 +85,10 @@ function palmGeo() {
     frondParts.push(g);
   }
   // حلقة تانية أقصر ومتدلية أكتر
-  for (let f = 0; f < 9; f++) {
+  for (let f = 0; f < 7; f++) {
     const a = (f / 11) * Math.PI * 2 + 0.3 + rnd(-0.15, 0.15);
     const len = 1.4 + Math.random() * 0.6;
-    const g = new THREE.PlaneGeometry(len, 0.42, 4, 1);
+    const g = new THREE.PlaneGeometry(len, 0.42, 3, 1);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;
