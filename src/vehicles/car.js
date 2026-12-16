@@ -417,15 +417,17 @@ export class Car {
     if (this.camMode === 2) {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
-      const localOff = new THREE.Vector3(-0.36, still ? 1.20 : 1.24, still ? -0.30 : -0.50);
+      // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
+      const localOff = new THREE.Vector3(-0.36, still ? 1.12 : 1.15, still ? -0.08 : -0.25);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
-      camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
+      // snap: a lerped camera trails the moving car and ends up outside the cabin
+      camera.position.copy(desired);
       const targetQuat = new THREE.Quaternion();
       const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
       targetQuat.setFromRotationMatrix(m);
-      camera.quaternion.slerp(targetQuat, 1 - Math.pow(0.00002, dt));
+      camera.quaternion.slerp(targetQuat, 1 - Math.pow(0.00001, dt));
       camera.fov = lerp(camera.fov, 78, 0.1);
       camera.updateProjectionMatrix();
       return;
