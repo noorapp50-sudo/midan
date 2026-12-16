@@ -87,14 +87,14 @@ export class Engine {
     const sun = new THREE.DirectionalLight(0xffcf94, 2.6);
     sun.position.copy(this.sunDir).multiplyScalar(120);
     sun.castShadow = true;
-    const s = 42;
+    const s = 30;
     sun.shadow.camera.left = -s;
     sun.shadow.camera.right = s;
     sun.shadow.camera.top = s;
     sun.shadow.camera.bottom = -s;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 260;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.05;
     this.sun = sun;

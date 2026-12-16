@@ -201,7 +201,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
 
     m.traverse((o) => {
       if (!o.isMesh) return;
-      o.castShadow = true;
+      o.castShadow = false;   // المشاة مش بيلقوا ظل — باس الظل بيضاعف تكلفتهم
       o.receiveShadow = false;
       o.frustumCulled = true;
       if (!o.material) return;
