@@ -100,7 +100,7 @@ def mathutils_matrix(rx, ry, rz):
 # ---------------- body (nose towards -Y) ----------------
 box('body_lower', (0, 0.05, 0.62), (1.80, 4.30, 0.54), PAINT, 0.07, endtaper=(0.93, 0.95), seg=3)
 box('hood', (0, -1.42, 0.89), (1.68, 1.55, 0.15), PAINT, 0.06, endtaper=(0.95, 1.0), seg=3)
-box('trunk', (0, 1.86, 0.90), (1.64, 0.70, 0.14), PAINT, 0.06, endtaper=(1.0, 0.95), seg=3)
+box('trunk', (0, 1.62, 0.90), (1.66, 1.34, 0.14), PAINT, 0.06, endtaper=(1.0, 0.95), seg=3)
 box('skirt', (0, 0.05, 0.40), (1.84, 4.10, 0.16), PAINT2, 0.03)
 
 # greenhouse: glass shell + pillars + roof
@@ -131,7 +131,7 @@ box('door_line_r', (0.90, 0.10, 0.72), (0.03, 0.02, 0.62), PAINT2, 0.0)
 # wheels: عجلة = Empty باسم Wheel_F_L وابنها الإطار والجنط (اللعبة بتلف الأب)
 for sx in (-1, 1):
     for sy, name, fb in ((-1.42, 'f', 'P'), (1.42, 'r', 'T')):
-        side = 'L' if sx < 0 else 'P'
+        side = 'Z' if sx < 0 else 'P'
         emp = bpy.data.objects.new('Wheel_%s_%s' % (fb, side), None)
         emp.empty_display_size = 0.2
         emp.location = (sx * 0.84, sy, 0.35)
