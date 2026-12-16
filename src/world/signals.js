@@ -34,17 +34,23 @@ export function createSignals(scene) {
     ];
     for (const p of poles) {
       const c = Math.cos(p.ry), s = Math.sin(p.ry);
-      // اللمبات على وشّ صندوق الإشارة: أحمر فوق، أصفر وسط، أخضر تحت
-      const rows = [[5.36, 0], [5.0, 1], [4.64, 2]];
-      for (const [y, state] of rows) {
-        const lz = 0.40, lx = 0;
-        const wx = p.x + lx * c + lz * s;
-        const wz = p.z - lx * s + lz * c;
-        e.set(0, p.ry, 0);
-        q.setFromEuler(e);
-        v.set(wx, y, wz);
-        m.compose(v, q, one);
-        buckets[p.axis][state].push(m.clone());
+      // لمبات على الصندوق اللي على العمود + الصندوق التاني اللي على دراع الإشارة
+      // الاتنين بنفس الترتيب: أحمر فوق، أصفر وسط، أخضر تحت
+      const heads = [
+        { lz: 0.40, rows: [[5.36, 0], [5.0, 1], [4.64, 2]] },
+        { lz: 3.32, rows: [[5.33, 0], [5.0, 1], [4.67, 2]] },
+      ];
+      for (const h of heads) {
+        for (const [y, state] of h.rows) {
+          const lz = h.lz, lx = 0;
+          const wx = p.x + lx * c + lz * s;
+          const wz = p.z - lx * s + lz * c;
+          e.set(0, p.ry, 0);
+          q.setFromEuler(e);
+          v.set(wx, y, wz);
+          m.compose(v, q, one);
+          buckets[p.axis][state].push(m.clone());
+        }
       }
     }
   }
