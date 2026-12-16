@@ -216,8 +216,8 @@ export function buildCarModel(opts = {}) {
     pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);          // C
   } else {
     // ڤان: زجاج أمامي مايل + شباكين على كل جنب بينهم عمود B + شبابيك على الباب الخلفي
-    const ws = box(0.05, 0.58, D.width - 0.34, M.glass, 1.03, 1.30, 0, 'windscreen');
-    ws.rotation.z = 0.32;
+    // زجاج أمامي رأسي ملزوق على وش المقدمة (الميل كان بيطلّع مثلث غاطس في السقف)
+    box(0.04, 0.50, D.width - 0.34, M.glass, 0.885, 1.31, 0, 'windscreen');
     for (const sx of [-1, 1]) {
       // الشباك على سطح البودي نفسه (كان مدفون جوّاه فمكانش بيبان)
       box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 0.006), 1.30, 0.30, 'van-window-f');
@@ -239,9 +239,10 @@ export function buildCarModel(opts = {}) {
     box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 0.008), 0.87, -0.62, 'handle');
 
     // مرايا: عمود رفيع + راس بجسم (أعلى في الڤان عند عمود A)
-    const mirY = kind === 'van' ? 1.44 : 1.00;
-    box(0.10, 0.022, 0.022, M.dark, sx * (halfW + 0.035), mirY, 0.88, 'mirror-stalk');
-    const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.10), mirY, 0.85, 'mirror');
+    const mirY = kind === 'van' ? 1.42 : 1.00;
+    const stalkL = kind === 'van' ? 0.06 : 0.10;
+    box(stalkL, 0.022, 0.022, M.dark, sx * (halfW + 0.03), mirY, 0.88, 'mirror-stalk');
+    const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.03 + stalkL / 2), mirY, 0.85, 'mirror');
     head.rotation.y = sx * 0.18;
 
     // كشافات وإشارات قدام

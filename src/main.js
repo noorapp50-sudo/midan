@@ -256,6 +256,20 @@ async function main() {
   if (svcGroup) {
     try { mergeStaticMeshes(svcGroup); } catch (e) { console.warn('merge services', e); }
   }
+  // المحلات: الدمج جوّه كل خلية على حدة عشان الـ LOD بالمسافة يفضل شغال
+  const shopCells = engine.scene.getObjectByName('shops');
+  if (shopCells) {
+    let shopBefore = 0, shopAfter = 0;
+    for (const cell of shopCells.children.slice()) {
+      if (!cell.isGroup) continue;
+      let n = 0; cell.traverse((o) => { if (o.isMesh || o.isInstancedMesh) n++; });
+      shopBefore += n;
+      try { mergeStaticMeshes(cell); } catch (e) { /* سيب الخلية زي ما هي */ }
+      let m = 0; cell.traverse((o) => { if (o.isMesh || o.isInstancedMesh) m++; });
+      shopAfter += m;
+    }
+    if (typeof window !== 'undefined') window.__shopMerge = { shopBefore, shopAfter };
+  }
   const shopsGroup = engine.scene.getObjectByName('shops');
   const winMats = (engine.scene.getObjectByName('buildings') || {}).userData?.windowMats || [];
   const carMats = [];
