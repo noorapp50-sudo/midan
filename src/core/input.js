@@ -1,7 +1,10 @@
 export class Input {
   constructor() {
     this.keys = new Set();
-    this.touch = { left: false, right: false, gas: false, brake: false };
+    this.touch = { left: false, right: false, gas: false, brake: false, hand: false };
+    this.tilt = 0;
+    this.tiltOn = false;
+    this.tiltDead = 0.10;
     this.events = [];
 
     window.addEventListener('keydown', (e) => {
@@ -26,6 +29,24 @@ export class Input {
 
     const camBtn = document.getElementById('btn-cam');
     if (camBtn) camBtn.addEventListener('click', () => this.events.push('camera'));
+    const tiltBtn = document.getElementById('btn-tilt');
+    if (tiltBtn) tiltBtn.addEventListener('click', () => this.events.push('tilt'));
+
+    // تحكم بالميلان: بنقرا جاما الجهاز ونحوّلها لزاوية دركسيون
+    this._onOrient = (e) => {
+      if (!this.tiltOn) return;
+      let g = (typeof e.gamma === 'number') ? e.gamma : 0;
+      if (e.screenOrientation && typeof e.screenOrientation.angle === 'number') {
+        const a = e.screenOrientation.angle;
+        if (a === 90) g = -g;
+      }
+      const dead = 3.5;
+      const max = 26;
+      let v = 0;
+      if (Math.abs(g) > dead) v = (g - Math.sign(g) * dead) / (max - dead);
+      this.tilt = Math.max(-1, Math.min(1, v));
+    };
+    window.addEventListener('deviceorientation', this._onOrient);
   }
 
   get throttle() {
@@ -40,10 +61,30 @@ export class Input {
     const k = this.keys;
     const left = k.has('a') || k.has('arrowleft') || this.touch.left;
     const right = k.has('d') || k.has('arrowright') || this.touch.right;
-    return (left ? 1 : 0) - (right ? 1 : 0);
+    const keys = (left ? 1 : 0) - (right ? 1 : 0);
+    if (this.tiltOn && Math.abs(this.tilt) > 0.06) return -this.tilt;
+    return keys;
   }
   get handbrake() {
-    return this.keys.has(' ');
+    return this.keys.has(' ') || this.touch.hand;
+  }
+  async enableTilt() {
+    try {
+      const D = window.DeviceOrientationEvent;
+      if (!D) return 'unsupported';
+      if (typeof D.requestPermission === 'function') {
+        const r = await D.requestPermission();
+        if (r !== 'granted') return 'denied';
+      }
+      this.tiltOn = true;
+      return 'on';
+    } catch (e) {
+      return 'error';
+    }
+  }
+  disableTilt() {
+    this.tiltOn = false;
+    this.tilt = 0;
   }
 
   drain() {

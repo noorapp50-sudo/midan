@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1797440817">
+<link rel="stylesheet" href="style.css?v=1797441225">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -27,6 +27,7 @@
   <div class="top">
     <div class="pill" id="money">٠ ج.م</div>
     <button class="pill install hidden" id="btn-install">ثبّت اللعبة</button>
+    <button class="icon-btn" id="btn-tilt" title="تحكم بالميلان">ميل</button>
     <button class="icon-btn" id="btn-cam" title="كاميرا">C</button>
   </div>
   <div class="mission-line" id="mission">مدينة مفتوحة — اتفسح براحتك</div>
@@ -45,6 +46,7 @@
       <button class="tbtn steer" data-k="right"><b>▶</b><span>يمين</span></button>
     </div>
     <div class="pedals">
+      <button class="tbtn hand" data-k="hand"><b>P</b><span>هاند</span></button>
       <button class="tbtn brake" data-k="brake"><b>■</b><span>فرامل</span></button>
       <button class="tbtn gas" data-k="gas"><b>▲</b><span>بنزين</span></button>
     </div>
@@ -85,6 +87,6 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
   }
 })();
 </script>
-<script src="game.js?v=1797440817"></script>
+<script src="game.js?v=1797441225"></script>
 </body>
 </html>

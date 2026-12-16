@@ -124,6 +124,7 @@ async function main() {
 
   // ---------- hud ----------
   const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
+  const tiltBtn = document.getElementById('btn-tilt');
 
   // ---------- عدّاد دائري (سرعة + آر بي إم) وخريطة مصغّرة ----------
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -319,6 +320,15 @@ async function main() {
         camEl.textContent = 'كاميرا: ' + car.camModes[car.camMode];
       }
       if (ev === 'reset') car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
+      if (ev === 'tilt') {
+        if (input.tiltOn) { input.disableTilt(); if (tiltBtn) tiltBtn.classList.remove('on'); }
+        else {
+          input.enableTilt().then((r) => {
+            if (r === 'on' && tiltBtn) tiltBtn.classList.add('on');
+            else if (tiltBtn) tiltBtn.textContent = r === 'denied' ? 'مرفوض' : 'مش مدعوم';
+          });
+        }
+      }
     }
     if (traffic) {
       try { traffic.update(dt, car.pos); } catch (e) { console.warn('traffic update', e); traffic = null; }
