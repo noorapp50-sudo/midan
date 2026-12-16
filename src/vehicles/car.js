@@ -185,12 +185,12 @@ export class Car {
       const nm = (m.name || '').toLowerCase();
       if (/glass|steclo|window/.test(nm)) {
         m.transparent = true;
-        m.opacity = 0.42;
-        m.roughness = 0.06;
-        m.metalness = 0.25;
-        m.color = new THREE.Color(0xa8c0cc);
-        m.metalness = 0.08;
+        m.opacity = 0.30;
+        m.roughness = 0.04;
+        m.color = new THREE.Color(0xd2e2ec);
+        m.metalness = 0.05;
         m.depthWrite = false;
+        m.side = THREE.DoubleSide;
       } else if (/hrom|chrome/.test(nm)) {
         m.roughness = 0.3;
         m.metalness = 0.35;
@@ -217,7 +217,36 @@ export class Car {
 
     const root = new THREE.Group();
     root.add(inner);
-    return { root, model, parts, inner };
+
+    // ضوء داخلي خفيف عشان التابلوه والكونسول يبانوا
+    const cabinLight = new THREE.PointLight(0xffe9d0, 1.6, 3.6, 2);
+    cabinLight.position.set(0, 1.72, -0.05);
+    root.add(cabinLight);
+    const cabinLight2 = new THREE.PointLight(0xfff2e0, 0.9, 2.6, 2);
+    cabinLight2.position.set(0, 1.28, 0.55);
+    root.add(cabinLight2);
+
+    // ظل تلامس تحت العربية
+    const sc = document.createElement('canvas');
+    sc.width = 128; sc.height = 64;
+    const sx = sc.getContext('2d');
+    const grd = sx.createRadialGradient(64, 32, 4, 64, 32, 62);
+    grd.addColorStop(0, 'rgba(0,0,0,0.72)');
+    grd.addColorStop(0.55, 'rgba(0,0,0,0.42)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    sx.fillStyle = grd;
+    sx.fillRect(0, 0, 128, 64);
+    const st = new THREE.CanvasTexture(sc);
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.35, 5.0),
+      new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.9 }),
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0.035;
+    shadowPlane.renderOrder = 2;
+    root.add(shadowPlane);
+
+    return { root, model, parts, inner, cabinLight };
   }
 
   attach(scene) { scene.add(this.root); }
@@ -351,9 +380,9 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(-0.36, 1.20, -0.10);
+      const localOff = new THREE.Vector3(-0.38, 1.30, -0.26);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
-      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.08, 0));
+      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.14, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
       const targetQuat = new THREE.Quaternion();
       const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
