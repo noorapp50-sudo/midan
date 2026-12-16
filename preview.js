@@ -15470,7 +15470,7 @@
      * @param {number} [tubularSegments=48] - The number of tubular segments.
      * @param {number} [arc=Math.PI*2] - Central angle in radians.
      */
-    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2) {
+    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc2 = Math.PI * 2) {
       super();
       this.type = "TorusGeometry";
       this.parameters = {
@@ -15478,7 +15478,7 @@
         tube,
         radialSegments,
         tubularSegments,
-        arc
+        arc: arc2
       };
       radialSegments = Math.floor(radialSegments);
       tubularSegments = Math.floor(tubularSegments);
@@ -15491,7 +15491,7 @@
       const normal = new Vector3();
       for (let j = 0; j <= radialSegments; j++) {
         for (let i = 0; i <= tubularSegments; i++) {
-          const u = i / tubularSegments * arc;
+          const u = i / tubularSegments * arc2;
           const v = j / radialSegments * Math.PI * 2;
           vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
           vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
@@ -29926,44 +29926,51 @@ void main() {
     wheelD: 0.65,
     wheelW: 0.22
   };
-  function arcPoints(cz, cy, r, from, to, steps = 10) {
+  var SILL_Y = 0.2;
+  var ARCH_Y = 0.33;
+  function arc(cx, cy, r, a0, a1, steps = 12) {
     const out = [];
     for (let i = 0; i <= steps; i++) {
-      const a = from + (to - from) * (i / steps);
-      out.push([cz + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      const a = a0 + (a1 - a0) * (i / steps);
+      out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
     }
     return out;
   }
   function bodyProfile(D) {
     const halfL = D.len / 2;
     const axle = D.wheelbase / 2;
-    const sill = 0.34;
-    const archR = 0.4;
-    const pts = [];
-    pts.push([halfL - 0.03, sill]);
-    pts.push([halfL, 0.58]);
-    pts.push([halfL - 0.04, 0.8]);
-    pts.push([halfL - 0.14, 0.9]);
-    pts.push([1.1, 0.97]);
-    pts.push([-1.3, 0.99]);
-    pts.push([-1.85, 0.97]);
-    pts.push([-halfL + 0.07, 0.9]);
-    pts.push([-halfL + 0.01, 0.7]);
-    pts.push([-halfL + 0.03, sill]);
-    pts.push([-axle - archR - 0.38, sill]);
-    pts.push(...arcPoints(-axle, sill, archR, Math.PI, 0, 12).map((p) => [p[0], p[1]]));
-    pts.push([axle - archR - 0.38, sill]);
-    pts.push([axle - archR, sill]);
-    pts.push(...arcPoints(axle, sill, archR, Math.PI, 0, 12).map((p) => [p[0], p[1]]));
-    pts.push([axle + archR + 0.38, sill]);
-    return pts;
+    const archR = D.wheelD / 2 + 0.095;
+    const p = [];
+    p.push([halfL - 0.1, SILL_Y]);
+    p.push([halfL - 0.02, 0.34]);
+    p.push([halfL, 0.56]);
+    p.push([halfL - 0.03, 0.74]);
+    p.push([halfL - 0.13, 0.88]);
+    p.push([1.02, 0.965]);
+    p.push([-1.28, 0.99]);
+    p.push([-1.86, 0.965]);
+    p.push([-halfL + 0.09, 0.885]);
+    p.push([-halfL + 0.01, 0.72]);
+    p.push([-halfL + 0.02, 0.34]);
+    p.push([-halfL + 0.1, SILL_Y]);
+    p.push([-axle - archR - 0.42, SILL_Y]);
+    p.push([-axle - archR, SILL_Y]);
+    p.push([-axle - archR, ARCH_Y]);
+    p.push(...arc(-axle, ARCH_Y, archR, Math.PI, 0));
+    p.push([-axle + archR, SILL_Y]);
+    p.push([axle - archR, SILL_Y]);
+    p.push([axle - archR, ARCH_Y]);
+    p.push(...arc(axle, ARCH_Y, archR, Math.PI, 0));
+    p.push([axle + archR, SILL_Y]);
+    p.push([axle + archR + 0.42, SILL_Y]);
+    return p;
   }
   function cabinProfile() {
     return [
-      [0.95, 0.94],
-      [0.2, 1.42],
-      [-0.8, 1.42],
-      [-1.3, 0.94]
+      [0.98, 0.93],
+      [0.22, 1.4],
+      [-0.78, 1.4],
+      [-1.3, 0.93]
     ];
   }
   function extrude(pts, width, bevel = 0.02) {
@@ -29983,6 +29990,16 @@ void main() {
     geo.translate(width / 2 - bevel, 0, 0);
     return geo;
   }
+  function shapeWidth(geo, fn) {
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setX(i, x * fn(y));
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  }
   function buildCarModel(opts = {}) {
     const D = { ...CAR_DIM, ...opts.dim || {} };
     const paint = opts.paint || 15922159;
@@ -29990,14 +30007,15 @@ void main() {
     g.name = "car-model";
     const M = {
       body: new MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12 }),
-      glass: new MeshStandardMaterial({ color: 2832964, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.92 }),
+      glass: new MeshStandardMaterial({ color: 2503741, roughness: 0.07, metalness: 0.25 }),
       dark: new MeshStandardMaterial({ color: 2763566, roughness: 0.75, metalness: 0.15 }),
       rubber: new MeshStandardMaterial({ color: 1316121, roughness: 0.95 }),
       rim: new MeshStandardMaterial({ color: 14672872, roughness: 0.3, metalness: 0.35 }),
-      lamp: new MeshStandardMaterial({ color: 16774102, emissive: 3814176, roughness: 0.2 }),
-      amber: new MeshStandardMaterial({ color: 16753191, emissive: 4202506, roughness: 0.35 }),
-      red: new MeshStandardMaterial({ color: 14038058, emissive: 3147782, roughness: 0.35 }),
-      plate: new MeshStandardMaterial({ color: 16250866, roughness: 0.6 })
+      lamp: new MeshStandardMaterial({ color: 16774878, emissive: 6971196, roughness: 0.18 }),
+      amber: new MeshStandardMaterial({ color: 16753191, emissive: 6961672, roughness: 0.3 }),
+      red: new MeshStandardMaterial({ color: 14038058, emissive: 4853e3, roughness: 0.3 }),
+      plate: new MeshStandardMaterial({ color: 16250866, roughness: 0.6 }),
+      chrome: new MeshStandardMaterial({ color: 13620441, roughness: 0.25, metalness: 0.6 })
     };
     const add = (geo, mat, name) => {
       const m = new Mesh(geo, mat);
@@ -30007,74 +30025,69 @@ void main() {
       g.add(m);
       return m;
     };
+    const box = (w, h, d, mat, x, y, z, name) => {
+      const m = new Mesh(new BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      if (name) m.name = name;
+      m.castShadow = true;
+      g.add(m);
+      return m;
+    };
     const halfW = D.width / 2;
     const axle = D.wheelbase / 2;
     const wheelR = D.wheelD / 2;
-    add(extrude(bodyProfile(D), D.width, 0.025), M.body, "body");
-    const glassGeo = extrude(cabinProfile(), D.width - 0.14, 0.012);
+    const nose = D.len / 2;
+    const tail = -D.len / 2;
+    const bodyGeo = shapeWidth(extrude(bodyProfile(D), D.width, 0.022), (y) => {
+      if (y < 0.32) return 0.945;
+      if (y < 0.55) return 0.945 + (y - 0.32) / 0.23 * 0.055;
+      return 1;
+    });
+    add(bodyGeo, M.body, "body");
+    for (const sx of [-1, 1]) {
+      box(0.035, 0.045, D.len - 0.9, M.body, sx * (halfW - 0.012), 0.985, 0.05, "shoulder");
+    }
+    const glassGeo = shapeWidth(extrude(cabinProfile(), D.width - 0.16, 0.012), (y) => {
+      const t = Math.max(0, Math.min(1, (y - 0.93) / 0.47));
+      return 1 - 0.17 * t;
+    });
     add(glassGeo, M.glass, "glass");
-    const roof = new Mesh(new BoxGeometry(D.width - 0.06, 0.06, 1.02), M.body);
-    roof.position.set(0, 1.44, -0.3);
-    roof.castShadow = true;
-    g.add(roof);
-    const pillar = (z0, y0, z1, y1, thick = 0.09) => {
+    box(D.width - 0.3, 0.055, 1, M.body, 0, 1.415, -0.28, "roof");
+    const pillar = (z0, y0, z1, y1, thick = 0.1) => {
       const dz = z1 - z0, dy = y1 - y0;
       const len = Math.hypot(dz, dy);
       for (const sx of [-1, 1]) {
-        const p = new Mesh(new BoxGeometry(0.055, len, thick), M.body);
-        p.position.set(sx * (halfW - 0.055), (y0 + y1) / 2, (z0 + z1) / 2);
+        const p = new Mesh(new BoxGeometry(0.05, len, thick), M.body);
+        p.position.set(sx * 0.795, (y0 + y1) / 2, (z0 + z1) / 2);
         p.rotation.x = Math.atan2(dz, dy);
+        p.rotation.z = sx * 0.1;
         p.castShadow = true;
         g.add(p);
       }
     };
-    pillar(0.95, 0.94, 0.2, 1.42);
-    pillar(-0.28, 0.94, -0.28, 1.42, 0.07);
-    pillar(-0.8, 1.42, -1.3, 0.94);
+    pillar(0.98, 0.93, 0.22, 1.4);
+    pillar(-0.28, 0.93, -0.28, 1.4, 0.075);
+    pillar(-0.78, 1.4, -1.3, 0.93);
     for (const sx of [-1, 1]) {
-      for (const z of [0.16, -0.98]) {
-        const line = new Mesh(new BoxGeometry(0.012, 0.56, 0.012), M.dark);
-        line.position.set(sx * (halfW - 2e-3), 0.66, z);
-        g.add(line);
+      for (const z of [0.14, -0.99]) {
+        box(0.014, 0.58, 0.012, M.dark, sx * (halfW - 4e-3), 0.64, z, "doorline");
       }
-      const handle = new Mesh(new BoxGeometry(0.03, 0.045, 0.17), M.rim);
-      handle.position.set(sx * (halfW + 0.012), 0.88, 0.42);
-      g.add(handle);
-      const handle2 = handle.clone();
-      handle2.position.z = -0.62;
-      g.add(handle2);
-      const stalk = new Mesh(new BoxGeometry(0.09, 0.03, 0.03), M.dark);
-      stalk.position.set(sx * (halfW + 0.04), 1, 0.8);
-      g.add(stalk);
-      const mir = new Mesh(new BoxGeometry(0.055, 0.09, 0.16), M.body);
-      mir.position.set(sx * (halfW + 0.1), 1.01, 0.78);
+      box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, 0.44, "handle");
+      box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, -0.62, "handle");
+      box(0.14, 0.035, 0.035, M.dark, sx * (halfW + 0.05), 1, 0.86, "mirror-stalk");
+      const mir = box(0.07, 0.12, 0.2, M.body, sx * (halfW + 0.14), 1.01, 0.83, "mirror");
       mir.castShadow = true;
-      g.add(mir);
-      const hl = new Mesh(new BoxGeometry(0.36, 0.13, 0.07), M.lamp);
-      hl.position.set(sx * 0.58, 0.8, D.len / 2 - 0.1);
-      g.add(hl);
-      const ind = new Mesh(new BoxGeometry(0.14, 0.1, 0.06), M.amber);
-      ind.position.set(sx * 0.8, 0.74, D.len / 2 - 0.09);
-      g.add(ind);
-      const tl = new Mesh(new BoxGeometry(0.3, 0.12, 0.06), M.red);
-      tl.position.set(sx * 0.62, 0.82, -D.len / 2 + 0.08);
-      g.add(tl);
+      box(0.4, 0.15, 0.1, M.lamp, sx * 0.58, 0.8, nose - 0.06, "headlight");
+      box(0.13, 0.1, 0.09, M.amber, sx * 0.8, 0.71, nose - 0.05, "indicator");
+      box(0.34, 0.14, 0.08, M.red, sx * 0.6, 0.82, tail + 0.05, "taillight");
     }
-    const grille = new Mesh(new BoxGeometry(0.72, 0.14, 0.06), M.dark);
-    grille.position.set(0, 0.66, D.len / 2 - 0.06);
-    g.add(grille);
-    const fb = new Mesh(new BoxGeometry(D.width - 0.1, 0.16, 0.14), M.dark);
-    fb.position.set(0, 0.44, D.len / 2 - 0.09);
-    g.add(fb);
-    const rb = new Mesh(new BoxGeometry(D.width - 0.1, 0.16, 0.14), M.dark);
-    rb.position.set(0, 0.44, -D.len / 2 + 0.09);
-    g.add(rb);
-    const plateF = new Mesh(new BoxGeometry(0.36, 0.11, 0.02), M.plate);
-    plateF.position.set(0, 0.5, D.len / 2 + 5e-3);
-    g.add(plateF);
-    const plateR = new Mesh(new BoxGeometry(0.36, 0.11, 0.02), M.plate);
-    plateR.position.set(0, 0.58, -D.len / 2 - 5e-3);
-    g.add(plateR);
+    box(0.7, 0.19, 0.09, M.dark, 0, 0.64, nose - 0.05, "grille");
+    box(0.72, 0.03, 0.1, M.chrome, 0, 0.72, nose - 0.045, "grille-trim");
+    box(D.width - 0.14, 0.2, 0.13, M.body, 0, 0.42, nose - 0.06, "bumper-f");
+    box(D.width - 0.26, 0.07, 0.11, M.dark, 0, 0.3, nose - 0.05, "bumper-lip-f");
+    box(0.36, 0.12, 0.03, M.plate, 0, 0.55, nose + 5e-3, "plate-f");
+    box(D.width - 0.14, 0.2, 0.13, M.body, 0, 0.42, tail + 0.06, "bumper-r");
+    box(0.36, 0.12, 0.03, M.plate, 0, 0.6, tail - 5e-3, "plate-r");
     const wheels = [];
     for (const sz of [1, -1]) {
       for (const sx of [-1, 1]) {
@@ -30087,31 +30100,34 @@ void main() {
         tyre.rotation.z = Math.PI / 2;
         tyre.castShadow = true;
         w.add(tyre);
-        const lip = new Mesh(new TorusGeometry(wheelR - 0.02, 0.035, 8, 24), M.rubber);
+        const lip = new Mesh(new TorusGeometry(wheelR - 0.018, 0.032, 8, 24), M.rubber);
         lip.rotation.y = Math.PI / 2;
-        lip.position.x = sx * (D.wheelW / 2 - 0.02);
+        lip.position.x = sx * (D.wheelW / 2 - 0.018);
         w.add(lip);
-        const face = sx * (D.wheelW / 2 - 0.012);
-        const rim = new Mesh(new CylinderGeometry(wheelR * 0.7, wheelR * 0.7, 0.03, 24), M.rim);
+        const backLip = lip.clone();
+        backLip.position.x = -sx * (D.wheelW / 2 - 0.018);
+        w.add(backLip);
+        const face = sx * (D.wheelW / 2 - 0.055);
+        const rim = new Mesh(new CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 24), M.rim);
         rim.rotation.z = Math.PI / 2;
         rim.position.x = face;
         w.add(rim);
-        const back = new Mesh(new CylinderGeometry(wheelR * 0.7, wheelR * 0.7, 0.02, 20), M.dark);
-        back.rotation.z = Math.PI / 2;
-        back.position.x = -sx * (D.wheelW / 2 - 0.03);
-        w.add(back);
+        const dish = new Mesh(new CylinderGeometry(wheelR * 0.68, wheelR * 0.62, 0.05, 24, 1, true), M.rim);
+        dish.rotation.z = Math.PI / 2;
+        dish.position.x = face + sx * 0.025;
+        w.add(dish);
         for (let k = 0; k < 5; k++) {
           const a = k / 5 * Math.PI * 2 + 0.3;
-          const hole = new Mesh(new CylinderGeometry(wheelR * 0.15, wheelR * 0.15, 0.045, 8), M.dark);
+          const hole = new Mesh(new CylinderGeometry(wheelR * 0.145, wheelR * 0.145, 0.05, 8), M.dark);
           hole.rotation.z = Math.PI / 2;
-          hole.position.set(face + sx * 0.018, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
+          hole.position.set(face + sx * 0.02, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
           w.add(hole);
         }
-        const hub = new Mesh(new CylinderGeometry(wheelR * 0.19, wheelR * 0.19, 0.05, 12), M.rim);
+        const hub = new Mesh(new CylinderGeometry(wheelR * 0.18, wheelR * 0.18, 0.055, 12), M.rim);
         hub.rotation.z = Math.PI / 2;
-        hub.position.x = face + sx * 0.022;
+        hub.position.x = face + sx * 0.025;
         w.add(hub);
-        w.position.set(sx * (halfW - D.wheelW / 2 - 0.015), wheelR, sz * axle);
+        w.position.set(sx * (halfW - D.wheelW / 2 - 5e-3), wheelR, sz * axle);
         g.add(w);
         wheels.push(w);
       }
@@ -30164,9 +30180,9 @@ void main() {
   var H = 640;
   var panel = W / 3;
   var views = [
-    { name: "\u062C\u0646\u0628", pos: [9, 0.85, 0], up: [0, 1, 0], half: 2.75 },
-    { name: "\u0642\u062F\u0627\u0645", pos: [0, 0.9, 9], up: [0, 1, 0], half: 2.1 },
-    { name: "\u0663/\u0664", pos: [6.4, 3.4, 6.6], up: [0, 1, 0], half: 2.9 }
+    { name: "\u062C\u0646\u0628", pos: [9, 0.72, 0], up: [0, 1, 0], half: 1.55, look: [0, 0.72, 0] },
+    { name: "\u0642\u062F\u0627\u0645", pos: [0, 0.78, 9], up: [0, 1, 0], half: 1.25, look: [0, 0.78, 0] },
+    { name: "\u0663/\u0664 \u0642\u062F\u0627\u0645", pos: [4.6, 2, 5.6], up: [0, 1, 0], half: 1.9, look: [0, 0.7, 0.6] }
   ];
   var cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   for (let i = 0; i < views.length; i++) {
@@ -30181,7 +30197,7 @@ void main() {
     cam.bottom = -v.half;
     cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
     cam.up.set(v.up[0], v.up[1], v.up[2]);
-    cam.lookAt(0, 0.72, 0);
+    cam.lookAt(v.look[0], v.look[1], v.look[2]);
     cam.updateProjectionMatrix();
     renderer.render(scene, cam);
   }
@@ -30200,7 +30216,7 @@ void main() {
         cam.top = v.half;
         cam.bottom = -v.half;
         cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
-        cam.lookAt(0, 0.72, 0);
+        cam.lookAt(v.look[0], v.look[1], v.look[2]);
         cam.updateProjectionMatrix();
         renderer.render(scene, cam);
       }

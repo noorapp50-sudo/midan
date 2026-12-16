@@ -45,9 +45,9 @@ const W = 1620, H = 640;
 const panel = W / 3;
 
 const views = [
-  { name: 'جنب', pos: [9, 0.85, 0], up: [0, 1, 0], half: 2.75 },
-  { name: 'قدام', pos: [0, 0.9, 9], up: [0, 1, 0], half: 2.1 },
-  { name: '٣/٤', pos: [6.4, 3.4, 6.6], up: [0, 1, 0], half: 2.9 },
+  { name: 'جنب', pos: [9, 0.72, 0], up: [0, 1, 0], half: 1.55, look: [0, 0.72, 0] },
+  { name: 'قدام', pos: [0, 0.78, 9], up: [0, 1, 0], half: 1.25, look: [0, 0.78, 0] },
+  { name: '٣/٤ قدام', pos: [4.6, 2.0, 5.6], up: [0, 1, 0], half: 1.9, look: [0, 0.7, 0.6] },
 ];
 
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
@@ -64,7 +64,7 @@ for (let i = 0; i < views.length; i++) {
   cam.bottom = -v.half;
   cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
   cam.up.set(v.up[0], v.up[1], v.up[2]);
-  cam.lookAt(0, 0.72, 0);
+  cam.lookAt(v.look[0], v.look[1], v.look[2]);
   cam.updateProjectionMatrix();
   renderer.render(scene, cam);
 }
@@ -85,7 +85,7 @@ window.__preview = {
       cam.top = v.half;
       cam.bottom = -v.half;
       cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
-      cam.lookAt(0, 0.72, 0);
+      cam.lookAt(v.look[0], v.look[1], v.look[2]);
       cam.updateProjectionMatrix();
       renderer.render(scene, cam);
     }
