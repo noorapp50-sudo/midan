@@ -93,9 +93,9 @@ function oneShop(w, type, parts, lights, pools, glassParts, frames) {
     for (let r = 0; r < rows; r++) {
       const y = 0.75 + r * 0.62;
       pushBox(parts, W - 0.5, 0.05, 0.34, 0, y, 0.25, T.shelf);
-      const n = Math.max(4, Math.floor((W - 0.6) / 0.26));
+      const n = Math.max(4, Math.floor((W - 0.6) / 0.36));
       for (let i = 0; i < n; i++) {
-        if (Math.random() < 0.16) continue;
+        if (Math.random() < 0.2) continue;
         const gx = -W / 2 + 0.35 + i * ((W - 0.7) / Math.max(1, n - 1)) + rnd(-0.03, 0.03);
         const gz = 0.22 + rnd(-0.03, 0.05);
         const gcol = pick(T.goods);
@@ -215,7 +215,7 @@ export function buildShops(scene, shops) {
   // جوه المحلات يتعرض للقريب بس
   group.userData.update = (focus) => {
     if (!focus) return;
-    const NEAR = 95;
+    const NEAR = 62;
     for (const c of cellList) {
       const vis = Math.hypot(c.x - focus.x, c.z - focus.z) < NEAR;
       if (c.grp.visible !== vis) c.grp.visible = vis;

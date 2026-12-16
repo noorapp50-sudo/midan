@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LAYOUT, roadW, nearIntersection } from './roads.js';
-import { palmFrondTexture, palmTrunkTexture, lightPoolTexture } from './textures.js';
+import { palmFrondTexture, palmTrunkTexture, lightPoolTexture, signAtlas, signUV, SHOP_COUNT } from './textures.js';
 
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[(Math.random() * a.length) | 0]; }
@@ -191,10 +191,10 @@ export function buildProps(scene, blocks, intersections) {
   lampMesh.instanceMatrix.needsUpdate = true;
   group.add(lampMesh);
 
-  const poolGeo = new THREE.CircleGeometry(8.0, 16);
+  const poolGeo = new THREE.CircleGeometry(9.5, 18);
   poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({
-    map: lightPoolTexture(), color: 0xffe0b0, transparent: true, opacity: 0,
+    map: lightPoolTexture(), color: 0xfff0d6, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8,
   });
@@ -351,6 +351,52 @@ export function buildProps(scene, blocks, intersections) {
     signMats.push(mat(it.x + it.w / 2 + 3.4, L.curbH, it.z + it.d / 2 + 3.4, rnd(-0.2, 0.2)));
   }
   group.add(instanced(mergeGeometries(signParts, false), new THREE.MeshStandardMaterial({ color: 0x1f4f7a, roughness: 0.6 }), signMats));
+
+  // ---- لوحات إعلانات على الأرصفة، وشها للشارع
+  const bbFrames = [];
+  const bbMats = [];
+  const bbIdx = [];
+  for (const x of L.aveX) {
+    for (let z = L.stZ[0] + 26; z < L.stZ[L.stZ.length - 1] - 10; z += rnd(48, 78)) {
+      if (nearIntersection(x, z, 20)) continue;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      bbMats.push(mat(x + side * (L.aveW / 2 + 2.6), L.curbH, z, side > 0 ? -Math.PI / 2 : Math.PI / 2));
+      bbIdx.push((Math.random() * SHOP_COUNT) | 0);
+    }
+  }
+  if (bbMats.length) {
+    const bw = 3.4, bh = 2.1, base = 2.2;
+    const leg = new THREE.CylinderGeometry(0.07, 0.07, base, 6); leg.translate(0, base / 2, 0);
+    bbFrames.push(leg.clone().translate(-bw / 2 + 0.3, 0, 0));
+    bbFrames.push(leg.clone().translate(bw / 2 - 0.3, 0, 0));
+    const box = new THREE.BoxGeometry(bw, bh, 0.14); box.translate(0, base + bh / 2, 0);
+    bbFrames.push(box);
+    const back = new THREE.BoxGeometry(bw + 0.12, bh + 0.12, 0.06); back.translate(0, base + bh / 2, -0.09);
+    bbFrames.push(back);
+    const frameGeo = mergeGeometries(bbFrames, false);
+    const boardMat = new THREE.MeshStandardMaterial({
+      map: signAtlas(), emissiveMap: signAtlas(), emissive: 0xffffff, emissiveIntensity: 0,
+      roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide,
+    });
+    const boardMesh = new THREE.InstancedMesh(frameGeo, boardMat, bbMats.length);
+    bbMats.forEach((m, i) => boardMesh.setMatrixAt(i, m));
+    boardMesh.instanceMatrix.needsUpdate = true;
+    group.add(boardMesh);
+
+    const panelGeos = [];
+    bbMats.forEach((m, i) => {
+      const g = new THREE.PlaneGeometry(bw - 0.24, bh - 0.24);
+      const [u0, v0, u1, v1] = signUV(bbIdx[i]);
+      const uv = g.attributes.uv;
+      uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+      g.translate(0, base + bh / 2, 0.08);
+      g.applyMatrix4(m);
+      panelGeos.push(g);
+    });
+    const panelMesh = new THREE.Mesh(mergeGeometries(panelGeos, false), boardMat);
+    group.add(panelMesh);
+    group.userData.boardMat = boardMat;
+  }
 
   scene.add(group);
   return group;

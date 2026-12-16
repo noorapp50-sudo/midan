@@ -135,12 +135,13 @@ async function main() {
   const lampMat = propsGroup && propsGroup.userData.lampMat;
   const poolMat = propsGroup && propsGroup.userData.poolMat;
   const glowMat = propsGroup && propsGroup.userData.glowMat;
+  const boardMat = propsGroup && propsGroup.userData.boardMat;
   const lampPositions = (propsGroup && propsGroup.userData.lampPositions) || [];
   const signMats = (engine.scene.getObjectByName('buildings') || {}).userData?.signMats || [];
 
   const poleLights = [];
   for (let i = 0; i < 6; i++) {
-    const pl = new THREE.PointLight(0xffb264, 0, 26, 2);
+    const pl = new THREE.PointLight(0xffb264, 0, 30, 2);
     pl.castShadow = false;
     engine.scene.add(pl);
     poleLights.push(pl);
@@ -162,7 +163,7 @@ async function main() {
       if (!cand[k]) { pl.intensity = 0; continue; }
       const p = lampPositions[cand[k][1]];
       pl.position.set(p.x, 6.5, p.z);
-      pl.intensity = 9 * lastNight;
+      pl.intensity = 14 * lastNight;
     }
   };
 
@@ -175,6 +176,7 @@ async function main() {
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
     if (poolMat) poolMat.opacity = 0.85 * night;
     if (glowMat) glowMat.opacity = 0.75 * night;
+    if (boardMat) boardMat.emissiveIntensity = 1.2 * night;
     return night;
   };
   applyTime(dayT);
