@@ -398,23 +398,26 @@ export function buildServices(scene, blocks) {
         );
         kSign.position.set(-0.20, 2.72, 1.27);
         kiosk.add(kSign);
-        // مظلة صغيرة فوق شباك البيع
-        box(kiosk, 1.90, 0.07, 0.70, -0.45, 2.42, 1.42, 0xd9c9a3);
-        for (const ax of [-1.30, 0.40]) cyl(kiosk, 0.03, 0.03, 0.60, ax, 2.12, 1.74, 0x3a3f45, 6);
-        // طاولة وكرسيين قدام الشباك (على الأرض جنب الكشك)
-        cyl(kiosk, 0.32, 0.32, 0.06, -0.45, 0.86, 2.05, 0x8a6a48, 12);
-        cyl(kiosk, 0.05, 0.05, 0.84, -0.45, 0.43, 2.05, 0x3a3f45, 8);
-        cyl(kiosk, 0.20, 0.20, 0.05, -1.35, 0.48, 2.30, 0xb8452f, 10);
-        cyl(kiosk, 0.20, 0.20, 0.05, 0.45, 0.48, 2.35, 0xb8452f, 10);
-        // لوحة منيو على وش الكشك جنب الباب
-        const menu = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.72, 0.95),
-          new THREE.MeshStandardMaterial({ map: signTexture('شاي وقهوة', '#1f2a30', '#f3e6c8'), roughness: 0.85 }),
-        );
-        menu.position.set(0.55, 1.55, 1.14);
-        kiosk.add(menu);
+        // مظلة صغيرة فوق شباك البيع، متسندة على حاملين مايلين من الحيطة (مش أعمدة قدام الشباك)
+        box(kiosk, 1.94, 0.07, 0.72, -0.45, 2.42, 1.44, 0xd9c9a3);
+        for (const ax of [-1.32, 0.42]) {
+          const br = box(kiosk, 0.05, 0.05, 0.80, ax, 2.26, 1.42, 0x3a3f45);
+          br.rotation.x = -0.55;
+        }
+        // طاولة وكرسيين على جنب، مش قدام الشباك
+        cyl(kiosk, 0.34, 0.34, 0.06, -1.62, 0.88, 2.55, 0x8a6a48, 12);
+        cyl(kiosk, 0.06, 0.06, 0.86, -1.62, 0.44, 2.55, 0x3a3f45, 8);
+        const stool = (sx, sz) => {
+          cyl(kiosk, 0.19, 0.19, 0.05, sx, 0.52, sz, 0xb8452f, 12);
+          for (let i = 0; i < 3; i++) {
+            const a = (i / 3) * Math.PI * 2;
+            cyl(kiosk, 0.022, 0.022, 0.50, sx + Math.cos(a) * 0.12, 0.26, sz + Math.sin(a) * 0.12, 0x8f3a28, 5);
+          }
+        };
+        stool(-2.05, 2.05);
+        stool(-1.15, 2.75);
         // سلة زبالة صغيرة
-        cyl(kiosk, 0.20, 0.17, 0.62, -1.62, 0.31, 1.55, 0x37504a, 10);
+        cyl(kiosk, 0.20, 0.17, 0.62, -2.30, 0.31, 1.45, 0x37504a, 10);
       }
     }
 
