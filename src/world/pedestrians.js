@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LAYOUT, roadW, nearIntersection } from './roads.js';
 import { BUILD } from '../build-info.js';
+import { buildPed, animatePed } from './pedmodel.js';
 
 /* ---------------- palettes ---------------- */
 const THOBE = [0xf4f1e8, 0xe9e4d6, 0xdfe6ea, 0xd7d2c4, 0xc9d2d6, 0xefe6d2];
@@ -162,7 +163,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       console.warn('ped model failed', m.url, e);
     }
   }
-  const hasModel = sources.length > 0;
+  const hasModel = false;   // المشاة بقوا موديل بالكود (وش وشعر وجزم) بدل موديلات الـ GLB المانيكن
   if (!hasModel) console.warn('pedestrians: no rigged models yet, billboards only');
 
   const group = new THREE.Group();
@@ -216,6 +217,23 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       o.material = mat;
     });
 
+    // --- موديل بالكود: وش + شعر + هدوم + جزم
+    let legModel = null;
+    if (!hasModel) {
+      const hh = age === 'old' ? 1.60 + Math.random() * 0.06 : 1.63 + Math.random() * 0.22;
+      const bb = 0.86 + Math.random() * 0.34;
+      const hairKind = headKind === 'hair' ? (chance(0.3) ? 'short' : 'short') : headKind;
+      legModel = buildPed(Math.random, {
+        cloth: clothColor,
+        skin: pick(SKIN),
+        hair: headColor,
+        hairKind,
+        h: hh,
+        build: bb,
+      });
+      m.add(legModel);
+    }
+
     // --- build (height / width / age)
     const heightScale = age === 'old' ? 0.92 + Math.random() * 0.05 : 0.95 + Math.random() * 0.11;
     const widthScale = 0.94 + Math.random() * 0.14;
@@ -267,6 +285,8 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
 
     const ped = {
       obj: m,
+      legModel,
+      phase: Math.random() * 6.28,
       mixer,
       action,
       alongX,
@@ -386,6 +406,10 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       _q.setFromEuler(_e);
       p.obj.quaternion.copy(_q);
       if (p.action) p.mixer.update(dt);
+      if (p.legModel) {
+        p.phase += dt * (2.2 + p.speed * 2.1);
+        animatePed(p.legModel, p.phase, p.speed);
+      }
     }
 
     // LOD: أقرب ٨ بس بالموديل الكامل، الباقي بيلبورد، والأبعد من ٨٠ متر يتشال
