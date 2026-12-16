@@ -210,7 +210,26 @@ async function main() {
       }
       if (ev === 'reset') car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
     }
-    if (traffic) { try { traffic.update(dt, car.pos); } catch (e) { console.warn('traffic update', e); traffic = null; } }
+    if (traffic) {
+      try { traffic.update(dt, car.pos); } catch (e) { console.warn('traffic update', e); traffic = null; }
+      // bump into traffic: push the player out and kill most of the speed
+      if (traffic && traffic.cars) {
+        for (const c of traffic.cars) {
+          const dx = car.pos.x - c.x, dz = car.pos.z - c.z;
+          const d2 = dx * dx + dz * dz;
+          const rr = 2.7;
+          if (d2 < rr * rr && d2 > 1e-4) {
+            const d = Math.sqrt(d2);
+            const push = rr - d;
+            car.pos.x += (dx / d) * push;
+            car.pos.z += (dz / d) * push;
+            car.speed *= 0.22;
+            c.speed = Math.min(c.speed, 1.5);
+            c.baseSpeed = Math.min(c.baseSpeed, 3);
+          }
+        }
+      }
+    }
     if (peds) { try { peds.update(dt, car.pos); } catch (e) { console.warn('peds update', e); peds = null; } }
     car.update(dt, input);
     car.updateCamera(engine.camera, dt);
