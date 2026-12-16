@@ -129,23 +129,23 @@ export function buildPed(rng, look) {
   ], 12, skin));
 
   // ===== الوش: عينين على نص ارتفاع الراس، المسافة بينهم بعرض عين
-  const eyeX = 0.030, eyeY = headY, eyeZ = 0.088;
+  const eyeX = 0.031, eyeY = headY, eyeZ = 0.101;
   for (const sx of [-1, 1]) {
-    body.push(ball(0.0155, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.88, 0.62));
-    body.push(ball(0.0078, sx * eyeX, eyeY, eyeZ + 0.008, 0x2a1f18, 1, 1, 0.7));
+    body.push(ball(0.0175, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.86, 0.55));
+    body.push(ball(0.0090, sx * eyeX, eyeY, eyeZ + 0.006, 0x241a14, 1, 1, 0.6));
     // حاجب
-    body.push(box(0.038, 0.009, 0.014, sx * eyeX, eyeY + 0.030, 0.094, hair, [0, 0, sx * 0.10]));
+    body.push(box(0.042, 0.010, 0.014, sx * eyeX, eyeY + 0.032, 0.104, hair, [0, 0, sx * 0.10]));
     // ودن
-    body.push(ball(0.018, sx * 0.079, headY - 0.005, -0.002, skin, 0.45, 1, 0.8));
+    body.push(ball(0.020, sx * 0.078, headY - 0.006, 0.006, skin, 0.5, 1, 0.85));
   }
   // أنف: بارز ٢ سم عن الوش
   body.push(tube([
-    { y: headY + 0.022, rx: 0.011, rz: 0.011, z: 0.094 },
-    { y: headY - 0.004, rx: 0.014, rz: 0.020, z: 0.104 },
-    { y: headY - 0.030, rx: 0.016, rz: 0.022, z: 0.104 },
+    { y: headY + 0.024, rx: 0.012, rz: 0.012, z: 0.104 },
+    { y: headY - 0.004, rx: 0.015, rz: 0.021, z: 0.113 },
+    { y: headY - 0.032, rx: 0.017, rz: 0.023, z: 0.113 },
   ], 8, skin));
   // بق خط
-  body.push(box(0.034, 0.008, 0.010, 0, headY - 0.064, 0.098, MOUTH));
+  body.push(box(0.036, 0.009, 0.010, 0, headY - 0.066, 0.106, MOUTH));
 
   // ===== شعر / طرحة / كاب — بيلف حوالين الجمجمة من فوق ومن ورا، ومش بيغطي الوش
   const hairZ = -0.028, hairY = headY + 0.010;
