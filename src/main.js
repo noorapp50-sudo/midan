@@ -192,6 +192,8 @@ async function main() {
     if (poolMat) poolMat.opacity = 0.85 * night;
     if (glowMat) glowMat.opacity = 0.75 * night;
     if (boardMat) boardMat.emissiveIntensity = 1.2 * night;
+    const cl = car.root.userData.cabinLights;
+    if (cl) { cl[0].intensity = 1.6 - 0.55 * night; cl[1].intensity = 0.9 - 0.35 * night; }
     return night;
   };
   applyTime(dayT);

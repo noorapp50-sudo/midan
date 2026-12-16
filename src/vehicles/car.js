@@ -246,6 +246,7 @@ export class Car {
     shadowPlane.renderOrder = 2;
     root.add(shadowPlane);
 
+    root.userData.cabinLights = [cabinLight, cabinLight2];
     return { root, model, parts, inner, cabinLight };
   }
 
