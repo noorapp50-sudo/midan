@@ -346,8 +346,10 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
         if (p.bill) p.bill.position.set(p.obj.position.x, 0.16 + 0.88, p.obj.position.z);
       }
       for (const p of peds) {
-        const vis = p.d2 < 85 * 85;
+        const vis = p.d2 < 58 * 58;
         if (p.obj.visible !== vis) p.obj.visible = vis;
+        // stop skinning work for anyone the player cannot read at this distance
+        if (p.action) p.action.paused = p.d2 > 40 * 40;
       }
     }
   }

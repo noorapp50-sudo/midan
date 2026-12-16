@@ -154,7 +154,7 @@ export function buildShops(scene, shops) {
   if (!shops.length) return null;
 
   // merge per 90 m cell so shop interiors can be shown only near the player
-  const CELL = 90;
+  const CELL = 190;
   const cells = new Map();
   for (const s of shops) {
     const key = Math.floor(s.x / CELL) + ':' + Math.floor(s.z / CELL);
