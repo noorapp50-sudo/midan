@@ -14,17 +14,52 @@ uniform vec3 horizon;
 uniform vec3 bottom;
 uniform vec3 sunDir;
 uniform vec3 sunColor;
+uniform float night;
+uniform float time;
 varying vec3 vDir;
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.55;
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p *= 2.07; a *= 0.5; }
+  return v;
+}
+
 void main(){
   vec3 d = normalize(vDir);
   float h = d.y;
   vec3 col = mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.55));
   col = mix(col, bottom, pow(clamp(-h, 0.0, 1.0), 0.5));
+
+  // ---- سحاب خفيف بيتحرك ----
+  if (h > 0.01) {
+    vec2 uv = d.xz / max(h + 0.14, 0.14) * 0.6;
+    uv += vec2(time * 0.0035, time * 0.0012);
+    float c = fbm(uv * 1.7);
+    float cov = smoothstep(0.50, 0.84, c) * smoothstep(0.01, 0.20, h);
+    vec3 cloudCol = mix(vec3(0.95, 0.96, 0.99), vec3(1.0, 0.84, 0.68), clamp(sunColor.r * 1.2, 0.0, 1.0));
+    cloudCol *= mix(0.22, 1.0, 1.0 - night * 0.9);
+    col = mix(col, cloudCol, cov * (0.62 + 0.30 * (1.0 - night)));
+  }
+
+  // ---- نجوم بالليل ----
+  if (night > 0.04 && h > 0.02) {
+    vec2 sp = floor(d.xz / max(h, 0.16) * 60.0);
+    float st = hash(sp);
+    float tw = smoothstep(0.9965, 1.0, st) * smoothstep(0.02, 0.30, h);
+    col += vec3(1.0, 0.97, 0.90) * tw * night * 1.6;
+  }
+
   float s = max(dot(d, normalize(sunDir)), 0.0);
   col += sunColor * pow(s, 900.0) * 1.4;
   col += sunColor * pow(s, 8.0) * 0.16;
-  // slight haze band near horizon
-  col += vec3(0.06,0.05,0.04) * exp(-abs(h) * 26.0);
+  col += vec3(0.06, 0.05, 0.04) * exp(-abs(h) * 26.0);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -74,6 +109,8 @@ export class Engine {
         bottom: { value: new THREE.Color(0xa88a70) },
         sunDir: { value: this.sunDir.clone() },
         sunColor: { value: new THREE.Color(0xffcf94) },
+        night: { value: 0 },
+        time: { value: 0 },
       },
     });
     this.sky = new THREE.Mesh(geo, this.skyMat);
@@ -145,6 +182,7 @@ export class Engine {
     this.scene.fog.color.copy(C(a.fog, b.fog));
     this.renderer.toneMappingExposure = L(a.exp, b.exp);
     this.nightness = L(a.night, b.night);
+    if (this.skyMat) this.skyMat.uniforms.night.value = this.nightness;
     return this.nightness;
   }
 
@@ -170,6 +208,7 @@ export class Engine {
     const loop = () => {
       requestAnimationFrame(loop);
       const dt = Math.min(this.clock.getDelta(), 0.05);
+      if (this.skyMat) this.skyMat.uniforms.time.value += dt;
       for (const fn of this.updaters) fn(dt);
       this.renderer.render(this.scene, this.camera);
     };
