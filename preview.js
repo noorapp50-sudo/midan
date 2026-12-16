@@ -30180,7 +30180,7 @@ void main() {
   var views = [
     { pos: [9, 0.75, 0], look: [0, 0.75, 0], hHalf: 2.45, w: 700 },
     { pos: [0, 0.8, 9], look: [0, 0.8, 0], hHalf: 1.28, w: 400 },
-    { pos: [5.6, 2.3, 6.6], look: [0, 0.62, 0.4], hHalf: 1.75, w: 520 }
+    { pos: [5.8, 2.4, 6.9], look: [0, 0.6, 0], hHalf: 2.15, w: 520 }
   ];
   var cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   function draw(i) {
