@@ -25,13 +25,19 @@ export function asphaltTexture() {
   // بقع كبيرة: أسفلت جديد/قديم، زيت، ترقيعات
   for (let i = 0; i < 26; i++) {
     const cx = Math.random() * S, cy = Math.random() * S, r = 50 + Math.random() * 140;
-    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
     const dark = Math.random() < 0.55;
     const col = dark ? '78,76,71' : '124,121,113';
-    g.addColorStop(0, `rgba(${col},${0.16 + Math.random() * 0.18})`);
-    g.addColorStop(1, `rgba(${col},0)`);
-    x.fillStyle = g;
-    x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    const a = 0.10 + Math.random() * 0.12;
+    // draw wrapped copies so the tile repeats without a visible edge
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        const g = x.createRadialGradient(cx + ox * S, cy + oy * S, 0, cx + ox * S, cy + oy * S, r);
+        g.addColorStop(0, `rgba(${col},${a})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        x.fillStyle = g;
+        x.beginPath(); x.arc(cx + ox * S, cy + oy * S, r, 0, 7); x.fill();
+      }
+    }
   }
   // ترقيعات: مستطيلات بحواف خشنة ودرجة مختلفة
   for (let i = 0; i < 7; i++) {
@@ -45,12 +51,9 @@ export function asphaltTexture() {
     for (let k = 8; k >= 0; k--) x.lineTo(px + (w * k) / 8, py + h + (Math.random() - 0.5) * 6);
     for (let k = 8; k >= 0; k--) x.lineTo(px + (Math.random() - 0.5) * 6, py + (h * k) / 8);
     x.closePath();
-    const tone = Math.random() < 0.5 ? '96,93,87' : '82,80,75';
-    x.fillStyle = `rgba(${tone},${0.5 + Math.random() * 0.3})`;
+    const tone = Math.random() < 0.5 ? '96,93,87' : '84,82,77';
+    x.fillStyle = `rgba(${tone},${0.16 + Math.random() * 0.14})`;
     x.fill();
-    x.strokeStyle = 'rgba(52,50,47,0.5)';
-    x.lineWidth = 1.6;
-    x.stroke();
     x.restore();
   }
   // حصى ناعم
@@ -66,28 +69,14 @@ export function asphaltTexture() {
     x.fillStyle = `rgba(${g},${g - 2},${g - 5},0.35)`;
     x.fillRect(Math.random() * S, Math.random() * S, 1, 1);
   }
-  // خطوط قار (seams) وخدوش
-  for (let i = 0; i < 6; i++) {
-    const y0 = Math.random() * S;
-    x.strokeStyle = 'rgba(44,42,40,0.55)';
-    x.lineWidth = 2.2 + Math.random() * 1.6;
-    x.beginPath(); x.moveTo(0, y0);
-    for (let px = 0; px <= S; px += 32) x.lineTo(px, y0 + (Math.random() - 0.5) * 10);
-    x.stroke();
-    x.strokeStyle = 'rgba(150,146,138,0.16)';
-    x.lineWidth = 1;
-    x.beginPath(); x.moveTo(0, y0 + 2.4);
-    for (let px = 0; px <= S; px += 32) x.lineTo(px, y0 + 2.4 + (Math.random() - 0.5) * 10);
-    x.stroke();
-  }
-  // شقوق
-  for (let i = 0; i < 12; i++) {
-    x.strokeStyle = `rgba(42,40,38,${0.14 + Math.random() * 0.12})`;
-    x.lineWidth = 1.1 + Math.random() * 1.4;
-    let px = Math.random() * S, py = Math.random() * S;
+  // شقوق قصيرة متفرقة (مش خطوط كاملة بتعمل شبكة بلاط)
+  for (let i = 0; i < 5; i++) {
+    x.strokeStyle = `rgba(42,40,38,${0.10 + Math.random() * 0.08})`;
+    x.lineWidth = 1.0 + Math.random() * 1.0;
+    let px = S * 0.25 + Math.random() * S * 0.5, py = S * 0.25 + Math.random() * S * 0.5;
     x.beginPath(); x.moveTo(px, py);
-    for (let k = 0; k < 6; k++) {
-      px += (Math.random() - 0.5) * 90; py += (Math.random() - 0.5) * 90;
+    for (let k = 0; k < 5; k++) {
+      px += (Math.random() - 0.5) * 40; py += (Math.random() - 0.5) * 40;
       x.lineTo(px, py);
     }
     x.stroke();
