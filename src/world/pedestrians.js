@@ -316,6 +316,20 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     }
   }
 
+
+  // شبكة أمان أخيرة: مفيش ماشي جوه أي طريق. لو لقيناه جوه طريق نزقّه لأقرب رصيف.
+  function sidewalkFix(x, z) {
+    for (const ax of LAYOUT.aveX) {
+      const hw = LAYOUT.aveW / 2 + 0.9;
+      if (Math.abs(x - ax) < hw) x = ax + (Math.sign(x - ax) || 1) * hw;
+    }
+    for (const sz of LAYOUT.stZ) {
+      const hw = roadW(sz) / 2 + 0.9;
+      if (Math.abs(z - sz) < hw) z = sz + (Math.sign(z - sz) || 1) * hw;
+    }
+    return { x, z };
+  }
+
   function update(dt, player) {
     for (const p of peds) {
       const prevT = p.t;
@@ -350,6 +364,12 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
         for (const v of LAYOUT.stZ) { const d = Math.abs(z - v); if (d < bd) { bd = d; sz = v; } }
         const minOff = roadW(sz) / 2 + 1.0;
         if (bd < minOff) { p.fixed = sz + (Math.sign(z - sz) || 1) * minOff; z = p.fixed; }
+      }
+      // وآخر حاجة: لو لسه جوه طريق بأي شكل، نرجّعه للرصيف
+      const safe = sidewalkFix(x, z);
+      if (safe.x !== x || safe.z !== z) {
+        x = safe.x; z = safe.z;
+        if (p.alongX) { p.t = x; p.fixed = z; } else { p.fixed = x; p.t = z; }
       }
       p.obj.position.set(x, 0.16, z);
 

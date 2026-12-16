@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildInterior } from './interior.js';
+import { attachGaugeFaces } from './gauges.js';
 
 const WHEELBASE = 2.42;
 const CAR_LEN = 4.15;
@@ -268,6 +269,9 @@ export class Car {
     shadowPlane.renderOrder = 2;
     root.add(shadowPlane);
 
+    // عدادات حقيقية بأرقام ومؤشرات على القرصين
+    try { parts.gauges = attachGaugeFaces(model, parts, inner); } catch (e) { console.warn('gauges failed', e); }
+
     root.userData.cabinLights = [cabinLight, cabinLight2];
     return { root, model, parts, inner, cabinLight };
   }
@@ -372,7 +376,7 @@ export class Car {
     if (this.interior) this.interior.update(this, dt);
     for (const n of this.parts.needles) {
       const isSpeed = n.name === 'arrowSpeed';
-      const v = isSpeed ? clamp(this.speedKmh / 140, 0, 1) : this.rpm;
+      const v = isSpeed ? clamp(this.speedKmh / 240, 0, 1) : this.rpm;
       n.rotation.z = -(v * Math.PI * 1.45) + Math.PI * 0.72;
     }
   }
