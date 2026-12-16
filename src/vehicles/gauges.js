@@ -87,6 +87,10 @@ function faceTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  // الوشّ بيترى من ضهر القرص، فبنعكس الصورة أفقياً عشان الأرقام تتقرا صح
+  t.wrapS = THREE.RepeatWrapping;
+  t.repeat.x = -1;
+  t.offset.x = 1;
   return t;
 }
 
@@ -101,6 +105,17 @@ export function attachGaugeFaces(model, parts, inner) {
 
   const dials = [byName.dial, byName.dial2].filter(Boolean);
   if (!dials.length) return null;
+
+  // نرفع العدادات شوية فوق حرف التابلوه عشان متتقصّش من تحت
+  const holder = dials[0].parent;
+  if (holder && holder.parent) {
+    holder.updateWorldMatrix(true, false);
+    const up = new THREE.Vector3(0, 1, 0)
+      .transformDirection(new THREE.Matrix4().copy(holder.parent.matrixWorld).invert())
+      .normalize();
+    holder.position.addScaledVector(up, 0.055);
+    holder.updateMatrixWorld(true);
+  }
 
   const faces = [];
   dials.forEach((dial, i) => {
