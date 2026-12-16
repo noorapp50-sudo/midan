@@ -356,6 +356,7 @@ async function main() {
             missionEl.classList.remove('fade');
           } else {
             onFoot = true;
+            car.openDoor(true);
             const lx = Math.cos(car.yaw), lz = -Math.sin(car.yaw);
             player.place(car.pos.x + lx * 1.35, car.pos.z + lz * 1.35, car.yaw + Math.PI / 2);
             player.setActive(true);
@@ -369,6 +370,7 @@ async function main() {
           const dx = player.pos.x - car.pos.x, dz = player.pos.z - car.pos.z;
           if (dx * dx + dz * dz < 20) {
             onFoot = false;
+            car.openDoor(false);
             player.setActive(false);
             if (exitBtn) exitBtn.textContent = 'انزل';
             car.updateCamera(engine.camera, 0.016);
@@ -414,6 +416,7 @@ async function main() {
     const focus = walking ? player.pos : car.pos;
     if (peds) { try { peds.update(dt, focus); } catch (e) { console.warn('peds update', e); peds = null; } }
     if (walking) {
+      car.updateDoor(dt);
       player.update(dt, input);
       player.updateCamera(engine.camera, dt);
       if (cabin2d) cabin2d.setVisible(false);
