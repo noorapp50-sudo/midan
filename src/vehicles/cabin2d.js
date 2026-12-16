@@ -45,11 +45,12 @@ export function createCabin2D(getState) {
   plate.id = 'cabin2d';
   plate.style.cssText =
     'position:fixed;inset:0;width:100%;height:100%;display:block;z-index:16;' +
-    'pointer-events:none;opacity:0;transition:opacity .2s';
+    'pointer-events:none;opacity:0;transition:opacity .2s;direction:ltr';
   const live = document.createElement('canvas');
   live.id = 'cabin2d-live';
   live.style.cssText =
-    'position:fixed;display:block;z-index:17;pointer-events:none;opacity:0;transition:opacity .2s';
+    'position:fixed;inset:auto;display:block;z-index:17;pointer-events:none;opacity:0;' +
+    'transition:opacity .2s;direction:ltr';
   document.body.appendChild(plate);
   document.body.appendChild(live);
 
@@ -68,7 +69,7 @@ export function createCabin2D(getState) {
     const wheelR = Math.max(88, Math.min(W * 0.235, H * 0.355));
     const wheelCy = H * 0.965;
     const cx = W * 0.315;
-    const dialR = Math.max(34, wheelR * 0.29);
+    const dialR = Math.max(32, wheelR * 0.255);
     const rimTop = wheelCy - wheelR;
     const dialY = rimTop - dialR * 0.95;
     const binTop = dialY - dialR * 1.55;
@@ -93,7 +94,9 @@ export function createCabin2D(getState) {
     const lh = Math.round(H - ly);
     L.live = { x: lx, y: ly, w: lw, h: lh };
     live.style.left = lx + 'px';
+    live.style.right = 'auto';
     live.style.top = ly + 'px';
+    live.style.bottom = 'auto';
     live.style.width = lw + 'px';
     live.style.height = lh + 'px';
     live.width = Math.round(lw * dpr);
@@ -149,10 +152,10 @@ export function createCabin2D(getState) {
     // قوايم A
     c.fillStyle = COL.shade;
     c.beginPath();
-    c.moveTo(0, 0); c.lineTo(W * 0.10, 0); c.lineTo(W * 0.175, dashTop * 0.95); c.lineTo(0, dashTop * 0.82);
+    c.moveTo(0, 0); c.lineTo(W * 0.075, 0); c.lineTo(W * 0.135, dashTop * 0.95); c.lineTo(0, dashTop * 0.86);
     c.closePath(); c.fill();
     c.beginPath();
-    c.moveTo(W, 0); c.lineTo(W * 0.90, 0); c.lineTo(W * 0.825, dashTop * 0.95); c.lineTo(W, dashTop * 0.82);
+    c.moveTo(W, 0); c.lineTo(W * 0.925, 0); c.lineTo(W * 0.865, dashTop * 0.95); c.lineTo(W, dashTop * 0.86);
     c.closePath(); c.fill();
 
     // حاجب السقف
