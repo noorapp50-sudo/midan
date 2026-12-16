@@ -58,6 +58,13 @@ async function main() {
   let city;
   if (TEST) {
     buildBuildings(engine.scene, { single: true }, wallTexes);
+    const gnd = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x8f9296, roughness: 0.96, metalness: 0 }),
+    );
+    gnd.rotation.x = -Math.PI / 2;
+    gnd.receiveShadow = true;
+    engine.scene.add(gnd);
     city = { spawn: { x: 0, z: 0, yaw: 0 }, colliders: [], counts: {} };
   } else {
     city = buildCity(engine.scene, engine, wallTexes);
