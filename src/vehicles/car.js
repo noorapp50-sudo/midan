@@ -225,6 +225,117 @@ export class Car {
     parts.wheels = wheels;
     }
 
+    // ---- باب السواقة: نقطع الباب من جسم العربية ونعمله مفصلة على الحرف الأمامي ----
+    // ناحية +X هي ناحية السواقة اللي اللاعب بينزل منها (شمال العربية)
+    {
+      const body = byName['Body001'];
+      if (body && body.isMesh && body.geometry && body.geometry.attributes.position) {
+        model.updateMatrixWorld(true);
+        const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert();
+        const geo = body.geometry.clone().applyMatrix4(
+          new THREE.Matrix4().multiplyMatrices(toModel, body.matrixWorld));
+        const g = geo.index ? geo.toNonIndexed() : geo;
+        const pos = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal;
+        const bb = new THREE.Box3().setFromBufferAttribute(pos);
+        const bsize = bb.getSize(new THREE.Vector3());
+        const xIn = bb.max.x - bsize.x * 0.22;
+        const zFront = bb.min.z + bsize.z * 0.700;
+        const zBack = bb.min.z + bsize.z * 0.460;
+        const yLo = bb.min.y + bsize.y * 0.18;
+        const yHi = bb.min.y + bsize.y * 0.62;
+        const keep = [], cut = [];
+        const pad = 0.05;
+        for (let t = 0; t < pos.count; t += 3) {
+          let inside = true;
+          for (let k = 0; k < 3 && inside; k++) {
+            const vx = pos.getX(t + k), vy = pos.getY(t + k), vz = pos.getZ(t + k);
+            if (!(vx > xIn - pad && vz > zBack - pad && vz < zFront + pad && vy > yLo - pad && vy < yHi + pad)) inside = false;
+          }
+          const dst = inside ? cut : keep;
+          dst.push(t, t + 1, t + 2);
+        }
+        if (cut.length > 12 && keep.length > 12) {
+          const build = (tris, name) => {
+            const ng = new THREE.BufferGeometry();
+            const P = new Float32Array(tris.length * 3), N = new Float32Array(tris.length * 3);
+            const U = uv ? new Float32Array(tris.length * 2) : null;
+            for (let i = 0; i < tris.length; i++) {
+              const s2 = tris[i];
+              P[i * 3] = pos.getX(s2); P[i * 3 + 1] = pos.getY(s2); P[i * 3 + 2] = pos.getZ(s2);
+              if (nor) { N[i * 3] = nor.getX(s2); N[i * 3 + 1] = nor.getY(s2); N[i * 3 + 2] = nor.getZ(s2); }
+              if (U) { U[i * 2] = uv.getX(s2); U[i * 2 + 1] = uv.getY(s2); }
+            }
+            ng.setAttribute('position', new THREE.BufferAttribute(P, 3));
+            if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+            if (U) ng.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+            ng.computeBoundingSphere();
+            ng.name = name;
+            return ng;
+          };
+          const restGeo = build(keep, 'Body001');
+          const doorGeo = build(cut, 'door_skin');
+          const doorMat = body.material.clone();
+          doorMat.side = THREE.DoubleSide;
+          const rest = new THREE.Mesh(restGeo, body.material);
+          rest.name = 'Body001';
+          model.add(rest);
+          body.visible = false;
+
+          const zMid = (zFront + zBack) / 2, zLen = zFront - zBack;
+          const yMid = (yLo + yHi) / 2, yLen = yHi - yLo;
+
+          // عتب + أرضية بلون العربية يقفلوا فتحة الباب من تحت
+          const sillMat = body.material;
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(bsize.x * 0.26, 0.06, zLen * 1.02), sillMat);
+          sill.position.set(bb.max.x - bsize.x * 0.13, yLo + 0.015, zMid);
+          sill.name = 'door_sill';
+          model.add(sill);
+          const floor = new THREE.Mesh(new THREE.BoxGeometry(bsize.x * 0.30, 0.05, zLen * 1.02),
+            new THREE.MeshStandardMaterial({ color: 0x3a3a3d, roughness: 0.9 }));
+          floor.position.set(bb.max.x - bsize.x * 0.16, yLo - 0.02, zMid);
+          floor.name = 'door_floor';
+          model.add(floor);
+
+          // المفصلة على الحرف الأمامي للباب
+          const hinge = new THREE.Vector3(bb.max.x - bsize.x * 0.05, yMid, zFront);
+          doorGeo.translate(-hinge.x, -hinge.y, -hinge.z);
+          const pivot = new THREE.Group();
+          pivot.name = 'door_pivot';
+          pivot.position.copy(hinge);
+          model.add(pivot);
+          const skin = new THREE.Mesh(doorGeo, doorMat);
+          skin.name = 'door_skin';
+          pivot.add(skin);
+
+          // بطانة داخلية للباب بنفس لون التابلوه، بتقفل الوش الداخلي
+          const card = new THREE.Mesh(
+            new THREE.BoxGeometry(0.035, yLen * 0.96, zLen * 0.96),
+            new THREE.MeshStandardMaterial({ color: 0x3e3e40, roughness: 0.88 }));
+          card.name = 'door_card';
+          card.position.set(xIn - hinge.x + 0.04, yMid - hinge.y, zMid - hinge.z);
+          skin.add(card);
+
+          // المقبض: بيرتفع الأول وبعدين الباب بيفتح
+          const hPivot = new THREE.Group();
+          hPivot.name = 'door_handle_pivot';
+          hPivot.position.set(
+            bb.max.x + bsize.x * 0.012 - hinge.x,
+            yHi - yLen * 0.18 - hinge.y,
+            zBack + zLen * 0.20 - hinge.z,
+          );
+          skin.add(hPivot);
+          const handle = new THREE.Mesh(
+            new THREE.BoxGeometry(0.032, 0.040, 0.20),
+            new THREE.MeshPhongMaterial({ color: 0x26282c, shininess: 80, specular: 0x9aa0a8 }));
+          handle.name = 'door_handle';
+          handle.position.set(0.006, 0, 0);
+          hPivot.add(handle);
+
+          parts.door = { pivot, skin, hPivot, open: 0, target: 0 };
+        }
+      }
+    }
+
     // ---- materials: make glass & chrome nicer ----
     model.traverse((o) => {
       if (!o.isMesh) return;
@@ -365,6 +476,25 @@ export class Car {
 
   attach(scene) { scene.add(this.root); }
 
+  /** باب العربية: المقبض بيرتفع الأول، وبعدها الباب بيفتح للخارج */
+  openDoor(open) {
+    const d = this.parts && this.parts.door;
+    if (d) d.target = open ? 1 : 0;
+  }
+
+  updateDoor(dt) {
+    const d = this.parts && this.parts.door;
+    if (!d) return;
+    const step = Math.min(1, (dt / 0.55) * 3.2);
+    d.open += (d.target - d.open) * step;
+    if (Math.abs(d.target - d.open) < 0.004) d.open = d.target;
+    const handleUp = Math.min(1, d.open / 0.26);
+    const swing = Math.max(0, Math.min(1, (d.open - 0.20) / 0.80));
+    const ease = swing * swing * (3 - 2 * swing);
+    d.hPivot.rotation.z = 0.95 * handleUp;
+    d.pivot.rotation.y = -0.82 * ease;
+  }
+
   setColliders(grid) { this._colliders = grid; }
 
   reset(x, z, yaw) {
@@ -462,6 +592,7 @@ export class Car {
     const rpmNorm = this.speedKmh < 1 ? 0.08 : ((this.speedKmh % 26) / 26) * 0.82 + 0.12;
     this.rpm = lerp(this.rpm, rpmNorm, 1 - Math.pow(0.02, dt));
     if (this.interior) this.interior.update(this, dt);
+    this.updateDoor(dt);
     if (this.parts.hands) this.parts.hands.update(dt);
     for (const n of this.parts.needles) {
       const isSpeed = n.name === 'arrowSpeed';
