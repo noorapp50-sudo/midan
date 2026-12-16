@@ -140,6 +140,7 @@ export class Car {
       pivot.position.copy(localC);
       par.add(pivot);
       wm.position.sub(localC);
+      wm.position.x = 0;   // مركز الطايرة يقع على محورها بالظبط
       wm.scale.x *= -1;   // نعكس الطايرة نفسها عشان تفضل متماثلة في مكانها الجديد
       pivot.add(wm);
       parts.wheelMesh = wm;
