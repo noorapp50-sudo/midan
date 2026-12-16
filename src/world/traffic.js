@@ -85,6 +85,7 @@ function normalise(model, len) {
 }
 
 export async function buildTraffic(scene, count = 12, _url = null, origin = { x: 0, z: -160 }) {
+  count = Math.max(0, Math.min(count | 0, 24)); // hard ceiling: never more than 24 cars in the street
   // ---- parked cars ----
   const parked = [];
   for (const ax of LAYOUT.aveX) {
@@ -303,6 +304,10 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
     const fz = focus ? focus.z : 0;
     const nearIdx = TYPES.map(() => []);
     const lodIdx = TYPES.map(() => []);
+    // full-detail budget: only the 6 nearest moving cars get the full model,
+    // every other moving car uses the LOD even when it is close.
+    const FULL_BUDGET = 6;
+    const nearCand = [];
     for (let i = 0; i < total; i++) {
       const isCar = i < count;
       const px = isCar ? cars[i].x : parked[i - count].x;
@@ -311,8 +316,20 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       const d2 = dx * dx + dz * dz;
       if (d2 > FAR2) continue;
       const t = i % TYPES.length;
-      if (d2 > LOD2) lodIdx[t].push(i);
-      else nearIdx[t].push(i);
+      if (isCar) {
+        if (d2 > LOD2) lodIdx[t].push(i);
+        else nearCand.push([d2, i]);
+      } else {
+        if (d2 > LOD2) lodIdx[t].push(i);
+        else nearIdx[t].push(i);
+      }
+    }
+    nearCand.sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < nearCand.length; k++) {
+      const i = nearCand[k][1];
+      const t = i % TYPES.length;
+      if (k < FULL_BUDGET) nearIdx[t].push(i);
+      else lodIdx[t].push(i);
     }
     for (let t = 0; t < TYPES.length; t++) {
       const near = nearIdx[t];

@@ -242,8 +242,6 @@ def build(cfg):
     yF, yR = cfg['yF'], cfg['yR']
     bw = hwmax * 1.94
     bz = sill + 0.15
-    if cfg['face'] == 'hatch':
-        objs.append(box('bumper_f', (0, yF - 0.10, bz - 0.015), (bw, 0.09, 0.13), paint_d, 0.03))
     objs.append(box('bumper_r', (0, yR + 0.10, bz - 0.015), (bw * 0.98, 0.09, 0.13), paint_d, 0.03))
     hz = cfg.get('head_z', belt - 0.04)
     face = cfg['face']
@@ -264,11 +262,16 @@ def build(cfg):
         objs.append(box('plate_fs', (0, yF + 0.024, 0.500), (0.34, 0.008, 0.080), PLATE, 0.003))
         objs.append(box('intake_s', (0, yF + 0.002, 0.375), (0.62, 0.008, 0.070), DARK, 0.004))
     elif face == 'hatch':
+        # hatch nose: small high grille over a big lower mouth, same depth layering
+        objs.append(box('brow_h', (0, yF + 0.008, 0.755), (hwmax * 1.35, 0.030, 0.055), paint, 0.006))
+        objs.append(box('grille', (0, yF + 0.002, 0.675), (hwmax * 0.62, 0.008, 0.070), DARK, 0.004))
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz), (0.22, 0.025, 0.08), LIGHT, 0.006))
+            objs.append(box('hls', (sx * hwmax * 0.50, yF + 0.004, 0.675), (0.30, 0.010, 0.150), DARK, 0.004))
+            objs.append(box('hl', (sx * hwmax * 0.50, yF + 0.012, 0.675), (0.24, 0.012, 0.100), LIGHT, 0.004))
             objs.append(box('tl', (sx * hwmax * 0.72, yR + 0.05, hz), (0.22, 0.05, 0.10), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.04, hz + 0.02), (hwmax * 0.66, 0.03, 0.07), DARK, 0.006))
-        objs.append(box('mouth', (0, yF - 0.035, bz + 0.11), (hwmax * 1.60, 0.05, 0.16), DARK, 0.012))
+        objs.append(box('mouth', (0, yF + 0.002, 0.520), (hwmax * 1.15, 0.008, 0.160), DARK, 0.004))
+        objs.append(box('bumper_h', (0, yF + 0.008, 0.395), (hwmax * 1.35, 0.035, 0.110), paint, 0.008))
+        objs.append(box('plate_fh', (0, yF + 0.024, 0.395), (0.34, 0.008, 0.070), PLATE, 0.003))
     elif face == 'pickup':
         # pickup nose: taller than the sedan, tall grille split into three wide slats
         objs.append(box('brow_p', (0, yF + 0.008, 0.875), (hwmax * 1.40, 0.030, 0.060), paint, 0.006))
@@ -299,8 +302,6 @@ def build(cfg):
         # rear door seams so the back of the van is not one blank panel
         objs.append(box('rseam_v', (0, yR + 0.045, 1.05), (0.035, 0.04, 0.75), DARK, 0.004))
         objs.append(box('rseam_h', (0, yR + 0.045, 1.46), (hwmax * 1.55, 0.04, 0.03), DARK, 0.004))
-    if cfg['face'] == 'hatch':
-        objs.append(box('plate_f', (0, yF - 0.02, bz - 0.02), (0.34, 0.02, 0.10), PLATE))
     objs.append(box('plate_r', (0, yR + 0.03, bz), (0.34, 0.02, 0.10), PLATE))
     if cfg.get('bed'):
         y0, y1, z = cfg['bed']

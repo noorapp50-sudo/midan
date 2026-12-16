@@ -98,7 +98,7 @@ async function main() {
 
   let traffic = null;
   if (!TEST) try {
-    traffic = await buildTraffic(engine.scene, 30, undefined, city.spawn);
+    traffic = await buildTraffic(engine.scene, 24, undefined, city.spawn);
   } catch (e) {
     console.warn('traffic failed', e);
   }
