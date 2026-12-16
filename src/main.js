@@ -204,6 +204,11 @@ async function main() {
     if (boardMat) boardMat.emissiveIntensity = 1.2 * night;
     const cl = car.root.userData.cabinLights;
     if (cl) { cl[0].intensity = 0.72 - 0.60 * night; cl[1].intensity = 0.42 - 0.34 * night; }
+    // كشافات العربية: بتبان بعد الغروب بس
+    const hl = car.root.userData.headlights;
+    if (hl) for (const l of hl) l.intensity = 15 * dark;
+    const hp = car.root.userData.headPool;
+    if (hp) hp.opacity = 0.75 * dark;
     return night;
   };
   applyTime(dayT);

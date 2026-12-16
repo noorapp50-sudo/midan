@@ -251,6 +251,41 @@ export class Car {
     cabinLight2.position.set(0, 1.28, 0.55);
     root.add(cabinLight2);
 
+    // ---- كشافات العربية: بقعتين ضوء على الأسفلت + بقعة مرسومة ----
+    const headlights = [];
+    for (const sx of [-0.56, 0.56]) {
+      const sl = new THREE.SpotLight(0xfff0d2, 0, 46, 0.46, 0.55, 1.3);
+      sl.position.set(sx, 0.72, 1.9);
+      const tgt = new THREE.Object3D();
+      tgt.position.set(sx * 1.3, 0.05, 26);
+      inner.add(tgt);
+      sl.target = tgt;
+      inner.add(sl);
+      headlights.push(sl);
+    }
+
+    // بقعة الضوء المرسومة على الأسفلت (أرخص من ظلال حقيقية)
+    const pc = document.createElement('canvas');
+    pc.width = 128; pc.height = 256;
+    const px2 = pc.getContext('2d');
+    const pg = px2.createLinearGradient(0, 0, 0, 256);
+    pg.addColorStop(0, 'rgba(255,236,196,0.0)');
+    pg.addColorStop(0.25, 'rgba(255,236,196,0.55)');
+    pg.addColorStop(0.75, 'rgba(255,232,190,0.20)');
+    pg.addColorStop(1, 'rgba(255,232,190,0)');
+    px2.fillStyle = pg;
+    px2.beginPath();
+    px2.moveTo(52, 0); px2.lineTo(76, 0); px2.lineTo(128, 256); px2.lineTo(0, 256); px2.closePath();
+    px2.fill();
+    const ptex = new THREE.CanvasTexture(pc);
+    ptex.colorSpace = THREE.SRGBColorSpace;
+    const poolMat = new THREE.MeshBasicMaterial({ map: ptex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 17), poolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, 0.03, 12.5);
+    pool.renderOrder = 3;
+    root.add(pool);
+
     // ظل تلامس تحت العربية
     const sc = document.createElement('canvas');
     sc.width = 128; sc.height = 64;
@@ -275,6 +310,8 @@ export class Car {
     try { parts.gauges = attachGaugeFaces(model, parts, inner); } catch (e) { console.warn('gauges failed', e); }
 
     root.userData.cabinLights = [cabinLight, cabinLight2];
+    root.userData.headlights = headlights;
+    root.userData.headPool = poolMat;
     return { root, model, parts, inner, cabinLight };
   }
 
