@@ -77,9 +77,11 @@ function ball(r, x, y, z, color, sx = 1, sy = 1, sz = 1) {
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.02 });
 
 // الأساس لطول ١٧٥ سم
-const HIP = 0.90;          // الورك عن الأرض
-const SHOULDER = 1.45;     // الكتف
-const NECK_TOP = 1.50;     // تحت الراس
+const HIP = 0.91;          // ٥٢٪ من ١٧٥
+const KNEE = 0.49;         // ٢٨٪
+const ANKLE = 0.07;        // ٤٪
+const SHOULDER = 1.44;     // ٨٢٪
+const NECK_TOP = 1.545;    // تحت الفك — ٥ سم رقبة ظاهرة فوق فتحة القميص
 const HEAD_H = 0.23, HEAD_W = 0.16, HEAD_D = 0.20;
 
 export function buildPed(rng, look) {
@@ -89,25 +91,26 @@ export function buildPed(rng, look) {
   const body = [];
   const b = build;
 
-  const headY = NECK_TOP + HEAD_H / 2;
+  const headY = 1.635;   // قمة الراس ١٫٧٥، وقاعدتها ١٫٥٢
 
   // ===== الجسم: حوض ← وسط ضيق ← صدر ← كتف، ثم منحدر للرقبة
   body.push(tube([
-    { y: HIP - 0.06, rx: 0.160 * b, rz: 0.104 * b },
-    { y: HIP, rx: 0.176 * b, rz: 0.110 * b },          // حوض
-    { y: HIP + 0.08, rx: 0.152 * b, rz: 0.100 * b },
-    { y: HIP + 0.18, rx: 0.152 * b, rz: 0.096 * b },   // وسط أضيق من الكتف
-    { y: HIP + 0.32, rx: 0.172 * b, rz: 0.104 * b },
-    { y: HIP + 0.46, rx: 0.196 * b, rz: 0.112 * b },   // صدر
-    { y: SHOULDER - 0.03, rx: 0.205 * b, rz: 0.106 * b }, // كتف ٤١ سم
-    { y: SHOULDER + 0.015, rx: 0.150 * b, rz: 0.094 * b }, // منحدر الكتف
-    { y: SHOULDER + 0.055, rx: 0.082 * b, rz: 0.078 * b }, // فتحة الرقبة
+    { y: HIP - 0.07, rx: 0.166 * b, rz: 0.106 * b },
+    { y: HIP, rx: 0.178 * b, rz: 0.112 * b },              // حوض ٥٢٪
+    { y: 1.000, rx: 0.160 * b, rz: 0.102 * b },
+    { y: 1.085, rx: 0.145 * b, rz: 0.094 * b },            // وسط ٦٢٪ (٣٠ سم)
+    { y: 1.200, rx: 0.166 * b, rz: 0.104 * b },
+    { y: 1.312, rx: 0.185 * b, rz: 0.112 * b },            // صدر ٧٥٪
+    { y: SHOULDER - 0.03, rx: 0.195 * b, rz: 0.110 * b },
+    { y: SHOULDER, rx: 0.196 * b, rz: 0.106 * b },         // كتف ٣٩ سم
+    { y: SHOULDER + 0.030, rx: 0.130 * b, rz: 0.092 * b }, // منحدر
+    { y: SHOULDER + 0.050, rx: 0.078 * b, rz: 0.076 * b }, // فتحة الرقبة ١٫٤٩
   ], 16, cloth));
 
   // ===== رقبة ظاهرة ٥ سم
   body.push(tube([
-    { y: SHOULDER + 0.03, rx: 0.056, rz: 0.054 },
-    { y: NECK_TOP + 0.03, rx: 0.048, rz: 0.048 },
+    { y: SHOULDER + 0.02, rx: 0.058, rz: 0.056 },
+    { y: NECK_TOP + 0.005, rx: 0.050, rz: 0.050 },
   ], 10, skin));
 
   // ===== الراس
@@ -137,7 +140,7 @@ export function buildPed(rng, look) {
   body.push(box(0.040, 0.009, 0.012, 0, headY - 0.062, 0.108, MOUTH));
 
   // ===== شعر / طرحة / كاب
-  const hairY = headY + 0.010, hairZ = -0.028;
+  const hairY = headY + 0.014, hairZ = -0.036;
   if (hairKind === 'hijab') {
     const hg = new THREE.SphereGeometry(0.1, 16, 12);
     hg.scale(0.086 / 0.1, 0.128 / 0.1, 0.108 / 0.1);
@@ -164,9 +167,13 @@ export function buildPed(rng, look) {
   } else {
     const len = hairKind === 'longhair' ? 0.075 : 0.0;
     const hg = new THREE.SphereGeometry(0.1, 14, 11);
-    hg.scale(0.085 / 0.1, (0.126 + len) / 0.1, 0.107 / 0.1);
-    hg.translate(0, hairY + 0.004, hairZ);
+    hg.scale(0.084 / 0.1, (0.122 + len) / 0.1, 0.104 / 0.1);
+    hg.translate(0, hairY + 0.006, hairZ);
     body.push(paint(hg, hair));
+    // صدغين نازلين قدام الودان عشان خط الشعر ما يبقاش خوذة
+    for (const sx of [-1, 1]) {
+      body.push(ball(0.026, sx * 0.074, headY + 0.030, -0.010, hair, 0.55, 1.15, 0.75));
+    }
     if (len > 0) {
       body.push(tube([
         { y: headY - 0.02, rx: 0.086, rz: 0.098, z: -0.026 },
@@ -177,23 +184,26 @@ export function buildPed(rng, look) {
 
   // ===== الدراعات: بتنزل بره الجسم (فرجة عند الإبط) والعضد باين
   for (const sx of [-1, 1]) {
-    const jointX = sx * (0.205 * b - 0.030);   // مفصل الكتف جوه الكتف شوية
-    const armX = sx * (0.205 * b + 0.030);     // مركز الدراع بره الجسم بـ٣ سم
-    // كم القميص: من الكتف لحد نص الساعد
+    const jointX = sx * 0.150 * b;            // جوّه الكتف
+    const elbowX = sx * 0.205 * b;
+    const wristX = sx * 0.216 * b;
+    // كتف كورة من القماش — بتغطي المفصل فمفيش جلد على الكتف
+    body.push(ball(0.076, sx * 0.170 * b, SHOULDER - 0.015, 0, cloth, 1.0, 0.92, 1.0));
+    // كم القماش: من فوق الكتف لحد نص الساعد
     body.push(tube([
-      { y: SHOULDER + 0.010, x: jointX, rx: 0.068, rz: 0.070 },
-      { y: SHOULDER - 0.06, x: sx * (armX * 0.45 + jointX * 0.55), rx: 0.058, rz: 0.060 },
-      { y: SHOULDER - 0.14, x: armX, rx: 0.054, rz: 0.056 },
-      { y: SHOULDER - 0.30, x: armX + sx * 0.006, rx: 0.047, rz: 0.049 },  // مرفق
-      { y: SHOULDER - 0.44, x: armX + sx * 0.010, z: 0.010, rx: 0.043, rz: 0.045 }, // نص الساعد = آخر الكم
+      { y: SHOULDER + 0.030, x: jointX, rx: 0.070, rz: 0.072 },
+      { y: SHOULDER - 0.040, x: sx * 0.178 * b, rx: 0.062, rz: 0.064 },
+      { y: SHOULDER - 0.120, x: elbowX * 0.92, rx: 0.055, rz: 0.057 },
+      { y: SHOULDER - 0.300, x: elbowX, rx: 0.047, rz: 0.049 },       // مرفق (١٫١٤)
+      { y: SHOULDER - 0.430, x: elbowX + sx * 0.006, z: 0.008, rx: 0.043, rz: 0.045 }, // نص الساعد
     ], 10, cloth));
-    // الساعد والإيد: بشرة
+    // الساعد + الإيد: بشرة، لحد نص الفخذ
     body.push(tube([
-      { y: SHOULDER - 0.42, x: armX + sx * 0.009, z: 0.010, rx: 0.042, rz: 0.044 },
-      { y: SHOULDER - 0.55, x: armX + sx * 0.014, z: 0.016, rx: 0.036, rz: 0.038 }, // رسغ
-      { y: SHOULDER - 0.60, x: armX + sx * 0.016, z: 0.018, rx: 0.040, rz: 0.028 }, // كف
-      { y: SHOULDER - 0.68, x: armX + sx * 0.018, z: 0.020, rx: 0.036, rz: 0.022 },
-      { y: SHOULDER - 0.73, x: armX + sx * 0.019, z: 0.022, rx: 0.022, rz: 0.014 }, // الصوابع
+      { y: SHOULDER - 0.415, x: elbowX + sx * 0.005, z: 0.008, rx: 0.042, rz: 0.044 },
+      { y: SHOULDER - 0.550, x: wristX, z: 0.014, rx: 0.034, rz: 0.036 },  // رسغ ٠٫٨٩
+      { y: SHOULDER - 0.600, x: wristX + sx * 0.002, z: 0.016, rx: 0.040, rz: 0.030 },
+      { y: SHOULDER - 0.690, x: wristX + sx * 0.004, z: 0.018, rx: 0.038, rz: 0.026 }, // كف
+      { y: SHOULDER - 0.730, x: wristX + sx * 0.005, z: 0.020, rx: 0.030, rz: 0.020 }, // صوابع
     ], 8, skin));
   }
 
@@ -209,13 +219,13 @@ export function buildPed(rng, look) {
     const parts = [];
     const lx = sx * 0.100 * b;
     parts.push(tube([
-      { y: 0.02, x: lx, rx: 0.076 * b, rz: 0.080 * b },       // جوّه الحوض
-      { y: -0.10, x: lx, rx: 0.072 * b, rz: 0.076 * b },      // فخذ
-      { y: -0.32, x: lx, rx: 0.062 * b, rz: 0.064 * b },
-      { y: -0.44, x: lx, rx: 0.055 * b, rz: 0.057 * b },      // ركبة
-      { y: -0.52, x: lx, rx: 0.058 * b, rz: 0.060 * b },      // سمانة
-      { y: -0.72, x: lx, rx: 0.046 * b, rz: 0.048 * b },
-      { y: -0.82, x: lx, rx: 0.040 * b, rz: 0.042 * b },      // كاحل
+      { y: 0.03, x: lx, rx: 0.078 * b, rz: 0.082 * b },       // جوّه الحوض
+      { y: -0.10, x: lx, rx: 0.073 * b, rz: 0.077 * b },
+      { y: -0.30, x: lx, rx: 0.062 * b, rz: 0.064 * b },
+      { y: -0.42, x: lx, rx: 0.056 * b, rz: 0.058 * b },      // ركبة ٠٫٤٩ = ٢٨٪
+      { y: -0.50, x: lx, rx: 0.059 * b, rz: 0.061 * b },      // سمانة
+      { y: -0.70, x: lx, rx: 0.047 * b, rz: 0.049 * b },
+      { y: -0.82, x: lx, rx: 0.040 * b, rz: 0.042 * b },      // كاحل ٠٫٠٩ ≈ ٤٪
     ], 10, trouser));
     // الجزمة: من الكاحل لتحت، متوصلة بالساق وواخدة شكل قدم
     parts.push(tube([
