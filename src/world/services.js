@@ -376,7 +376,7 @@ export function buildServices(scene, blocks) {
       lampAt(lx0 + 2, mz + pathW / 2 + 0.8);
       lampAt(lx1 - 2, mz - pathW / 2 - 0.8);
       // ---- كشك الشاي في نص الجرين: قاعدة + جسم + إطار + سقف + شباك بيع + باب + لافتة
-      const kx = mx + pathW / 2 + 3.6, kz = cz - yardD / 2 - 4.0;
+      const kx = mx + pathW / 2 + 2.9, kz = cz - yardD / 2 - 4.0;
       if (!inYard(kx, kz)) {
         const kiosk = new THREE.Group();
         kiosk.position.set(kx, BASE, kz);
@@ -398,10 +398,23 @@ export function buildServices(scene, blocks) {
         );
         kSign.position.set(-0.20, 2.72, 1.27);
         kiosk.add(kSign);
-        // طاولة وكرسي قدام الكشك
-        cyl(kiosk, 0.30, 0.30, 0.07, 1.65, 0.92, 1.55, 0x8a6a48, 12);
-        cyl(kiosk, 0.05, 0.05, 0.90, 1.65, 0.45, 1.55, 0x3a3f45, 8);
-        cyl(kiosk, 0.24, 0.24, 0.06, 2.15, 0.50, 1.15, 0x8a6a48, 10);
+        // مظلة صغيرة فوق شباك البيع
+        box(kiosk, 1.90, 0.07, 0.70, -0.45, 2.42, 1.42, 0xd9c9a3);
+        for (const ax of [-1.30, 0.40]) cyl(kiosk, 0.03, 0.03, 0.60, ax, 2.12, 1.74, 0x3a3f45, 6);
+        // طاولة وكرسيين قدام الشباك (على الأرض جنب الكشك)
+        cyl(kiosk, 0.32, 0.32, 0.06, -0.45, 0.86, 2.05, 0x8a6a48, 12);
+        cyl(kiosk, 0.05, 0.05, 0.84, -0.45, 0.43, 2.05, 0x3a3f45, 8);
+        cyl(kiosk, 0.20, 0.20, 0.05, -1.35, 0.48, 2.30, 0xb8452f, 10);
+        cyl(kiosk, 0.20, 0.20, 0.05, 0.45, 0.48, 2.35, 0xb8452f, 10);
+        // لوحة منيو على وش الكشك جنب الباب
+        const menu = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.72, 0.95),
+          new THREE.MeshStandardMaterial({ map: signTexture('شاي وقهوة', '#1f2a30', '#f3e6c8'), roughness: 0.85 }),
+        );
+        menu.position.set(0.55, 1.55, 1.14);
+        kiosk.add(menu);
+        // سلة زبالة صغيرة
+        cyl(kiosk, 0.20, 0.17, 0.62, -1.62, 0.31, 1.55, 0x37504a, 10);
       }
     }
 
