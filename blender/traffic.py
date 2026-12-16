@@ -269,15 +269,22 @@ def build(cfg):
         objs.append(box('grille', (0, yF - 0.035, hz - 0.01), (hwmax * 1.26, 0.03, 0.24), DARK, 0.008))
         objs.append(box('gbar', (0, yF - 0.055, hz + 0.09), (hwmax * 1.20, 0.02, 0.03), CHROME, 0.006))
     else:
+        # four depth levels so the nose reads at 13 m: brow +0.040, bumper +0.035,
+        # lamps +0.020, grille/intake +0.008 (all measured from the nose plane yF)
+        objs.append(box('brow', (0, yF + 0.010, 1.057), (hwmax * 1.98, 0.060, 0.055), paint, 0.006))
+        objs.append(box('vent', (0, yF + 0.004, 0.905), (hwmax * 1.50, 0.008, 0.220), DARK, 0.004))
+        for dz in (0.055, -0.055):
+            objs.append(box('vbar', (0, yF + 0.012, 0.905 + dz), (hwmax * 1.42, 0.010, 0.020), CHROME, 0.003))
         for sx in (1, -1):
-            objs.append(box('hls', (sx * hwmax * 0.72, yF - 0.030, hz + 0.03), (0.31, 0.020, 0.26), DARK, 0.004))
-            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.048, hz + 0.03), (0.24, 0.025, 0.19), LIGHT, 0.006))
+            objs.append(box('hls', (sx * hwmax * 0.80, yF + 0.006, 0.905), (0.34, 0.010, 0.200), DARK, 0.004))
+            objs.append(box('hl', (sx * hwmax * 0.80, yF + 0.014, 0.905), (0.28, 0.012, 0.140), LIGHT, 0.004))
             objs.append(box('tl', (sx * hwmax * 0.82, yR + 0.07, 1.02), (0.16, 0.05, 0.34), TAIL, 0.01))
-        objs.append(box('vent', (0, yF - 0.035, hz + 0.15), (hwmax * 1.42, 0.03, 0.21), DARK, 0.008))
+        objs.append(box('bumper_v', (0, yF + 0.010, 0.610), (hwmax * 1.90, 0.050, 0.220), paint, 0.008))
+        objs.append(box('plate_fv', (0, yF + 0.004, 0.460), (0.34, 0.008, 0.080), PLATE, 0.003))
+        objs.append(box('intake', (0, yF + 0.004, 0.380), (0.90, 0.008, 0.080), DARK, 0.004))
         # rear door seams so the back of the van is not one blank panel
         objs.append(box('rseam_v', (0, yR + 0.045, 1.05), (0.035, 0.04, 0.75), DARK, 0.004))
         objs.append(box('rseam_h', (0, yR + 0.045, 1.46), (hwmax * 1.55, 0.04, 0.03), DARK, 0.004))
-        objs.append(box('vbar', (0, yF - 0.05, hz + 0.15), (hwmax * 1.52, 0.02, 0.03), CHROME, 0.006))
     objs.append(box('plate_f', (0, yF - 0.02, bz - 0.02), (0.34, 0.02, 0.10), PLATE))
     objs.append(box('plate_r', (0, yR + 0.03, bz), (0.34, 0.02, 0.10), PLATE))
     if cfg.get('bed'):
