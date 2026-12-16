@@ -133,11 +133,14 @@ export class Car {
       const par = wm.parent;
       par.updateWorldMatrix(true, false);
       const localC = par.worldToLocal(wc.clone());
+      // سواقة شمال: الطايرة تتحط على شمال العربية (x موجب = شمال في إحداثيات الموديل)
+      localC.x = Math.abs(localC.x);
       const pivot = new THREE.Group();
       pivot.name = 'SteeringPivot';
       pivot.position.copy(localC);
       par.add(pivot);
       wm.position.sub(localC);
+      wm.scale.x *= -1;   // نعكس الطايرة نفسها عشان تفضل متماثلة في مكانها الجديد
       pivot.add(wm);
       parts.wheelMesh = wm;
       parts.wheelSpinAxis = new THREE.Vector3(0, 0, 1).applyQuaternion(wm.quaternion).normalize();
@@ -489,7 +492,7 @@ export class Car {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
       // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
-      const localOff = new THREE.Vector3(-0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
+      const localOff = new THREE.Vector3(0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
