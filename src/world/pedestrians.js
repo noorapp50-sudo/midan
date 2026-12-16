@@ -326,6 +326,18 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
         x = p.alongX ? p.t : p.fixed;
         z = p.alongX ? p.fixed : p.t;
       }
+      // ولو مساره جوه الطريق، نزقّه لحد الرصيف
+      if (!p.alongX) {
+        let ax = LAYOUT.aveX[0], bd = 1e9;
+        for (const v of LAYOUT.aveX) { const d = Math.abs(x - v); if (d < bd) { bd = d; ax = v; } }
+        const minOff = LAYOUT.aveW / 2 + 1.0;
+        if (bd < minOff) { p.fixed = ax + (Math.sign(x - ax) || 1) * minOff; x = p.fixed; }
+      } else {
+        let sz = LAYOUT.stZ[0], bd = 1e9;
+        for (const v of LAYOUT.stZ) { const d = Math.abs(z - v); if (d < bd) { bd = d; sz = v; } }
+        const minOff = roadW(sz) / 2 + 1.0;
+        if (bd < minOff) { p.fixed = sz + (Math.sign(z - sz) || 1) * minOff; z = p.fixed; }
+      }
       p.obj.position.set(x, 0.16, z);
 
       if (player) {
