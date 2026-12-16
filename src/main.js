@@ -454,8 +454,12 @@ async function main() {
 
   // expose for debugging from the console / automated checks
   window.__midan = { engine, car, city, cityMs, traffic, peds, get signals() { return signals; }, get taxi() { return taxi; }, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
-  missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
-  setTimeout(() => missionEl.classList.add('fade'), 3500);
+  if (!taxi) {
+    missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
+    setTimeout(() => missionEl.classList.add('fade'), 3500);
+  } else {
+    setTimeout(() => missionEl.classList.add('fade'), 6000);
+  }
 }
 
 main().catch(fatal);
