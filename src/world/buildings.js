@@ -24,6 +24,7 @@ const PALETTES = {
   white: [0xe9e7e2, 0xf2f0ec, 0xdedcd6],
   olive: [0xb0ad8c, 0x9d9a79, 0xbcb99a],
   grey: [0x9a9a97, 0x8b8b88, 0xa8a8a4],
+  modern: [0xeceff1, 0xd9e0e3, 0xc3ccd1, 0xaeb9c0, 0xe2e8ea, 0xcfd8dc],
 };
 const PALETTE_KEYS = Object.keys(PALETTES);
 
@@ -48,7 +49,7 @@ function signFor(type) {
 class Collector {
   constructor() {
     this.bodies = [];
-    this.windows = { std: [], small: [], wide: [], shutter: [], mash: [] };
+    this.windows = { std: [], small: [], wide: [], shutter: [], mash: [], ribbon: [] };
     this.balconies = { concrete: [], iron: [], enclosed: [], french: [] };
     this.acs = [];
     this.tanks = [];
@@ -152,6 +153,17 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
     mash: { w: 1.7, h: 2.1 },
   }[wtype];
 
+  const modern = opts.style === 'modern';
+  if (modern) {
+    // مبنى حديث: شريط نوافذ ممتد على وشّ المبنى بدل شبابيك منفصلة
+    for (let f = 1; f < floors; f++) {
+      const y = groundH + (f - 1) * floorH + floorH / 2;
+      const [rx, rz] = local(cx, cz, ry, 0, d / 2 + 0.03);
+      col.windows.ribbon.push(mat(rx, y, rz, ry, w - 1.0, Math.min(1.7, floorH * 0.66), 1));
+      // شريط رقيق يفصل الأدوار
+      col.bands.push({ m: mat(cx, groundH + (f - 1) * floorH, cz, ry, w + 0.06, 0.10, d + 0.06), c: color.clone().multiplyScalar(0.92) });
+    }
+  } else
   for (let f = 1; f < floors; f++) {
     const y = groundH + (f - 1) * floorH + floorH / 2;
     // floor separation band
@@ -292,13 +304,15 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
           bx = side.x - side.dir * (depth / 2);
         }
 
+        const modernB = chance(0.24);
         buildOne(col, bx, bz, side.ax === 'x' ? lotW : depth, side.ax === 'x' ? depth : lotW, side.ry, {
           floors: Math.max(2, floors),
-          color: pick(blockPalette),
-          window: pick(WINDOW_TYPES),
-          balcony: pick(BALCONY_TYPES), texIdx: wallTexIdx(),
+          color: modernB ? pick(PALETTES.modern) : pick(blockPalette),
+          window: modernB ? 'ribbon' : pick(WINDOW_TYPES),
+          balcony: modernB ? 'none' : pick(BALCONY_TYPES), texIdx: wallTexIdx(),
           ground: pick(GROUND_TYPES),
-          grime: chance(0.55),
+          grime: modernB ? chance(0.22) : chance(0.55),
+          style: modernB ? 'modern' : 'classic',
         });
         t += lotW + rnd(0.1, 1.1);
       }
@@ -309,13 +323,15 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
       const idd = rnd(14, Math.min(26, bd - 22));
       const ix = cx + rnd(-(bw - iw) / 2 + 6, (bw - iw) / 2 - 6);
       const iz = cz + rnd(-(bd - idd) / 2 + 6, (bd - idd) / 2 - 6);
+      const modernI = chance(0.3);
       buildOne(col, ix, iz, iw, idd, 0, {
         floors: Math.max(2, (rnd(3, 8) | 0)),
-        color: pick(blockPalette),
-        window: pick(WINDOW_TYPES),
-        balcony: pick(BALCONY_TYPES), texIdx: wallTexIdx(),
+        color: modernI ? pick(PALETTES.modern) : pick(blockPalette),
+        window: modernI ? 'ribbon' : pick(WINDOW_TYPES),
+        balcony: modernI ? 'none' : pick(BALCONY_TYPES), texIdx: wallTexIdx(),
         ground: 'residential',
-        grime: chance(0.6),
+        grime: modernI ? chance(0.25) : chance(0.6),
+        style: modernI ? 'modern' : 'classic',
       });
     }
   }
@@ -370,7 +386,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const winGeo = new THREE.PlaneGeometry(1, 1);
   const winTextures = {
     std: windowTexture(), small: windowSmallTexture(), wide: windowWideTexture(),
-    shutter: windowShutterTexture(), mash: mashrabiyaTexture(),
+    shutter: windowShutterTexture(), mash: mashrabiyaTexture(), ribbon: windowWideTexture(),
   };
   // نوافذ بأربع حالات إضاءة: مطفية، خافتة، ساطعة، أبيض بارد
   const WIN_BUCKETS = [
