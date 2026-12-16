@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1797431240">
+<link rel="stylesheet" href="style.css?v=1797431648">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -31,19 +31,22 @@
     <button class="icon-btn" id="btn-cam" title="كاميرا">C</button>
   </div>
 
+  <div class="mini"><canvas id="minimap" width="220" height="220"></canvas><div class="mini-n">ش</div></div>
+
   <div class="gauge">
+    <canvas id="dial" width="260" height="260"></canvas>
     <div class="speed"><span id="spd">0</span><small>كم/س</small></div>
     <div class="gear" id="gear">N</div>
   </div>
 
   <div class="touch" id="touch">
     <div class="pad">
-      <button class="tbtn" data-k="left">◀</button>
-      <button class="tbtn" data-k="right">▶</button>
+      <button class="tbtn steer" data-k="left"><b>◀</b><span>شمال</span></button>
+      <button class="tbtn steer" data-k="right"><b>▶</b><span>يمين</span></button>
     </div>
     <div class="pedals">
-      <button class="tbtn brake" data-k="brake">فرامل</button>
-      <button class="tbtn gas" data-k="gas">بنزين</button>
+      <button class="tbtn brake" data-k="brake"><b>■</b><span>فرامل</span></button>
+      <button class="tbtn gas" data-k="gas"><b>▲</b><span>بنزين</span></button>
     </div>
   </div>
 
@@ -81,6 +84,6 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
   }
 })();
 </script>
-<script src="game.js?v=1797431240"></script>
+<script src="game.js?v=1797431648"></script>
 </body>
 </html>

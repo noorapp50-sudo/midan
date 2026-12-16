@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Engine } from './core/engine.js';
 import { Input } from './core/input.js';
 import { buildCity } from './world/city.js';
+import { LAYOUT } from './world/roads.js';
 import { buildBuildings } from './world/buildings.js';
 import { Car, makeColliderGrid } from './vehicles/car.js';
 import { buildTraffic } from './world/traffic.js';
@@ -118,6 +119,80 @@ async function main() {
 
   // ---------- hud ----------
   const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
+
+  // ---------- عدّاد دائري (سرعة + آر بي إم) وخريطة مصغّرة ----------
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const dialEl = $('#dial'), dctx = dialEl.getContext('2d');
+  dialEl.width = 118 * DPR; dialEl.height = 118 * DPR; dctx.scale(DPR, DPR);
+  const miniEl = $('#minimap'), mctx = miniEl.getContext('2d');
+  miniEl.width = 92 * DPR; miniEl.height = 92 * DPR; mctx.scale(DPR, DPR);
+  const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+  function drawDial(kmh, rpm) {
+    const c = dctx, S = 118, cx = S / 2, cy = S / 2;
+    c.clearRect(0, 0, S, S);
+    c.beginPath(); c.arc(cx, cy, 55, 0, Math.PI * 2);
+    c.fillStyle = '#0b1722cc'; c.fill();
+    c.lineWidth = 1; c.strokeStyle = '#ffffff24'; c.stroke();
+    // قوس الآر بي إم جوه
+    c.beginPath(); c.arc(cx, cy, 46, A0, A0 + (A1 - A0) * Math.max(0.02, Math.min(1, rpm)));
+    c.lineWidth = 5; c.lineCap = 'round';
+    c.strokeStyle = rpm > 0.82 ? '#ef4444' : rpm > 0.6 ? '#f59e0b' : '#38bdf8';
+    c.stroke();
+    c.beginPath(); c.arc(cx, cy, 46, A0, A1); c.lineWidth = 5; c.strokeStyle = '#ffffff12'; c.stroke();
+    // علامات السرعة
+    for (let v = 0; v <= 240; v += 20) {
+      const a = A0 + (A1 - A0) * (v / 240), big = v % 40 === 0;
+      const r1 = 38, r2 = big ? 32 : 35;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      c.lineWidth = big ? 1.6 : 1; c.strokeStyle = big ? '#ffffffcc' : '#ffffff66'; c.stroke();
+      if (big) {
+        c.font = '600 7px Cairo, sans-serif'; c.fillStyle = '#cfe0ec';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(v), cx + Math.cos(a) * 26, cy + Math.sin(a) * 26);
+      }
+    }
+    // المؤشر
+    const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, kmh / 240));
+    c.beginPath();
+    c.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
+    c.lineTo(cx + Math.cos(a) * 36, cy + Math.sin(a) * 36);
+    c.lineWidth = 2.4; c.lineCap = 'round'; c.strokeStyle = '#ff6b4a'; c.stroke();
+    c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.fillStyle = '#ff6b4a'; c.fill();
+  }
+
+  const MAP_R = 130, MS = 92;
+  function drawMini(x, z, dx, dz) {
+    const c = mctx, cx = MS / 2, cy = MS / 2, r = MS / 2 - 1, sc = r / MAP_R;
+    c.clearRect(0, 0, MS, MS);
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#0e1d27'; c.fillRect(0, 0, MS, MS);
+    c.fillStyle = '#2b3b47';
+    for (const ax of LAYOUT.aveX) {
+      const w = Math.max(2.5, LAYOUT.aveW * sc), px = cx + (ax - x) * sc;
+      if (px > -w && px < MS + w) c.fillRect(px - w / 2, 0, w, MS);
+    }
+    for (const sz of LAYOUT.stZ) {
+      const w = Math.max(2, LAYOUT.stW * sc), py = cy + (sz - z) * sc;
+      if (py > -w && py < MS + w) c.fillRect(0, py - w / 2, MS, w);
+    }
+    // البحر شمال الخريطة
+    const seaY = cy + (LAYOUT.cornicheZ - z) * sc;
+    if (seaY > -40) { c.fillStyle = '#1b4f6b'; c.fillRect(0, seaY - 60, MS, 60); }
+    c.restore();
+    // سهم العربية
+    const ang = Math.atan2(dx, -dz);
+    c.save(); c.translate(cx, cy); c.rotate(ang);
+    c.beginPath(); c.moveTo(0, -6.5); c.lineTo(4.6, 5); c.lineTo(0, 2.6); c.lineTo(-4.6, 5); c.closePath();
+    c.fillStyle = '#ff6b4a'; c.fill();
+    c.restore();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.lineWidth = 1.5; c.strokeStyle = '#ffffff2e'; c.stroke();
+  }
+  const fwd = new THREE.Vector3();
+  let uiAcc = 0;
   let fpsAcc = 0, fpsFrames = 0, fps = 0;
   const statEl = document.createElement('div');
   statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
@@ -255,6 +330,14 @@ async function main() {
 
     spdEl.textContent = Math.round(car.speedKmh);
     gearEl.textContent = car.gear;
+
+    uiAcc += dt;
+    if (uiAcc > 0.08) {
+      uiAcc = 0;
+      drawDial(car.speedKmh, car.rpm);
+      fwd.set(0, 0, -1).applyQuaternion(car.root.quaternion);
+      drawMini(car.pos.x, car.pos.z, fwd.x, fwd.z);
+    }
 
     fpsAcc += dt; fpsFrames++;
     if (fpsAcc > 0.5) {
