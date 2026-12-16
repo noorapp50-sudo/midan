@@ -129,23 +129,23 @@ export function buildPed(rng, look) {
   ], 12, skin));
 
   // ===== الوش: عينين على نص ارتفاع الراس، المسافة بينهم بعرض عين
-  const eyeX = 0.031, eyeY = headY, eyeZ = 0.079;
+  const eyeX = 0.030, eyeY = headY, eyeZ = 0.088;
   for (const sx of [-1, 1]) {
-    body.push(ball(0.0145, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.85, 0.7));
-    body.push(ball(0.0072, sx * eyeX, eyeY, eyeZ + 0.008, 0x2a1f18, 1, 1, 0.7));
+    body.push(ball(0.0155, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.88, 0.62));
+    body.push(ball(0.0078, sx * eyeX, eyeY, eyeZ + 0.008, 0x2a1f18, 1, 1, 0.7));
     // حاجب
-    body.push(box(0.036, 0.008, 0.012, sx * eyeX, eyeY + 0.028, 0.086, hair, [0, 0, sx * 0.10]));
+    body.push(box(0.038, 0.009, 0.014, sx * eyeX, eyeY + 0.030, 0.094, hair, [0, 0, sx * 0.10]));
     // ودن
     body.push(ball(0.018, sx * 0.079, headY - 0.005, -0.002, skin, 0.45, 1, 0.8));
   }
   // أنف: بارز ٢ سم عن الوش
   body.push(tube([
-    { y: headY + 0.020, rx: 0.010, rz: 0.010, z: 0.090 },
-    { y: headY - 0.006, rx: 0.013, rz: 0.018, z: 0.098 },
-    { y: headY - 0.030, rx: 0.015, rz: 0.020, z: 0.099 },
+    { y: headY + 0.022, rx: 0.011, rz: 0.011, z: 0.094 },
+    { y: headY - 0.004, rx: 0.014, rz: 0.020, z: 0.104 },
+    { y: headY - 0.030, rx: 0.016, rz: 0.022, z: 0.104 },
   ], 8, skin));
   // بق خط
-  body.push(box(0.032, 0.007, 0.008, 0, headY - 0.062, 0.090, MOUTH));
+  body.push(box(0.034, 0.008, 0.010, 0, headY - 0.064, 0.098, MOUTH));
 
   // ===== شعر / طرحة / كاب — بيلف حوالين الجمجمة من فوق ومن ورا، ومش بيغطي الوش
   const hairZ = -0.028, hairY = headY + 0.010;
@@ -190,11 +190,10 @@ export function buildPed(rng, look) {
 
   // ===== الدراعات: كتف كورة متوصلة بالجسم + عضد ٣٠ + ساعد ٢٥ + إيد ١٦
   for (const sx of [-1, 1]) {
-    const ax = sx * (halfShoulder - 0.035);
+    const ax = sx * (halfShoulder - 0.045);
     // كورة الكتف (نصف قطر صغير — مش كورة بارزة)
-    body.push(ball(0.062, sx * (halfShoulder - 0.030), shoulderY - 0.015, 0, cloth, 1, 0.92, 1));
     body.push(tube([
-      { y: shoulderY + 0.010, x: ax, rx: 0.060, rz: 0.062 },
+      { y: shoulderY + 0.030, x: ax - sx * 0.010, rx: 0.058, rz: 0.060 },
       { y: shoulderY - 0.10, x: ax + sx * 0.012, rx: 0.056, rz: 0.058 },
       { y: shoulderY - 0.28, x: ax + sx * 0.026, rx: 0.048, rz: 0.050 },  // كوع
       { y: shoulderY - 0.34, x: ax + sx * 0.030, z: 0.006, rx: 0.046, rz: 0.048 },
