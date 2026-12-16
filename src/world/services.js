@@ -72,12 +72,12 @@ function mosque(g) {
   }
   // رقبة القبة والقبة
   cyl(g, 4.55, 4.55, 0.9, 0, 7.7, 0, 0xe2d8c2);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(4.35, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
-  dome.position.set(0, 8.05, 0);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(3.95, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
+  dome.position.set(0, 8.1, 0);
   dome.scale.y = 0.88;
   dome.castShadow = true;
   g.add(dome);
-  cyl(g, 0.16, 0.16, 1.3, 0, 12.3, 0, 0xc9a227);
+  cyl(g, 0.16, 0.16, 1.3, 0, 12.0, 0, 0xc9a227);
   // مأذنة عند الركن القبلي عشان تبان من الشارع
   cyl(g, 1.15, 1.3, 17, 7.6, 8.5, 3.8, 0xe9e1cf);
   cyl(g, 1.75, 1.75, 0.35, 7.6, 13.4, 3.8, 0xded4bd);
@@ -87,9 +87,9 @@ function mosque(g) {
   g.add(top);
   cyl(g, 0.12, 0.12, 1.2, 7.6, 19.1, 3.8, 0xc9a227);
   // مدخل
-  box(g, 4.2, 4.6, 0.5, 0, 2.3, 5.6, 0x3c5f52);
-  box(g, 5.0, 0.35, 0.7, 0, 4.75, 5.7, 0xded4bd);
-  sign(g, 'مسجد النور', 0, 6.0, 5.62, 7.4, 1.85, '#123f30', '#eaf3e8');
+  box(g, 4.2, 4.6, 0.4, 0, 2.3, 5.42, 0x3c5f52);
+  box(g, 5.2, 0.35, 0.6, 0, 4.75, 5.5, 0xded4bd);
+  sign(g, 'مسجد النور', 0, 6.05, 5.75, 7.4, 1.85, '#123f30', '#eaf3e8');
   return { label: 'مسجد', x: 7.6, z: 3.8 };
 }
 
