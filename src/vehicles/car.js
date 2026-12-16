@@ -185,7 +185,7 @@ export class Car {
       const nm = (m.name || '').toLowerCase();
       if (/glass|steclo|window/.test(nm)) {
         m.transparent = true;
-        m.opacity = 0.30;
+        m.opacity = 0.14;
         m.roughness = 0.04;
         m.color = new THREE.Color(0xd2e2ec);
         m.metalness = 0.05;
@@ -209,6 +209,15 @@ export class Car {
       } else if (/svet|fari|stopari|indicator|povorot/.test(nm)) {
         m.emissive = new THREE.Color(0x000000);
         m.roughness = 0.25;
+      }
+      // تابلوه غامق + عدادات بتنوّر
+      if (/dashboard|cluster|gauge|dials|instrument/i.test(nm)) {
+        m.color.multiplyScalar(0.34);
+        m.emissive = new THREE.Color(0x24405c);
+        m.emissiveIntensity = 0.5;
+        m.roughness = Math.max(m.roughness || 0.6, 0.55);
+      } else if (/pillar|headliner|roof|trim|interior|fabric/i.test(nm)) {
+        m.color.multiplyScalar(0.72);
       }
       if (m.metalness !== undefined && m.metalness > 0.18) m.metalness = 0.15;
       if (m.roughness !== undefined && m.roughness < 0.12) m.roughness = 0.16;
@@ -381,7 +390,7 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(-0.38, 1.30, -0.26);
+      const localOff = new THREE.Vector3(-0.40, 1.35, -0.56);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.14, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
