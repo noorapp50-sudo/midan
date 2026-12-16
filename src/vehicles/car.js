@@ -421,6 +421,28 @@ export class Car {
       .addScaledVector(fwd, -dist)
       .add(new THREE.Vector3(0, height, 0));
     look = this.pos.clone().addScaledVector(fwd, 6).add(new THREE.Vector3(0, 1.1, 0));
+    // pull the chase camera in when a building sits between it and the car
+    if (this._colliders) {
+      if (!this._camTmp) this._camTmp = [];
+      const tmp = this._camTmp;
+      let tHit = 1;
+      for (let s = 1; s >= 0.3; s -= 0.07) {
+        const px = this.pos.x + (desired.x - this.pos.x) * s;
+        const pz = this.pos.z + (desired.z - this.pos.z) * s;
+        const hits = this._colliders.query(px, pz, 1.4, tmp);
+        let blocked = false;
+        for (const b of hits) {
+          if (b.curb) continue;   // kerbs do not hide the car, only buildings do
+          if (px > b.x0 - 0.5 && px < b.x1 + 0.5 && pz > b.z0 - 0.5 && pz < b.z1 + 0.5) { blocked = true; break; }
+        }
+        if (!blocked) { tHit = s; break; }
+        tHit = 0.3;
+      }
+      if (tHit < 1) {
+        desired = this.pos.clone().lerp(desired, tHit);
+        desired.y = Math.max(desired.y, this.pos.y + 1.6);
+      }
+    }
     const k = 1 - Math.pow(0.0008, dt);
     camera.position.lerp(desired, k);
     this._camLook.lerp(look, 1 - Math.pow(0.0006, dt));

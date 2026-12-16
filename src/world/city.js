@@ -50,6 +50,9 @@ void main(){
 function buildSea(scene, engine) {
   const geo = new THREE.PlaneGeometry(6000, 4000, 90, 60);
   geo.rotateX(-Math.PI / 2);
+  // the sea must never reach under the streets: clip its near edge behind the beach
+  const SEA_DEPTH = 4000;
+  const SEA_NEAR = LAYOUT.cornicheZ - LAYOUT.cornicheW / 2 - 78;
   const mat = new THREE.ShaderMaterial({
     vertexShader: SEA_VERT,
     fragmentShader: SEA_FRAG,
@@ -62,7 +65,7 @@ function buildSea(scene, engine) {
     },
   });
   const sea = new THREE.Mesh(geo, mat);
-  sea.position.set(0, -0.18, -1900);
+  sea.position.set(0, -0.18, SEA_NEAR - SEA_DEPTH / 2);
   scene.add(sea);
   return mat;
 }
@@ -107,8 +110,10 @@ export function buildCity(scene, engine, wallTexes = []) {
   const seaMat = buildSea(scene, engine);
   engine.onUpdate((dt) => { seaMat.uniforms.time.value += dt; });
 
+  const colliders = buildings.colliders.slice();
+  for (const b of roads.blocks) colliders.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, curb: true });
   return {
-    colliders: buildings.colliders,
+    colliders,
     counts: buildings.counts,
     spawn: { x: 5.6, z: -160, yaw: Math.PI },
     seaMat,
