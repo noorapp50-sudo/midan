@@ -182,6 +182,29 @@ export function buildProps(scene, blocks, intersections) {
   }
   group.add(instanced(streetLightGeo(), metalMat, lightMats));
 
+  // رأس النور + بقعة نور على الأسفلت (بتنوّر بالليل)
+  const lampHeadGeo = new THREE.BoxGeometry(0.78, 0.18, 0.36);
+  lampHeadGeo.translate(1.85, 6.98, 0);
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0x3a342a });
+  const lampMesh = new THREE.InstancedMesh(lampHeadGeo, lampMat, lightMats.length);
+  lightMats.forEach((m, i) => lampMesh.setMatrixAt(i, m));
+  lampMesh.instanceMatrix.needsUpdate = true;
+  group.add(lampMesh);
+
+  const poolGeo = new THREE.CircleGeometry(3.4, 12);
+  poolGeo.rotateX(-Math.PI / 2);
+  const poolMat = new THREE.MeshBasicMaterial({
+    color: 0xffd9a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, lightMats.length);
+  const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.04, 0);
+  lightMats.forEach((m, i) => poolMesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, poolTmp)));
+  poolMesh.instanceMatrix.needsUpdate = true;
+  poolMesh.frustumCulled = false;
+  group.add(poolMesh);
+  group.userData.lampMat = lampMat;
+  group.userData.poolMat = poolMat;
+
   // ---- palms: medians + corniche promenade
   const palmMats = [];
   for (const x of L.aveX) {

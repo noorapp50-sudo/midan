@@ -127,9 +127,14 @@ async function main() {
   const winMats = (engine.scene.getObjectByName('buildings') || {}).userData?.windowMats || [];
   let dayT = 0.5;
   const DAY_LEN = 300; // دورة كاملة كل ٥ دقايق
+  const propsGroup = engine.scene.getObjectByName('props');
+  const lampMat = propsGroup && propsGroup.userData.lampMat;
+  const poolMat = propsGroup && propsGroup.userData.poolMat;
   const applyTime = (t) => {
     const night = engine.setTimeOfDay(t);
     for (const m of winMats) m.emissiveIntensity = 1.9 * night;
+    if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
+    if (poolMat) poolMat.opacity = 0.5 * night;
     return night;
   };
   applyTime(dayT);
