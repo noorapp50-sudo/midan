@@ -357,18 +357,18 @@ def build_rigged(spec, idx):
     def walk(f, n):
         t = (f - 1) / n * 2 * math.pi
         s = math.sin(t)
-        arm.pose.bones['legL'].rotation_euler = (d(26) * s, 0, 0)
-        arm.pose.bones['legR'].rotation_euler = (-d(26) * s, 0, 0)
-        arm.pose.bones['armL'].rotation_euler = (-d(18) * s, 0, 0)
-        arm.pose.bones['armR'].rotation_euler = (d(18) * s, 0, 0)
+        arm.pose.bones['legL'].rotation_euler = (d(19) * s, 0, 0)
+        arm.pose.bones['legR'].rotation_euler = (-d(19) * s, 0, 0)
+        arm.pose.bones['armL'].rotation_euler = (-d(13) * s, 0, 0)
+        arm.pose.bones['armR'].rotation_euler = (d(13) * s, 0, 0)
         arm.pose.bones['trunk'].rotation_euler = (d(2) * math.cos(2 * t), 0, d(1.5) * s)
         arm.pose.bones['hips'].location = (0, 0, 0.012 * H * math.cos(2 * t))
         arm.pose.bones['head'].rotation_euler = (0, 0, -d(1.5) * s)
     def walk_fast(f, n):
         t = (f - 1) / n * 2 * math.pi
         s = math.sin(t)
-        arm.pose.bones['legL'].rotation_euler = (d(38) * s, 0, 0)
-        arm.pose.bones['legR'].rotation_euler = (-d(38) * s, 0, 0)
+        arm.pose.bones['legL'].rotation_euler = (d(28) * s, 0, 0)
+        arm.pose.bones['legR'].rotation_euler = (-d(28) * s, 0, 0)
         arm.pose.bones['armL'].rotation_euler = (-d(26) * s, 0, 0)
         arm.pose.bones['armR'].rotation_euler = (d(26) * s, 0, 0)
         arm.pose.bones['trunk'].rotation_euler = (d(4), 0, d(2) * s)
