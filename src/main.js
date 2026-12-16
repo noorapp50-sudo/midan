@@ -6,6 +6,7 @@ import { LAYOUT } from './world/roads.js';
 import { buildBuildings } from './world/buildings.js';
 import { Car, makeColliderGrid } from './vehicles/car.js';
 import { createCabin2D } from './vehicles/cabin2d.js';
+import { createPlayer } from './vehicles/player.js';
 import { buildTraffic } from './world/traffic.js';
 import { buildPedestrians } from './world/pedestrians.js';
 import { BUILD } from './build-info.js';
@@ -92,6 +93,15 @@ async function main() {
   car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
   engine.scene.add(car.root);
 
+  // اللاعب على رجليه (بيظهر بس لما ينزل من العربية)
+  let player = null;
+  try {
+    player = createPlayer(engine.scene);
+    player.setColliders(makeColliderGrid(city.colliders));
+    player.place(city.spawn.x, city.spawn.z, city.spawn.yaw);
+  } catch (e) { console.warn('player failed', e); player = null; }
+  let onFoot = false;
+
   // give the driver camera something to look at from the start
   car.updateCamera(engine.camera, 0.016);
   engine.camera.position.set(city.spawn.x, 3, city.spawn.z - 9);
@@ -125,6 +135,7 @@ async function main() {
   // ---------- hud ----------
   const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
   const tiltBtn = document.getElementById('btn-tilt');
+  const exitBtn = document.getElementById('btn-exit');
 
   // ---------- عدّاد دائري (سرعة + آر بي إم) وخريطة مصغّرة ----------
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -313,13 +324,44 @@ async function main() {
     if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
-    if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
+    if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(onFoot && player ? player.pos : car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
         car.camMode = (car.camMode + 1) % car.camModes.length;
         camEl.textContent = 'كاميرا: ' + car.camModes[car.camMode];
       }
       if (ev === 'reset') car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
+      if (ev === 'exit' && player) {
+        if (!onFoot) {
+          if (car.speedKmh > 6) {
+            missionEl.textContent = 'وقّف العربية الأول';
+            missionEl.classList.remove('fade');
+          } else {
+            onFoot = true;
+            const lx = Math.cos(car.yaw), lz = -Math.sin(car.yaw);
+            player.place(car.pos.x + lx * 1.35, car.pos.z + lz * 1.35, car.yaw + Math.PI / 2);
+            player.setActive(true);
+            car.speed = 0;
+            car.root.visible = true;
+            if (exitBtn) exitBtn.textContent = 'اركب';
+            missionEl.textContent = 'نازل على رجليك — قرّب من العربية واضغط اركب';
+            missionEl.classList.remove('fade');
+          }
+        } else {
+          const dx = player.pos.x - car.pos.x, dz = player.pos.z - car.pos.z;
+          if (dx * dx + dz * dz < 20) {
+            onFoot = false;
+            player.setActive(false);
+            if (exitBtn) exitBtn.textContent = 'انزل';
+            car.updateCamera(engine.camera, 0.016);
+            missionEl.textContent = 'ركبت العربية';
+            missionEl.classList.remove('fade');
+          } else {
+            missionEl.textContent = 'قرّب من العربية الأول';
+            missionEl.classList.remove('fade');
+          }
+        }
+      }
       if (ev === 'tilt') {
         if (input.tiltOn) { input.disableTilt(); if (tiltBtn) tiltBtn.classList.remove('on'); }
         else {
@@ -350,11 +392,20 @@ async function main() {
         }
       }
     }
-    if (peds) { try { peds.update(dt, car.pos); } catch (e) { console.warn('peds update', e); peds = null; } }
-    car.update(dt, input);
-    car.updateCamera(engine.camera, dt);
-    if (cabin2d) { cabin2d.setVisible(car.camMode === 2); cabin2d.update(); }
-    engine.followShadows(car.pos);
+    const walking = onFoot && player;
+    const focus = walking ? player.pos : car.pos;
+    if (peds) { try { peds.update(dt, focus); } catch (e) { console.warn('peds update', e); peds = null; } }
+    if (walking) {
+      player.update(dt, input);
+      player.updateCamera(engine.camera, dt);
+      if (cabin2d) cabin2d.setVisible(false);
+      car.root.visible = true;
+    } else {
+      car.update(dt, input);
+      car.updateCamera(engine.camera, dt);
+      if (cabin2d) { cabin2d.setVisible(car.camMode === 2); cabin2d.update(); }
+    }
+    engine.followShadows(focus);
     engine.sky.position.copy(engine.camera.position);
 
     spdEl.textContent = Math.round(car.speedKmh);
@@ -364,7 +415,8 @@ async function main() {
     if (uiAcc > 0.08) {
       uiAcc = 0;
       drawDial(car.speedKmh, car.rpm);
-      fwd.set(0, 0, -1).applyQuaternion(car.root.quaternion);
+      const yawNow = walking ? player.yaw : car.yaw;
+      fwd.set(-Math.sin(yawNow), 0, -Math.cos(yawNow));
       drawMini(car.pos.x, car.pos.z, fwd.x, fwd.z);
     }
 
@@ -382,7 +434,7 @@ async function main() {
   engine.start();
 
   // expose for debugging from the console / automated checks
-  window.__midan = { engine, car, city, cityMs, traffic, peds, testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
+  window.__midan = { engine, car, city, cityMs, traffic, peds, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
   missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
   setTimeout(() => missionEl.classList.add('fade'), 3500);
 }

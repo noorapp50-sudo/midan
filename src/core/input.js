@@ -13,6 +13,7 @@ export class Input {
       if (e.key.toLowerCase() === 'c') this.events.push('camera');
       if (e.key.toLowerCase() === 'r') this.events.push('reset');
       if (e.key.toLowerCase() === 'h') this.events.push('horn');
+      if (e.key.toLowerCase() === 'f') this.events.push('exit');
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => this.keys.clear());
@@ -29,6 +30,8 @@ export class Input {
 
     const camBtn = document.getElementById('btn-cam');
     if (camBtn) camBtn.addEventListener('click', () => this.events.push('camera'));
+    const exitBtn = document.getElementById('btn-exit');
+    if (exitBtn) exitBtn.addEventListener('click', () => this.events.push('exit'));
     const tiltBtn = document.getElementById('btn-tilt');
     if (tiltBtn) tiltBtn.addEventListener('click', () => this.events.push('tilt'));
 
