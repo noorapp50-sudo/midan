@@ -72,11 +72,11 @@ export function createCabin2D(getState) {
     const dialR = Math.max(32, wheelR * 0.255);
     const rimTop = wheelCy - wheelR;
     const dialY = rimTop - dialR * 0.95;
-    const binTop = dialY - dialR * 1.55;
+    const binTop = dialY - dialR * 1.32;
     L = {
       cx, wheelR, wheelCy, rimTop, dialR, dialY,
       dialDx: dialR * 1.24,
-      binW: Math.min(wheelR * 2.25, W * 0.60),
+      binW: Math.min(wheelR * 2.05, W * 0.56),
       binTop,
       binBottom: rimTop + dialR * 0.55,
       dashTop: dialY + dialR * 1.42,
@@ -264,15 +264,19 @@ export function createCabin2D(getState) {
     c.save();
     c.translate(cx, wheelCy);
     c.rotate(-steer * 1.7);
-    const lw = wheelR * 0.15;
+    const lw = wheelR * 0.20;
 
     c.lineCap = 'round';
     c.strokeStyle = COL.wheel;
     c.lineWidth = lw;
     c.beginPath(); c.arc(0, 0, wheelR - lw * 0.5, 0, Math.PI * 2); c.stroke();
+    // حرف فاتح حوالين الحلقة عشان تبان على التابلوه الغامق
+    c.strokeStyle = 'rgba(120,145,168,.45)';
+    c.lineWidth = Math.max(1.2, lw * 0.10);
+    c.beginPath(); c.arc(0, 0, wheelR + lw * 0.02, 0, Math.PI * 2); c.stroke();
     c.strokeStyle = COL.wheelHi;
-    c.lineWidth = lw * 0.26;
-    c.beginPath(); c.arc(0, 0, wheelR - lw * 0.72, Math.PI * 1.10, Math.PI * 1.60); c.stroke();
+    c.lineWidth = lw * 0.34;
+    c.beginPath(); c.arc(0, 0, wheelR - lw * 0.70, Math.PI * 1.08, Math.PI * 1.62); c.stroke();
 
     c.strokeStyle = COL.wheel;
     c.lineWidth = wheelR * 0.080;
