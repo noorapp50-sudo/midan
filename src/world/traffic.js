@@ -136,6 +136,46 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
     const T = TYPES[t];
     const gltf = await new GLTFLoader().loadAsync(T.url + '?v=' + BUILD);
     const model = normalise(gltf.scene, T.len);
+
+    // الجنوط كانت مدفونة جوّه الكاوتش (قرص رفيع جوه حد الكاوتش) فالعجل كان بيبان أسطوانة سودة.
+    // بنطلّع الجنط على الوش الخارجي وبنحط عليه ٥ فتحات غامقة.
+    {
+      model.updateMatrixWorld(true);
+      const tyres = [], rims = [];
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        if (/^(tyre|tire)/i.test(o.name || '')) tyres.push(o);
+        else if (/^rim/i.test(o.name || '')) rims.push(o);
+      });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.9, metalness: 0.1 });
+      for (const r of rims) {
+        const rb = new THREE.Box3().setFromObject(r);
+        const rc = rb.getCenter(new THREE.Vector3()), rs = rb.getSize(new THREE.Vector3());
+        let best = null, bd = 1e9;
+        for (const t of tyres) {
+          const tb = new THREE.Box3().setFromObject(t);
+          const tc = tb.getCenter(new THREE.Vector3()), ts = tb.getSize(new THREE.Vector3());
+          const d = Math.hypot(tc.x - rc.x, tc.z - rc.z);
+          if (d < bd) { bd = d; best = { tc, ts }; }
+        }
+        if (!best || bd > 0.6) continue;
+        const sign = rc.x >= 0 ? 1 : -1;
+        const want = best.tc.x + sign * (best.ts.x / 2 + rs.x / 2 + 0.006);
+        r.position.x += want - rc.x;
+        r.updateMatrixWorld(true);
+        // خمس فتحات على وش الجنط
+        const faceX = want + sign * (rs.x / 2 + 0.004);
+        const radius = rs.y * 0.26;
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          const hole = new THREE.Mesh(new THREE.CylinderGeometry(rs.y * 0.075, rs.y * 0.075, 0.012, 8), darkMat);
+          hole.rotation.z = Math.PI / 2;
+          hole.position.set(faceX, rc.y + Math.sin(a) * radius, rc.z + Math.cos(a) * radius);
+          model.add(hole);
+        }
+      }
+    }
+
     const byMat = new Map();
     model.traverse((o) => {
       if (!o.isMesh || !o.geometry || !o.material) return;
