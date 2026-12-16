@@ -138,6 +138,11 @@ export class Car {
     if (named.length >= 4) {
       parts.wheels = named;
       parts.wheelsByName = true;
+      // وسّع الشاسيه شوية: العجل يبان على حواف العربية من زاوية المطاردة
+      for (const w of named) {
+        const cx = w.center.x;
+        w.node.position.x += (cx > 0 ? 1 : -1) * 0.07;
+      }
     } else {
     const candidates = [];
     model.traverse((o) => {

@@ -162,31 +162,44 @@ async function main() {
     c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.fillStyle = '#ff6b4a'; c.fill();
   }
 
-  const MAP_R = 130, MS = 84;
+  // خريطة المدينة كاملة بترسم مرة واحدة، والخريطة المصغّرة بتقص منها حوالين العربية
+  const MS = 84, MAP_R = 95;
+  const W0 = -700, W1 = 700, Z0 = -560, Z1 = 580;
+  const mapCv = document.createElement('canvas');
+  mapCv.width = W1 - W0; mapCv.height = Z1 - Z0;
+  (function paintMap() {
+    const g = mapCv.getContext('2d');
+    g.fillStyle = '#1a2a34'; g.fillRect(0, 0, mapCv.width, mapCv.height);
+    // البحر
+    const seaY = (LAYOUT.cornicheZ - LAYOUT.cornicheW / 2 - Z0);
+    g.fillStyle = '#1e5a7a'; g.fillRect(0, 0, mapCv.width, seaY);
+    // الشوارع
+    g.fillStyle = '#6d8290';
+    for (const ax of LAYOUT.aveX) g.fillRect(ax - LAYOUT.aveW / 2 - W0, 0, LAYOUT.aveW, mapCv.height);
+    for (const sz of LAYOUT.stZ) {
+      const w = sz === LAYOUT.cornicheZ ? LAYOUT.cornicheW : LAYOUT.stW;
+      g.fillRect(0, sz - w / 2 - Z0, mapCv.width, w);
+    }
+    // حدود الكتل (خطوط فاتحة)
+    g.strokeStyle = '#ffffff18'; g.lineWidth = 1;
+    g.strokeRect(-W0 + 0.5, -Z0 + 0.5, 0.1, 0.1);
+  })();
+
   function drawMini(x, z, dx, dz) {
-    const c = mctx, cx = MS / 2, cy = MS / 2, r = MS / 2 - 1, sc = r / MAP_R;
+    const c = mctx, cx = MS / 2, cy = MS / 2, r = MS / 2 - 1;
     c.clearRect(0, 0, MS, MS);
     c.save();
     c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
-    c.fillStyle = '#0e1d27'; c.fillRect(0, 0, MS, MS);
-    c.fillStyle = '#2b3b47';
-    for (const ax of LAYOUT.aveX) {
-      const w = Math.max(2.5, LAYOUT.aveW * sc), px = cx + (ax - x) * sc;
-      if (px > -w && px < MS + w) c.fillRect(px - w / 2, 0, w, MS);
-    }
-    for (const sz of LAYOUT.stZ) {
-      const w = Math.max(2, LAYOUT.stW * sc), py = cy + (sz - z) * sc;
-      if (py > -w && py < MS + w) c.fillRect(0, py - w / 2, MS, w);
-    }
-    // البحر شمال الخريطة
-    const seaY = cy + (LAYOUT.cornicheZ - z) * sc;
-    if (seaY > -40) { c.fillStyle = '#1b4f6b'; c.fillRect(0, seaY - 60, MS, 60); }
+    c.fillStyle = '#122029'; c.fillRect(0, 0, MS, MS);
+    const srcX = (x - MAP_R) - W0, srcY = (z - MAP_R) - Z0;
+    c.drawImage(mapCv, srcX, srcY, MAP_R * 2, MAP_R * 2, 0, 0, MS, MS);
     c.restore();
-    // سهم العربية
+    // سهم العربية في النص
     const ang = Math.atan2(dx, -dz);
     c.save(); c.translate(cx, cy); c.rotate(ang);
-    c.beginPath(); c.moveTo(0, -6.5); c.lineTo(4.6, 5); c.lineTo(0, 2.6); c.lineTo(-4.6, 5); c.closePath();
+    c.beginPath(); c.moveTo(0, -7); c.lineTo(5, 5.5); c.lineTo(0, 2.8); c.lineTo(-5, 5.5); c.closePath();
     c.fillStyle = '#ff6b4a'; c.fill();
+    c.lineWidth = 1; c.strokeStyle = '#ffffffcc'; c.stroke();
     c.restore();
     c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
     c.lineWidth = 1.5; c.strokeStyle = '#ffffff2e'; c.stroke();
@@ -195,7 +208,7 @@ async function main() {
   let uiAcc = 0;
   let fpsAcc = 0, fpsFrames = 0, fps = 0;
   const statEl = document.createElement('div');
-  statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
+  statEl.style.cssText = 'position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
   window.__hudFull = false;
   const hudToggle = () => { window.__hudFull = !window.__hudFull; statEl.style.opacity = window.__hudFull ? '1' : '.85'; return window.__hudFull; };
   statEl.addEventListener('pointerdown', (e) => { e.preventDefault(); hudToggle(); });
@@ -210,7 +223,7 @@ async function main() {
   car.root.traverse((o) => {
     if (o.isMesh && o.material && !Array.isArray(o.material) && /^palette/i.test(o.material.name || '')) carMats.push(o.material);
   });
-  let dayT = 0.5;
+  let dayT = 0.28;
   const DAY_LEN = 300; // دورة كاملة كل ٥ دقايق
   const propsGroup = engine.scene.getObjectByName('props');
   const lampMat = propsGroup && propsGroup.userData.lampMat;
@@ -355,6 +368,7 @@ async function main() {
   // expose for debugging from the console / automated checks
   window.__midan = { engine, car, city, cityMs, traffic, peds, testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
   missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
+  setTimeout(() => missionEl.classList.add('fade'), 3500);
 }
 
 main().catch(fatal);

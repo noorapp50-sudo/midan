@@ -49,7 +49,7 @@ void main(){
   }
 
   // ---- نجوم بالليل ----
-  if (night > 0.04 && h > 0.02) {
+  if (night > 0.35 && h > 0.02) {
     vec2 sp = d.xz / max(h, 0.18) * 30.0;
     vec2 cell = floor(sp);
     vec2 f = fract(sp) - 0.5;
@@ -73,7 +73,7 @@ export class Engine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 1.06;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // الظل بيتحدث كل ٤ فريمات بدل كل فريم
@@ -81,7 +81,7 @@ export class Engine {
     this._shadowTick = 0;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(0xe8c9a6, 200, 980);
+    this.scene.fog = new THREE.Fog(0xd7e2ea, 280, 1250);
 
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.15, 3000);
     this.camera.position.set(0, 6, -14);
@@ -153,9 +153,9 @@ export class Engine {
   /** دورة الوقت: t من ٠ لـ١. ٠.٥ = غروب، ٠.٨٢ = ليل */
   setTimeOfDay(t) {
     const KEYS = [
-      { t: 0.00, elev: 0.22, sun: 0xffb070, sunI: 1.7, hs: 0xffc9a0, hg: 0x5a4a3a, hi: 0.95, top: 0x1f4a7a, hor: 0xffb27a, fog: 0xe0b48a, exp: 1.00, night: 0.45 },
-      { t: 0.25, elev: 0.85, sun: 0xfff2da, sunI: 2.3, hs: 0xcfe6f5, hg: 0x8a7a66, hi: 1.75, top: 0x2f6f9e, hor: 0xd9e6ec, fog: 0xcfdde6, exp: 1.02, night: 0.00 },
-      { t: 0.50, elev: 0.30, sun: 0xffcf94, sunI: 2.6, hs: 0xffe2c0, hg: 0x7a6a56, hi: 1.60, top: 0x2d5f92, hor: 0xffd3a4, fog: 0xe8c9a6, exp: 1.02, night: 0.05 },
+      { t: 0.00, elev: 0.24, sun: 0xffc48a, sunI: 2.2, hs: 0xffd6b4, hg: 0x6b5c4c, hi: 0.80, top: 0x2a63a6, hor: 0xffc99a, fog: 0xe6c8a6, exp: 1.05, night: 0.40 },
+      { t: 0.25, elev: 0.88, sun: 0xfff6e8, sunI: 3.4, hs: 0xbdd9f0, hg: 0x8f8778, hi: 1.05, top: 0x2f80cc, hor: 0xd6e9f6, fog: 0xcfe2ee, exp: 1.06, night: 0.00 },
+      { t: 0.50, elev: 0.42, sun: 0xffd7a6, sunI: 2.9, hs: 0xffe0c4, hg: 0x7d6e5e, hi: 0.92, top: 0x2b6cae, hor: 0xffd8ae, fog: 0xdcc4a6, exp: 1.05, night: 0.12 },
       { t: 0.70, elev: 0.14, sun: 0xc08aa8, sunI: 1.20, hs: 0x6a6a92, hg: 0x424050, hi: 1.45, top: 0x141c33, hor: 0x6a4a5a, fog: 0x3a3448, exp: 1.16, night: 0.60 },
       { t: 0.82, elev: 0.16, sun: 0xffb070, sunI: 0.80, hs: 0x7c6a56, hg: 0x3a3228, hi: 1.55, top: 0x141c2c, hor: 0x2e2a38, fog: 0x241f26, exp: 1.30, night: 1.00 },
       { t: 0.95, elev: 0.14, sun: 0xc09070, sunI: 0.60, hs: 0x6a5a4a, hg: 0x2a241c, hi: 1.05, top: 0x121a28, hor: 0x342c34, fog: 0x26202a, exp: 1.20, night: 0.88 },

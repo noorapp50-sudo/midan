@@ -248,7 +248,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
 
     // walk on a real sidewalk: along an avenue or along a street
     const alongAve = Math.random() < 0.55;
-    const inset = 1.5 + Math.random() * 1.7;
+    const inset = 2.5 + Math.random() * 1.7;
     let alongX, fixed, start;
     if (alongAve) {
       const ax = LAYOUT.aveX[(Math.random() * LAYOUT.aveX.length) | 0];
@@ -297,7 +297,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       const d = Math.abs(sz - c.z);
       if (d < bd2) { bd2 = d; bestSt = sz; }
     }
-    const inset = 1.5 + Math.random() * 1.7;
+    const inset = 2.5 + Math.random() * 1.7;
     if (Math.random() < 0.55 || bd2 > 140) {
       p.alongX = false;
       p.fixed = bestAve + (Math.random() < 0.5 ? 1 : -1) * (LAYOUT.aveW / 2 + inset);
