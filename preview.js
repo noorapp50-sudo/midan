@@ -15460,6 +15460,82 @@
       return new _PlaneGeometry(data.width, data.height, data.widthSegments, data.heightSegments);
     }
   };
+  var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+    /**
+     * Constructs a new torus geometry.
+     *
+     * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
+     * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
+     * @param {number} [radialSegments=12] - The number of radial segments.
+     * @param {number} [tubularSegments=48] - The number of tubular segments.
+     * @param {number} [arc=Math.PI*2] - Central angle in radians.
+     */
+    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2) {
+      super();
+      this.type = "TorusGeometry";
+      this.parameters = {
+        radius,
+        tube,
+        radialSegments,
+        tubularSegments,
+        arc
+      };
+      radialSegments = Math.floor(radialSegments);
+      tubularSegments = Math.floor(tubularSegments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      const center = new Vector3();
+      const vertex2 = new Vector3();
+      const normal = new Vector3();
+      for (let j = 0; j <= radialSegments; j++) {
+        for (let i = 0; i <= tubularSegments; i++) {
+          const u = i / tubularSegments * arc;
+          const v = j / radialSegments * Math.PI * 2;
+          vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
+          vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
+          vertex2.z = tube * Math.sin(v);
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          center.x = radius * Math.cos(u);
+          center.y = radius * Math.sin(u);
+          normal.subVectors(vertex2, center).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(i / tubularSegments);
+          uvs.push(j / radialSegments);
+        }
+      }
+      for (let j = 1; j <= radialSegments; j++) {
+        for (let i = 1; i <= tubularSegments; i++) {
+          const a = (tubularSegments + 1) * j + i - 1;
+          const b = (tubularSegments + 1) * (j - 1) + i - 1;
+          const c = (tubularSegments + 1) * (j - 1) + i;
+          const d = (tubularSegments + 1) * j + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @return {TorusGeometry} A new instance.
+     */
+    static fromJSON(data) {
+      return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc);
+    }
+  };
   var ShadowMaterial = class extends Material {
     /**
      * Constructs a new shadow material.
@@ -30004,25 +30080,36 @@ void main() {
       for (const sx of [-1, 1]) {
         const w = new Group();
         w.name = "wheel";
-        const tyre = new Mesh(new CylinderGeometry(wheelR, wheelR, D.wheelW, 22), M.rubber);
+        const tyre = new Mesh(
+          new CylinderGeometry(wheelR, wheelR, D.wheelW, 24, 1, true),
+          M.rubber
+        );
         tyre.rotation.z = Math.PI / 2;
         tyre.castShadow = true;
         w.add(tyre);
-        const face = sx * (D.wheelW / 2 - 0.02);
-        const rim = new Mesh(new CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.035, 22), M.rim);
+        const lip = new Mesh(new TorusGeometry(wheelR - 0.02, 0.035, 8, 24), M.rubber);
+        lip.rotation.y = Math.PI / 2;
+        lip.position.x = sx * (D.wheelW / 2 - 0.02);
+        w.add(lip);
+        const face = sx * (D.wheelW / 2 - 0.012);
+        const rim = new Mesh(new CylinderGeometry(wheelR * 0.7, wheelR * 0.7, 0.03, 24), M.rim);
         rim.rotation.z = Math.PI / 2;
         rim.position.x = face;
         w.add(rim);
+        const back = new Mesh(new CylinderGeometry(wheelR * 0.7, wheelR * 0.7, 0.02, 20), M.dark);
+        back.rotation.z = Math.PI / 2;
+        back.position.x = -sx * (D.wheelW / 2 - 0.03);
+        w.add(back);
         for (let k = 0; k < 5; k++) {
           const a = k / 5 * Math.PI * 2 + 0.3;
           const hole = new Mesh(new CylinderGeometry(wheelR * 0.15, wheelR * 0.15, 0.045, 8), M.dark);
           hole.rotation.z = Math.PI / 2;
-          hole.position.set(face + sx * 4e-3, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
+          hole.position.set(face + sx * 0.018, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
           w.add(hole);
         }
         const hub = new Mesh(new CylinderGeometry(wheelR * 0.19, wheelR * 0.19, 0.05, 12), M.rim);
         hub.rotation.z = Math.PI / 2;
-        hub.position.x = face + sx * 8e-3;
+        hub.position.x = face + sx * 0.022;
         w.add(hub);
         w.position.set(sx * (halfW - D.wheelW / 2 - 0.015), wheelR, sz * axle);
         g.add(w);

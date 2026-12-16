@@ -194,25 +194,37 @@ export function buildCarModel(opts = {}) {
     for (const sx of [-1, 1]) {
       const w = new THREE.Group();
       w.name = 'wheel';
-      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, D.wheelW, 22), M.rubber);
+      // الكاوتش حلقة مفتوحة من غير غطا، عشان الجنط يبان جوّاها
+      const tyre = new THREE.Mesh(
+        new THREE.CylinderGeometry(wheelR, wheelR, D.wheelW, 24, 1, true), M.rubber);
       tyre.rotation.z = Math.PI / 2;
       tyre.castShadow = true;
       w.add(tyre);
-      const face = sx * (D.wheelW / 2 - 0.02);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.035, 22), M.rim);
+      // شفة الكاوتش (حلقة رفيعة) عشان سماكته تبان
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(wheelR - 0.02, 0.035, 8, 24), M.rubber);
+      lip.rotation.y = Math.PI / 2;
+      lip.position.x = sx * (D.wheelW / 2 - 0.02);
+      w.add(lip);
+      const face = sx * (D.wheelW / 2 - 0.012);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.70, wheelR * 0.70, 0.03, 24), M.rim);
       rim.rotation.z = Math.PI / 2;
       rim.position.x = face;
       w.add(rim);
+      // خلفية الجنط (عشان الوش ما يبانش فاضي من برّه)
+      const back = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.70, wheelR * 0.70, 0.02, 20), M.dark);
+      back.rotation.z = Math.PI / 2;
+      back.position.x = -sx * (D.wheelW / 2 - 0.03);
+      w.add(back);
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2 + 0.3;
         const hole = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.15, wheelR * 0.15, 0.045, 8), M.dark);
         hole.rotation.z = Math.PI / 2;
-        hole.position.set(face + sx * 0.004, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
+        hole.position.set(face + sx * 0.018, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
         w.add(hole);
       }
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.19, wheelR * 0.19, 0.05, 12), M.rim);
       hub.rotation.z = Math.PI / 2;
-      hub.position.x = face + sx * 0.008;
+      hub.position.x = face + sx * 0.022;
       w.add(hub);
 
       w.position.set(sx * (halfW - D.wheelW / 2 - 0.015), wheelR, sz * axle);
