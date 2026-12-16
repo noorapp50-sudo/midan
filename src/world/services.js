@@ -253,10 +253,8 @@ export function buildServices(scene, blocks) {
     box(g, 0.75, 2.3, 0.75, gw / 2, 1.15, yardD / 2, 0xd8cfbe);
     box(g, gw + 1.6, 0.4, 0.8, 0, 2.45, yardD / 2, 0xd8cfbe);
     // سور الحوش بيغطي الحواف، فبنشيل الأطراف اللي برّه البلوك
-    for (const sx of [-1, 1]) {
+    const treeAt = (tx, tz) => {
       const tree = new THREE.Group();
-      const tx = cx + sx * (yardW / 2 + 4.5);
-      const tz = cz - yardD / 2 - 3.5;
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 3.4, 7), trunkMat);
       tr.position.set(0, 1.7, 0);
       tree.add(tr);
@@ -264,8 +262,19 @@ export function buildServices(scene, blocks) {
       lf.position.set(0, 3.9, 0);
       lf.castShadow = true;
       tree.add(lf);
-      tree.position.set(tx, 0, tz);
+      tree.position.set(tx, BASE + 0.02, tz);
       group.add(tree);
+    };
+    let seed = 7919 + Math.round(Math.abs(b.x0) * 13 + Math.abs(b.z0) * 29);
+    const rnd2 = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    let placed = 0;
+    for (let i = 0; i < 26 && placed < 10; i++) {
+      const tx = b.x0 + 7 + rnd2() * (bw - 14);
+      const tz = b.z0 + 7 + rnd2() * (bd - 14);
+      if (Math.abs(tx - cx) < yardW / 2 + 5 && Math.abs(tz - cz) < yardD / 2 + 5) continue;
+      if (Math.abs(tx - cx) < 9 && tz > cz) continue; // سيب مدخل الحوش فاضي
+      treeAt(tx, tz);
+      placed++;
     }
 
     const info = BUILDERS[b.service](g);
