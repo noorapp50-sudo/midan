@@ -352,9 +352,9 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(-0.36, 1.19, -0.34);
+      const localOff = new THREE.Vector3(-0.36, 1.21, 0.02);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
-      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.02, 0));
+      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.08, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
       const targetQuat = new THREE.Quaternion();
       const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
