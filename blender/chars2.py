@@ -180,10 +180,11 @@ def make_char(spec, idx):
 
     # arms
     for side, sx in (('L', 1), ('R', -1)):
-        up = cone_local('arm%s' % side, 0.038 * H * limb, 0.031 * H * limb, (sh_z - el_z), top, 12)
-        attach(up, torso, (sx * (sw - 0.012 * H), 0, 0.006 * H))
-        lo = cone_local('arm%s2' % side, 0.031 * H * limb, 0.026 * H * limb, (el_z - wr_z), spec.get('sleeve', top) if spec.get('long_sleeve', True) else skin, 8)
-        attach(lo, up, (0, 0, -(sh_z - el_z)))
+        up = cone_local('arm%s' % side, 0.036 * H * limb, 0.030 * H * limb, (sh_z - el_z), top, 12)
+        attach(up, torso, (sx * (sw - 0.030 * H), 0, 0.006 * H))
+        lo = cone_local('arm%s2' % side, 0.030 * H * limb, 0.025 * H * limb, (el_z - wr_z), spec.get('sleeve', top) if spec.get('long_sleeve', True) else skin, 8)
+        attach(lo, up, (0, -0.012 * H, -(sh_z - el_z)))
+        lo.rotation_euler = (math.radians(-14), 0, 0)   # slight elbow bend forward
         hand = cube_local('hand%s' % side, 0.038 * H, 0.048 * H, 0.075 * H, skin, 0.012 * H)
         attach(hand, lo, (0, 0, -(el_z - wr_z)))
 
@@ -247,7 +248,48 @@ _nt = CHAR_MAT.node_tree
 _bsdf = _nt.nodes.get('Principled BSDF')
 _attr = _nt.nodes.new('ShaderNodeVertexColor')
 _attr.layer_name = 'Col'
-_nt.links.new(_attr.outputs['Color'], _bsdf.inputs['Base Color'])
+
+# ---- face atlas: white everywhere except the face patch, so the body keeps its vertex colours
+AT = 128
+_img = bpy.data.images.new('faceatlas', AT, AT, alpha=False)
+_px = [1.0, 1.0, 1.0, 1.0] * (AT * AT)
+def put(x, y, r, g, b):
+    if 0 <= x < AT and 0 <= y < AT:
+        i = (y * AT + x) * 4
+        _px[i] = r; _px[i + 1] = g; _px[i + 2] = b
+def rect(x0, y0, x1, y1, r, g, b):
+    for yy in range(int(y0), int(y1)):
+        for xx in range(int(x0), int(x1)):
+            put(xx, yy, r, g, b)
+# face patch occupies u 0.30-0.70, v 0.28-0.80 (see head_uv below)
+FX0, FX1, FY0, FY1 = int(0.30 * AT), int(0.70 * AT), int(0.28 * AT), int(0.80 * AT)
+def face_put(u, v, r, g, b, w=1):
+    x = FX0 + u * (FX1 - FX0)
+    y = FY0 + v * (FY1 - FY0)
+    rect(x - w, y - w, x + w, y + w, r, g, b)
+# brows
+face_put(0.30, 0.66, 0.20, 0.15, 0.12, 3); face_put(0.70, 0.66, 0.20, 0.15, 0.12, 3)
+rect(FX0 + 0.20 * (FX1 - FX0), FY0 + 0.655 * (FY1 - FY0), FX0 + 0.40 * (FX1 - FX0), FY0 + 0.675 * (FY1 - FY0), 0.20, 0.15, 0.12)
+rect(FX0 + 0.60 * (FX1 - FX0), FY0 + 0.655 * (FY1 - FY0), FX0 + 0.80 * (FX1 - FX0), FY0 + 0.675 * (FY1 - FY0), 0.20, 0.15, 0.12)
+# eyes (white + dark pupil)
+for cx in (0.30, 0.70):
+    face_put(cx, 0.55, 0.95, 0.95, 0.92, 3)
+    face_put(cx, 0.55, 0.10, 0.09, 0.08, 1.4)
+# nose shadow
+rect(FX0 + 0.47 * (FX1 - FX0), FY0 + 0.36 * (FY1 - FY0), FX0 + 0.53 * (FX1 - FX0), FY0 + 0.52 * (FY1 - FY0), 0.72, 0.66, 0.60)
+# mouth
+rect(FX0 + 0.36 * (FX1 - FX0), FY0 + 0.26 * (FY1 - FY0), FX0 + 0.64 * (FX1 - FX0), FY0 + 0.30 * (FY1 - FY0), 0.45, 0.22, 0.20)
+_img.pixels = _px
+_img.pack()
+
+_tex = _nt.nodes.new('ShaderNodeTexImage')
+_tex.image = _img
+_mul = _nt.nodes.new('ShaderNodeMixRGB')
+_mul.blend_type = 'MULTIPLY'
+_mul.inputs['Fac'].default_value = 1.0
+_nt.links.new(_tex.outputs['Color'], _mul.inputs['Color1'])
+_nt.links.new(_attr.outputs['Color'], _mul.inputs['Color2'])
+_nt.links.new(_mul.outputs['Color'], _bsdf.inputs['Base Color'])
 _bsdf.inputs['Roughness'].default_value = 0.8
 
 BONE_OF = [
@@ -308,6 +350,29 @@ def build_rigged(spec, idx):
         mw = ob.matrix_world.copy()
         me.transform(mw)
         ob.matrix_world = Matrix.Identity(4)
+        if not me.uv_layers:
+            me.uv_layers.new(name='UVMap')
+        uvl = me.uv_layers[0]
+        is_head = bool(re.match(r'^(head|eye|nose|beard|hair|hijab|cap)', ob.name))
+        if is_head and ob.name.startswith('head'):
+            # planar projection of the front of the head into the face patch
+            zs = [v.co.z for v in me.vertices]
+            xs = [v.co.x for v in me.vertices]
+            z0, z1 = min(zs), max(zs)
+            x0, x1 = min(xs), max(xs)
+            for poly in me.polygons:
+                for li in poly.loop_indices:
+                    v = me.vertices[me.loops[li].vertex_index].co
+                    u = (v.x - x0) / max(1e-6, (x1 - x0))
+                    w = (v.z - z0) / max(1e-6, (z1 - z0))
+                    # front hemisphere only; the rest clamps to the white margin
+                    back = v.y > 0.02 * H
+                    uu = 0.30 + min(1.0, max(0.0, u)) * 0.40 if not back else 0.02
+                    vv = 0.28 + min(1.0, max(0.0, w)) * 0.52 if not back else 0.02
+                    uvl.data[li].uv = (uu, vv)
+        else:
+            for li in range(len(me.loops)):
+                uvl.data[li].uv = (0.02, 0.02)
         if not me.color_attributes:
             ca = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER')
         ca = me.color_attributes['Col']
@@ -388,7 +453,7 @@ def build_rigged(spec, idx):
         arm.pose.bones['trunk'].rotation_euler = (0, d(5) * math.sin(t), 0)
         arm.pose.bones['hips'].location = (0, 0, 0)
 
-    acts = [make_action(arm, 'walk', 24, walk), make_action(arm, 'walk-fast', 18, walk_fast),
+    acts = [make_action(arm, 'walk', 34, walk), make_action(arm, 'walk-fast', 24, walk_fast),
             make_action(arm, 'idle', 48, idle), make_action(arm, 'idle-look', 60, idle_look)]
     arm.animation_data.action = None
     for a in acts:
