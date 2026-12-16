@@ -121,8 +121,11 @@ async function main() {
   let fpsAcc = 0, fpsFrames = 0, fps = 0;
   const statEl = document.createElement('div');
   statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
-  let statFull = false;
-  statEl.addEventListener('pointerdown', (e) => { e.preventDefault(); statFull = !statFull; statEl.style.opacity = statFull ? '1' : '.85'; });
+  window.__hudFull = false;
+  const hudToggle = () => { window.__hudFull = !window.__hudFull; statEl.style.opacity = window.__hudFull ? '1' : '.85'; return window.__hudFull; };
+  statEl.addEventListener('pointerdown', (e) => { e.preventDefault(); hudToggle(); });
+  statEl.addEventListener('click', (e) => { e.preventDefault(); hudToggle(); });
+  window.__hudToggle = hudToggle;
   statEl.id = 'stats';
   document.body.appendChild(statEl);
 
@@ -253,7 +256,7 @@ async function main() {
       fps = Math.round(fpsFrames / fpsAcc);
       fpsAcc = 0; fpsFrames = 0;
       const s = engine.stats();
-      statEl.textContent = statFull
+      statEl.textContent = window.__hudFull
         ? `${fps} fps · ${s.calls} calls · ${(s.tris / 1000).toFixed(0)}k tris · dpr ${Math.min(window.devicePixelRatio || 1, 1.5).toFixed(2)}`
         : `${fps} fps`;
     }
