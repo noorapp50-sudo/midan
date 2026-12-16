@@ -124,6 +124,14 @@ export class Car {
     });
 
     parts.steeringWheel = byName['SteeringWheel'] || null;
+    // سواقة شمال: الموديل حاطط الطايرة وبيت العدادات على يمين العربية، فبنعكسهم للشمال
+    if (parts.steeringWheel) {
+      parts.steeringWheel.position.x *= -1;
+      parts.steeringWheel.scale.x *= -1;
+    }
+    if (byName['Dashboard']) byName['Dashboard'].position.x *= -1;
+    if (byName['col']) byName['col'].position.x *= -1;
+    if (byName['gear']) byName['gear'].position.x *= -1;
     for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
     parts.dashboard = byName['Dashboard'] || null;
 
@@ -469,7 +477,7 @@ export class Car {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
       // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
-      const localOff = new THREE.Vector3(0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
+      const localOff = new THREE.Vector3(-0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
