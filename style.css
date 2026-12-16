@@ -18,7 +18,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center}
 #mission{position:absolute;top:calc(44px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:46vw;font-size:11px;font-weight:400;color:#dbe7f0;background:#0b1722b3;border:1px solid #ffffff14;border-radius:99px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s;pointer-events:none}
 #mission.fade{opacity:0}
-.pill{background:#0b1722cc;border:1px solid #ffffff1f;backdrop-filter:blur(8px);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.pill{flex:0 1 auto;min-width:0;background:#0b1722cc;border:1px solid #ffffff1f;backdrop-filter:blur(8px);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 #mission{font-weight:400;color:#d6e2ec}
 .icon-btn{margin-inline-start:auto;pointer-events:auto;width:38px;height:38px;border-radius:50%;background:#0b1722cc;border:1px solid #ffffff26;color:#fff;font-family:Cairo;font-weight:700;font-size:14px}
 
@@ -58,6 +58,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   .tbtn{width:50px;height:50px}
 }
 
-.pill.install{pointer-events:auto;background:#1d7a4b;border-color:#39d98a55;color:#eafff2;font-weight:700;cursor:pointer}
+.pill.install{flex:0 0 auto;max-width:none;pointer-events:auto;background:#1d7a4b;border-color:#39d98a55;color:#eafff2;font-weight:700;cursor:pointer}
 .pill.install:active{transform:scale(.97)}
 .pill.install.hidden{display:none}

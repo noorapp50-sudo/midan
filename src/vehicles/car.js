@@ -141,7 +141,7 @@ export class Car {
       // وسّع الشاسيه شوية: العجل يبان على حواف العربية من زاوية المطاردة
       for (const w of named) {
         const cx = w.center.x;
-        w.node.position.x += (cx > 0 ? 1 : -1) * 0.07;
+        w.node.position.x += (cx > 0 ? 1 : -1) * 0.12;
       }
     } else {
     const candidates = [];
