@@ -375,6 +375,34 @@ export function buildServices(scene, blocks) {
       lampAt(mx - pathW / 2 - 0.8, mz - pathW / 2 - 0.8);
       lampAt(lx0 + 2, mz + pathW / 2 + 0.8);
       lampAt(lx1 - 2, mz - pathW / 2 - 0.8);
+      // ---- كشك الشاي في نص الجرين: قاعدة + جسم + إطار + سقف + شباك بيع + باب + لافتة
+      const kx = mx + pathW / 2 + 3.6, kz = mz - 4.4;
+      if (!inYard(kx, kz)) {
+        const kiosk = new THREE.Group();
+        kiosk.position.set(kx, BASE, kz);
+        kiosk.rotation.y = -Math.PI / 2;      // الواجهة على الممر
+        group.add(kiosk);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2f8f8f, roughness: 0.78 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: 0.9 });
+        box(kiosk, 3.30, 0.14, 2.50, 0, 0.07, 0, 0xbfb6a4);            // قاعدة
+        box(kiosk, 3.00, 2.45, 2.20, 0, 1.36, 0, bodyMat);             // جسم الكشك
+        box(kiosk, 3.36, 0.34, 2.50, 0, 2.72, 0, bodyMat);             // إطار علوي
+        box(kiosk, 3.72, 0.16, 2.88, 0, 2.95, 0, trimMat);             // سقف ببروز
+        box(kiosk, 1.50, 0.95, 0.09, -0.45, 1.88, 1.12, 0x22303c);     // شباك بيع
+        box(kiosk, 1.72, 0.10, 0.44, -0.45, 1.36, 1.28, trimMat);      // منضدة
+        box(kiosk, 0.86, 2.05, 0.09, 0.86, 1.10, 1.12, 0x2b3b46);      // باب
+        box(kiosk, 0.11, 0.11, 0.11, 1.18, 1.10, 1.20, 0xd9b64a);      // مقبض
+        const kSign = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.95, 0.46),
+          new THREE.MeshStandardMaterial({ map: signTexture('كشك الشاي', '#2f8f8f', '#ffffff'), roughness: 0.7 }),
+        );
+        kSign.position.set(-0.20, 2.72, 1.27);
+        kiosk.add(kSign);
+        // طاولة وكرسي قدام الكشك
+        cyl(kiosk, 0.30, 0.30, 0.07, 1.65, 0.92, 1.55, 0x8a6a48, 12);
+        cyl(kiosk, 0.05, 0.05, 0.90, 1.65, 0.45, 1.55, 0x3a3f45, 8);
+        cyl(kiosk, 0.24, 0.24, 0.06, 2.15, 0.50, 1.15, 0x8a6a48, 10);
+      }
     }
 
     const info = BUILDERS[b.service](g);
