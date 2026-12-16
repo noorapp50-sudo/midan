@@ -140,7 +140,8 @@ export function buildCarModel(opts = {}) {
   g.name = 'car-model';
 
   const M = {
-    body: new THREE.MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12 }),
+    // الاسم بينتهي بـ _p عشان نظام التلوين في traffic.js يلوّن البودي لكل عربية
+    body: new THREE.MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12, name: 'body_p' }),
     glass: new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.07, metalness: 0.25 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.75, metalness: 0.15 }),
     rubber: new THREE.MeshStandardMaterial({ color: 0x141519, roughness: 0.95 }),

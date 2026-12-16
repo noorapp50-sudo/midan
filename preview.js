@@ -30047,7 +30047,8 @@ void main() {
     const g = new Group();
     g.name = "car-model";
     const M = {
-      body: new MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12 }),
+      // الاسم بينتهي بـ _p عشان نظام التلوين في traffic.js يلوّن البودي لكل عربية
+      body: new MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12, name: "body_p" }),
       glass: new MeshStandardMaterial({ color: 2503741, roughness: 0.07, metalness: 0.25 }),
       dark: new MeshStandardMaterial({ color: 2763566, roughness: 0.75, metalness: 0.15 }),
       rubber: new MeshStandardMaterial({ color: 1316121, roughness: 0.95 }),
