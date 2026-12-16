@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildRoads, LAYOUT } from './roads.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
+import { buildServices } from './services.js';
 import { buildBeach } from './beach.js';
 
 const SEA_VERT = `
@@ -83,8 +84,28 @@ export function buildCity(scene, engine, wallTexes = []) {
     scene.add(base);
   }
   const roads = buildRoads(scene);
+
+  // بنحجز كام بلوك للخدمات الأساسية قبل ما المباني تتبني
+  {
+    const TYPES = ['mosque', 'hospital', 'school', 'police', 'church', 'fuel'];
+    const sp = { x: 5.6, z: -160 };
+    const cands = roads.blocks
+      .filter((b) => (b.x1 - b.x0) > 42 && (b.z1 - b.z0) > 36)
+      .sort((a, b) => Math.hypot((a.x0 + a.x1) / 2 - sp.x, (a.z0 + a.z1) / 2 - sp.z)
+        - Math.hypot((b.x0 + b.x1) / 2 - sp.x, (b.z0 + b.z1) / 2 - sp.z));
+    const chosen = [];
+    for (const b of cands) {
+      const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+      if (chosen.some((c) => Math.hypot(c.x - cx, c.z - cz) < 105)) continue;
+      chosen.push({ b, x: cx, z: cz });
+      if (chosen.length === TYPES.length) break;
+    }
+    chosen.forEach((c, i) => { c.b.service = TYPES[i]; });
+  }
+
   const buildings = buildBuildings(scene, roads.blocks, wallTexes);
   buildProps(scene, roads.blocks, roads.intersections);
+  const services = buildServices(scene, roads.blocks);
 
   // beach
   const L = LAYOUT;
@@ -115,6 +136,7 @@ export function buildCity(scene, engine, wallTexes = []) {
   for (const m of roads.medians || []) colliders.push({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1, curb: true });
   return {
     colliders,
+    services: services.services,
     counts: buildings.counts,
     spawn: { x: 5.6, z: -160, yaw: Math.PI },
     seaMat,

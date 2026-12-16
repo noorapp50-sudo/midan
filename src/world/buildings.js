@@ -271,6 +271,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     });
   } else
   for (const b of blocks) {
+    if (b.service) continue; // بلوك محجوز لخدمة (مسجد/مستشفى/…) — بيتبني في services.js
     const bx0 = b.x0 + L, bx1 = b.x1 - L, bz0 = b.z0 + L, bz1 = b.z1 - L;
     const bw = bx1 - bx0, bd = bz1 - bz0;
     if (bw < 8 || bd < 8) continue;

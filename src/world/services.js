@@ -1,0 +1,199 @@
+import * as THREE from 'three';
+
+// لوحة لافتة بنص عربي مرسوم على كانفس (النص مقروء عادي، من غير قلب)
+function signTexture(text, bg, fg) {
+  const W = 512, H = 128;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = fg; x.lineWidth = 7; x.strokeRect(9, 9, W - 18, H - 18);
+  x.fillStyle = fg;
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  let size = 72;
+  x.font = `700 ${size}px Cairo, sans-serif`;
+  while (x.measureText(text).width > W - 44 && size > 24) {
+    size -= 3;
+    x.font = `700 ${size}px Cairo, sans-serif`;
+  }
+  x.fillText(text, W / 2, H / 2 + 3);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+const mat = (color, rough = 0.92) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
+
+function box(parent, w, h, d, x, y, z, color, rough) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), color.isMaterial ? color : mat(color, rough));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function cyl(parent, r0, r1, h, x, y, z, color, seg = 12) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), mat(color, 0.85));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function sign(parent, text, x, y, z, w, h, bg, fg) {
+  const tex = signTexture(text, bg, fg);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.18, roughness: 0.7 }),
+  );
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+
+/* ---------------- الأنواع ---------------- */
+function mosque(g) {
+  box(g, 16, 7, 11, 0, 3.5, 0, 0xe9e1cf);
+  box(g, 16.4, 0.5, 11.4, 0, 7.1, 0, 0xded4bd);
+  // قبة
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4.3, 16, 9, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
+  dome.position.set(0, 7.2, 0);
+  dome.scale.y = 0.82;
+  dome.castShadow = true;
+  g.add(dome);
+  cyl(g, 0.16, 0.16, 1.2, 0, 11.6, 0, 0xc9a227);
+  // مأذنة
+  cyl(g, 1.15, 1.25, 16, 7.4, 8, -3.6, 0xe9e1cf);
+  cyl(g, 1.7, 1.7, 0.35, 7.4, 12.6, -3.6, 0xded4bd);
+  cyl(g, 1.35, 1.35, 0.3, 7.4, 16.2, -3.6, 0xded4bd);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
+  top.position.set(7.4, 16.3, -3.6);
+  g.add(top);
+  cyl(g, 0.12, 0.12, 1.1, 7.4, 18.1, -3.6, 0xc9a227);
+  // مدخل
+  box(g, 4.2, 4.6, 0.5, 0, 2.3, 5.6, 0x3c5f52);
+  sign(g, 'مسجد النور', 0, 6.0, 5.62, 7.4, 1.85, '#123f30', '#eaf3e8');
+  return { label: 'مسجد', x: 7.4, z: -3.6 };
+}
+
+function church(g) {
+  box(g, 12, 8, 10, 0, 4, 0, 0xf3f1ea);
+  box(g, 12.4, 0.5, 10.4, 0, 8.2, 0, 0xe4e0d4);
+  // برج
+  box(g, 3.4, 15, 3.4, -4.2, 7.5, -2.2, 0xf3f1ea);
+  box(g, 3.8, 0.4, 3.8, -4.2, 15.1, -2.2, 0xe4e0d4);
+  box(g, 0.28, 2.4, 0.28, -4.2, 16.4, -2.2, 0xd9c27a);
+  box(g, 1.3, 0.28, 0.28, -4.2, 17.2, -2.2, 0xd9c27a);
+  box(g, 3.0, 3.6, 0.4, 1.6, 1.8, 5.0, 0x5b3a2a);
+  sign(g, 'كنيسة مار جرجس', 1.6, 6.2, 5.06, 8.2, 1.9, '#2a3550', '#f4f2e6');
+  return { label: 'كنيسة', x: -4.2, z: -2.2 };
+}
+
+function hospital(g) {
+  box(g, 20, 11, 12, 0, 5.5, 0, 0xf5f7f8);
+  box(g, 20.4, 0.6, 12.4, 0, 11.2, 0, 0xe6e9ea);
+  // صليب أحمر على الواجهة
+  box(g, 3.4, 1.0, 0.35, 0, 8.4, 6.1, 0xd8342a, 0.6);
+  box(g, 1.0, 3.4, 0.35, 0, 8.4, 6.1, 0xd8342a, 0.6);
+  // مظلة المدخل
+  box(g, 8, 0.35, 3.2, 0, 3.4, 7.2, 0xdfe4e6);
+  box(g, 0.4, 3.4, 0.4, -3.6, 1.7, 8.4, 0xcfd6d9);
+  box(g, 0.4, 3.4, 0.4, 3.6, 1.7, 8.4, 0xcfd6d9);
+  sign(g, 'مستشفى الأمل', 0, 5.6, 6.06, 9.5, 2.0, '#8f1f1f', '#ffffff');
+  // إسعاف واقف قدام
+  box(g, 4.6, 2.2, 2.1, -5.2, 1.1, 8.6, 0xf7f7f7);
+  box(g, 4.6, 0.35, 2.14, -5.2, 1.35, 8.6, 0xd8342a, 0.6);
+  box(g, 1.6, 0.9, 2.12, -3.6, 2.0, 8.6, 0x2b3a45);
+  for (const [wx, wz] of [[-6.6, 9.5], [-3.8, 9.5]]) {
+    const wl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 10), mat(0x1b1b1f, 0.8));
+    wl.rotation.z = Math.PI / 2;
+    wl.position.set(wx, 0.45, wz);
+    g.add(wl);
+  }
+  return { label: 'مستشفى', x: 0, z: 0 };
+}
+
+function school(g) {
+  box(g, 22, 9, 12, 0, 4.5, 0, 0xe7d9bd);
+  box(g, 22.4, 0.5, 12.4, 0, 9.2, 0, 0xd8c9a8);
+  // شبابيك
+  for (let i = -4; i <= 4; i++) {
+    box(g, 1.9, 1.5, 0.25, i * 2.2, 6.4, 6.05, 0x2c3d4a, 0.5);
+    box(g, 1.9, 1.5, 0.25, i * 2.2, 3.4, 6.05, 0x2c3d4a, 0.5);
+  }
+  // بوّابة
+  box(g, 1.0, 3.6, 1.0, -5.4, 1.8, 8.6, 0xd8c9a8);
+  box(g, 1.0, 3.6, 1.0, 5.4, 1.8, 8.6, 0xd8c9a8);
+  box(g, 11.6, 1.9, 0.5, 0, 4.3, 8.6, 0x1f5a86);
+  sign(g, 'مدرسة النيل', 0, 4.3, 8.88, 9.4, 1.6, '#1f5a86', '#ffffff');
+  // علم
+  cyl(g, 0.1, 0.1, 9, 8.4, 4.5, 8.2, 0xbfc4c8);
+  box(g, 2.0, 0.42, 0.06, 9.4, 8.4, 8.2, 0xce1126, 0.8);
+  box(g, 2.0, 0.42, 0.06, 9.4, 7.98, 8.2, 0xffffff, 0.8);
+  box(g, 2.0, 0.42, 0.06, 9.4, 7.56, 8.2, 0x111111, 0.8);
+  return { label: 'مدرسة', x: 8.4, z: 8.2 };
+}
+
+function police(g) {
+  box(g, 16, 9, 11, 0, 4.5, 0, 0xdfe7ee);
+  box(g, 16.4, 0.5, 11.4, 0, 9.2, 0, 0xcdd8e1);
+  box(g, 16.2, 1.6, 0.3, 0, 8.1, 5.56, 0x1d3a5c, 0.7);
+  sign(g, 'قسم شرطة المدينة', 0, 5.4, 5.62, 9.8, 2.0, '#16294a', '#e8eef7');
+  // شرطة على السطح
+  box(g, 3.4, 0.5, 1.0, 0, 9.6, 0, 0x22303c);
+  box(g, 1.4, 0.42, 0.9, -1.0, 9.9, 0, 0x1f6fd0, 0.5);
+  box(g, 1.4, 0.42, 0.9, 1.0, 9.9, 0, 0xd8342a, 0.5);
+  // حاجز
+  box(g, 6.0, 0.9, 0.3, 0, 0.9, 7.4, 0xf0f0f0, 0.7);
+  box(g, 6.0, 0.35, 0.32, 0, 1.2, 7.4, 0x1f6fd0, 0.6);
+  return { label: 'شرطة', x: 0, z: 0 };
+}
+
+function fuel(g) {
+  // أرضية المحطة
+  box(g, 26, 0.16, 20, 0, 0.08, 0, 0x9fa6ab, 0.95);
+  // مظلة
+  box(g, 18, 0.7, 9, 0, 5.4, 0, 0xf2f4f5);
+  box(g, 18.4, 0.35, 9.4, 0, 5.0, 0, 0xd7dde1);
+  for (const [px, pz] of [[-7, -3.4], [7, -3.4], [-7, 3.4], [7, 3.4]]) box(g, 0.55, 5.2, 0.55, px, 2.6, pz, 0xd7dde1);
+  // طلمبات
+  for (const px of [-3.2, 3.2]) {
+    box(g, 1.1, 2.0, 0.7, px, 1.0, 0, 0xf7f8f9, 0.7);
+    box(g, 0.8, 0.55, 0.1, px, 1.5, 0.36, 0x22303c, 0.4);
+    box(g, 0.22, 0.9, 0.22, px + 0.75, 1.1, 0, 0x22303c, 0.6);
+  }
+  // كشك
+  box(g, 6, 3.2, 5, 10.5, 1.6, -5.6, 0xf0efe9);
+  box(g, 6.4, 0.3, 5.4, 10.5, 3.35, -5.6, 0x2f6b6b);
+  box(g, 3.2, 1.5, 0.15, 10.5, 1.9, -3.05, 0x2c3d4a, 0.45);
+  // لافتة عالية بالسعر
+  cyl(g, 0.18, 0.18, 7.5, -9.4, 3.75, -6.6, 0xbfc4c8);
+  box(g, 5.2, 2.4, 0.28, -9.4, 8.2, -6.6, 0x123f6b);
+  sign(g, 'محطة بنزين', -9.4, 8.6, -6.45, 4.6, 1.2, '#123f6b', '#ffffff');
+  const priceTex = signTexture('٩٫٧٥', '#123f6b', '#ffd166');
+  const pm = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshStandardMaterial({ map: priceTex, roughness: 0.7 }));
+  pm.position.set(-9.4, 7.7, -6.45);
+  g.add(pm);
+  return { label: 'بنزين', x: -9.4, z: -6.6 };
+}
+
+const BUILDERS = { mosque, church, hospital, school, police, fuel };
+
+export function buildServices(scene, blocks) {
+  const group = new THREE.Group();
+  group.name = 'services';
+  const list = [];
+  for (const b of blocks) {
+    if (!b.service || !BUILDERS[b.service]) continue;
+    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    const g = new THREE.Group();
+    g.position.set(cx, 0, cz);
+    const info = BUILDERS[b.service](g);
+    group.add(g);
+    list.push({ type: b.service, label: info.label, x: cx, z: cz });
+  }
+  scene.add(group);
+  return { group, services: list };
+}
