@@ -9,7 +9,7 @@
 const COL = {
   dash: '#131b23',
   dashTop: '#1b2530',
-  hair: 'rgba(150,175,195,.45)',
+  hair: 'rgba(110,135,158,.22)',
   seam: 'rgba(90,115,135,.35)',
   shade: '#0d141b',
   panel: '#0a1219',
@@ -66,20 +66,20 @@ export function createCabin2D(getState) {
     if (w * dpr > 1600) dpr = 1600 / w;
     W = w; H = h;
 
-    const wheelR = Math.max(88, Math.min(W * 0.235, H * 0.355));
-    const wheelCy = H * 0.965;
+    const wheelR = Math.max(64, Math.min(W * 0.150, H * 0.200));
+    const wheelCy = H * 0.800;
     const cx = W * 0.315;
-    const dialR = Math.max(32, wheelR * 0.255);
+    const dialR = Math.max(26, wheelR * 0.310);
     const rimTop = wheelCy - wheelR;
-    const dialY = rimTop - dialR * 0.95;
-    const binTop = dialY - dialR * 1.32;
+    const dialY = rimTop - dialR * 1.02;
+    const binTop = dialY - dialR * 1.30;
     L = {
       cx, wheelR, wheelCy, rimTop, dialR, dialY,
-      dialDx: dialR * 1.24,
-      binW: Math.min(wheelR * 2.05, W * 0.56),
+      dialDx: dialR * 1.26,
+      binW: Math.min(wheelR * 2.30, W * 0.42),
       binTop,
-      binBottom: rimTop + dialR * 0.55,
-      dashTop: dialY + dialR * 1.42,
+      binBottom: rimTop + dialR * 0.45,
+      dashTop: dialY + dialR * 1.38,
     };
 
     plate.width = Math.round(W * dpr);
@@ -88,8 +88,8 @@ export function createCabin2D(getState) {
     plate.style.height = H + 'px';
 
     // كانفس الطايرة: من فوق بيت العدادات لآخر الشاشة، حوالين السواق بس
-    const lx = Math.max(0, Math.round(cx - wheelR * 1.15));
-    const lw = Math.round(Math.min(W - lx, wheelR * 2.3));
+    const lx = Math.max(0, Math.round(cx - wheelR * 1.30));
+    const lw = Math.round(Math.min(W - lx, wheelR * 2.6));
     const ly = Math.max(0, Math.round(L.binTop - 8));
     const lh = Math.round(H - ly);
     L.live = { x: lx, y: ly, w: lw, h: lh };
@@ -152,10 +152,10 @@ export function createCabin2D(getState) {
     // قوايم A
     c.fillStyle = COL.shade;
     c.beginPath();
-    c.moveTo(0, 0); c.lineTo(W * 0.075, 0); c.lineTo(W * 0.135, dashTop * 0.95); c.lineTo(0, dashTop * 0.86);
+    c.moveTo(0, 0); c.lineTo(W * 0.040, 0); c.lineTo(W * 0.082, dashTop * 0.96); c.lineTo(0, dashTop * 0.90);
     c.closePath(); c.fill();
     c.beginPath();
-    c.moveTo(W, 0); c.lineTo(W * 0.925, 0); c.lineTo(W * 0.865, dashTop * 0.95); c.lineTo(W, dashTop * 0.86);
+    c.moveTo(W, 0); c.lineTo(W * 0.960, 0); c.lineTo(W * 0.918, dashTop * 0.96); c.lineTo(W, dashTop * 0.90);
     c.closePath(); c.fill();
 
     // حاجب السقف
@@ -167,9 +167,12 @@ export function createCabin2D(getState) {
 
     // مرآة وسط معلّقة
     const mw = Math.min(W * 0.145, 190), mh = mw * 0.33;
-    const mx = W * 0.50, my = H * 0.085;
-    c.strokeStyle = COL.shade; c.lineWidth = Math.max(4, mh * 0.18);
-    c.beginPath(); c.moveTo(mx, my - mh * 0.3); c.lineTo(mx, H * 0.074); c.stroke();
+    const mx = W * 0.50, my = H * 0.092;
+    c.fillStyle = '#16202a';
+    roundRect(c, mx - mw * 0.11, H * 0.062, mw * 0.22, H * 0.016, 3); c.fill();
+    c.fillStyle = COL.shade;
+    roundRect(c, mx - Math.max(5, mh * 0.14), H * 0.070, Math.max(10, mh * 0.28), my - H * 0.070 + mh * 0.10, 4);
+    c.fill();
     c.fillStyle = COL.panel;
     roundRect(c, mx - mw / 2, my, mw, mh, mh * 0.30); c.fill();
     c.fillStyle = '#16222c';
@@ -219,9 +222,9 @@ export function createCabin2D(getState) {
     drawDial(c, cx + dialDx, dialY, dialR, 'لفة', 8, 'x1000');
 
     // فتحات تكييف
-    const vx = cx + binW * 0.62;
+    const vx = cx + binW * 0.34;
     for (let i = 0; i < 2; i++) {
-      const x = vx + i * W * 0.080;
+      const x = vx + i * W * 0.066;
       c.fillStyle = COL.panel;
       roundRect(c, x, dashTop + H * 0.052, W * 0.058, H * 0.072, 6); c.fill();
       c.strokeStyle = 'rgba(120,150,172,.30)'; c.lineWidth = 1;
@@ -236,7 +239,7 @@ export function createCabin2D(getState) {
     }
 
     // راديو/كاسيت
-    const rx = vx, ry = dashTop + H * 0.140;
+    const rx = vx, ry = dashTop + H * 0.075;
     const rw = W * 0.142, rh = H * 0.072;
     c.fillStyle = COL.panel;
     roundRect(c, rx, ry, rw, rh, 6); c.fill();
@@ -288,22 +291,31 @@ export function createCabin2D(getState) {
     }
 
     c.fillStyle = COL.hub;
-    c.beginPath(); c.arc(0, 0, wheelR * 0.225, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = COL.amber;
-    c.lineWidth = Math.max(2, wheelR * 0.020);
-    c.beginPath(); c.arc(0, 0, wheelR * 0.225, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(0, 0, wheelR * 0.200, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(190,205,218,.55)';
+    c.lineWidth = Math.max(1.2, wheelR * 0.012);
+    c.beginPath(); c.arc(0, 0, wheelR * 0.200, 0, Math.PI * 2); c.stroke();
 
     // الإيدين عند ٩ و٣
     for (const s of [-1, 1]) {
-      const hx = s * (wheelR - lw * 0.30);
+      const hx = s * (wheelR - lw * 0.15);
+      // كمّ
       c.fillStyle = COL.sleeve;
       c.beginPath();
-      c.ellipse(hx + s * wheelR * 0.135, 0, wheelR * 0.095, wheelR * 0.105, 0, 0, Math.PI * 2);
+      c.ellipse(hx + s * wheelR * 0.150, 0, wheelR * 0.075, wheelR * 0.085, 0, 0, Math.PI * 2);
       c.fill();
+      // كفّ
       c.fillStyle = COL.skin;
       c.beginPath();
-      c.ellipse(hx, 0, wheelR * 0.098, wheelR * 0.078, 0, 0, Math.PI * 2);
+      c.ellipse(hx, 0, wheelR * 0.080, wheelR * 0.062, 0, 0, Math.PI * 2);
       c.fill();
+      // صوابع ملفوفة على الحلقة
+      for (let f = 0; f < 3; f++) {
+        const fy = (-0.030 + f * 0.030) * wheelR;
+        c.beginPath();
+        c.ellipse(hx - s * wheelR * 0.020, fy, wheelR * 0.050, wheelR * 0.017, 0, 0, Math.PI * 2);
+        c.fill();
+      }
     }
     c.restore();
   }
