@@ -124,29 +124,6 @@ export class Car {
     });
 
     parts.steeringWheel = byName['SteeringWheel'] || null;
-    // الطايرة لازم تلف حوالين مركزها: بنعمل محور في نص الطايرة ونعلّقها فيه
-    if (parts.steeringWheel && parts.steeringWheel.parent) {
-      const wm = parts.steeringWheel;
-      wm.updateWorldMatrix(true, true);
-      const wb = new THREE.Box3().setFromObject(wm);
-      const wc = wb.getCenter(new THREE.Vector3());
-      const par = wm.parent;
-      par.updateWorldMatrix(true, false);
-      const localC = par.worldToLocal(wc.clone());
-      // سواقة شمال: الطايرة تتحط على شمال العربية (x موجب = شمال في إحداثيات الموديل)
-      localC.x = Math.abs(localC.x);
-      const pivot = new THREE.Group();
-      pivot.name = 'SteeringPivot';
-      pivot.position.copy(localC);
-      par.add(pivot);
-      wm.position.sub(localC);
-      wm.position.x = 0;   // مركز الطايرة يقع على محورها بالظبط
-      wm.scale.x *= -1;   // نعكس الطايرة نفسها عشان تفضل متماثلة في مكانها الجديد
-      pivot.add(wm);
-      parts.wheelMesh = wm;
-      parts.wheelSpinAxis = new THREE.Vector3(0, 0, 1).applyQuaternion(wm.quaternion).normalize();
-      parts.steeringWheel = pivot;
-    }
     for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
     parts.dashboard = byName['Dashboard'] || null;
 
@@ -433,9 +410,8 @@ export class Car {
 
     // steering wheel + needles
     if (this.parts.steeringWheel) {
-      const ax = this.parts.wheelSpinAxis;
-      if (ax) this.parts.steeringWheel.quaternion.setFromAxisAngle(ax, this.steer * 1.7);
-      else this.parts.steeringWheel.rotation.z = this.steer * 1.7;
+      // الطايرة بتلف حوالين محورها (العمود) بس — مفيش أي إزاحة
+      this.parts.steeringWheel.rotation.z = this.steer * 1.7;
     }
     this.speedKmh = Math.abs(this.speed) * 3.6;
     const gearIdx = this.speedKmh < 1 ? 0 : Math.min(5, Math.floor(this.speedKmh / 26) + 1);
