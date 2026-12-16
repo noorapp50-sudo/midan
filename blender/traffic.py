@@ -270,9 +270,10 @@ def build(cfg):
         objs.append(box('gbar', (0, yF - 0.055, hz + 0.09), (hwmax * 1.20, 0.02, 0.03), CHROME, 0.006))
     else:
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.045, hz + 0.03), (0.24, 0.025, 0.20), LIGHT, 0.006))
+            objs.append(box('hls', (sx * hwmax * 0.72, yF - 0.030, hz + 0.03), (0.31, 0.020, 0.26), DARK, 0.004))
+            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.048, hz + 0.03), (0.24, 0.025, 0.19), LIGHT, 0.006))
             objs.append(box('tl', (sx * hwmax * 0.82, yR + 0.07, 1.02), (0.16, 0.05, 0.34), TAIL, 0.01))
-        objs.append(box('vent', (0, yF - 0.035, hz + 0.15), (hwmax * 1.42, 0.03, 0.17), DARK, 0.008))
+        objs.append(box('vent', (0, yF - 0.035, hz + 0.15), (hwmax * 1.42, 0.03, 0.21), DARK, 0.008))
         # rear door seams so the back of the van is not one blank panel
         objs.append(box('rseam_v', (0, yR + 0.045, 1.05), (0.035, 0.04, 0.75), DARK, 0.004))
         objs.append(box('rseam_h', (0, yR + 0.045, 1.46), (hwmax * 1.55, 0.04, 0.03), DARK, 0.004))
