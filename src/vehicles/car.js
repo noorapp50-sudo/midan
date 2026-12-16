@@ -203,6 +203,10 @@ export class Car {
         m.color = new THREE.Color(0xf2efe6);
         m.roughness = 0.34;
         m.metalness = 0.12;
+      } else if (/^palette/.test(nm)) {
+        // مفيش env map في المشهد: metalness عالي بيخلي المادة سودة
+        m.metalness = 0.12;
+        m.roughness = 0.42;
       } else if (/svet|fari|stopari|indicator|povorot/.test(nm)) {
         m.emissive = new THREE.Color(0x000000);
         m.roughness = 0.25;

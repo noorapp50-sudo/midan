@@ -117,6 +117,7 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
     const isBody = /cuzov|basecolor/i.test(entry.mat.name || '');
     const mat = entry.mat.clone();
     mat.side = THREE.FrontSide;
+    if (mat.metalness > 0.2) { mat.metalness = 0.12; mat.roughness = 0.45; }
     const im = new THREE.InstancedMesh(geo, mat, count + parked.length);
     im.castShadow = true;
     im.frustumCulled = false;
