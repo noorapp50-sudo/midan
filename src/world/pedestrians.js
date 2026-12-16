@@ -225,7 +225,22 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       const hairKind = headKind === 'hair' ? (chance(0.3) ? 'short' : 'short') : headKind;
       // لون البنطلون لازم يختلف عن القميص، إلا لو اللبس ثوب/عباية/فستان (قطعة واحدة)
       const onePiece = clothing === 'thobe' || clothing === 'abaya' || clothing === 'dress' || clothing === 'hijabplain';
-      const pantsColor = onePiece ? clothColor : pick([0x2b3242, 0x3a3a40, 0x4a4136, 0x8a7a5c, 0x1f2a3a, 0x5a4a3a]);
+      // تباين مضمون بين القميص والبنطلون: نختار لون بنطلون بعيد في السطوع عن القميص
+      const lum = (hex) => {
+        const c = new THREE.Color(hex);
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+      };
+      const PANTS = [0x22283a, 0x3d4350, 0x6b6152, 0x9c8f74, 0x1b2330, 0x4a4038, 0xc9c3b4, 0x2f3b4a];
+      let pantsColor = clothColor;
+      if (!onePiece) {
+        const shirtL = lum(clothColor);
+        let best = PANTS[0], bestD = -1;
+        for (const pc of PANTS) {
+          const d = Math.abs(lum(pc) - shirtL);
+          if (d > bestD) { bestD = d; best = pc; }
+        }
+        pantsColor = best;
+      }
       legModel = buildPed(Math.random, {
         cloth: clothColor,
         pants: pantsColor,

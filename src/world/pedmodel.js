@@ -82,7 +82,7 @@ const KNEE = 0.49;         // ٢٨٪
 const ANKLE = 0.07;        // ٤٪
 const SHOULDER = 1.44;     // ٨٢٪
 const NECK_TOP = 1.545;    // تحت الفك — ٥ سم رقبة ظاهرة فوق فتحة القميص
-const HEAD_H = 0.23, HEAD_W = 0.16, HEAD_D = 0.20;
+const HEAD_H = 0.242, HEAD_W = 0.172, HEAD_D = 0.212;
 
 export function buildPed(rng, look) {
   const { cloth, pants, skin, hair, hairKind, h = 1.75, build = 1 } = look;
@@ -91,7 +91,7 @@ export function buildPed(rng, look) {
   const body = [];
   const b = build;
 
-  const headY = 1.635;   // قمة الراس ١٫٧٥، وقاعدتها ١٫٥٢
+  const headY = 1.629;   // قمة الراس ١٫٧٥، وقاعدتها ١٫٥٠٨
 
   // ===== الجسم: حوض ← وسط ضيق ← صدر ← كتف، ثم منحدر للرقبة
   body.push(tube([
@@ -125,19 +125,19 @@ export function buildPed(rng, look) {
   ], 12, skin));
 
   // ===== الوش
-  const eyeX = 0.031, eyeY = headY, eyeZ = 0.101;
+  const eyeX = 0.033, eyeY = headY + 0.004, eyeZ = 0.107;
   for (const sx of [-1, 1]) {
-    body.push(ball(0.0150, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.78, 0.5));
-    body.push(ball(0.0074, sx * eyeX, eyeY, eyeZ + 0.005, 0x241a14, 1, 1, 0.6));
-    body.push(box(0.042, 0.010, 0.014, sx * eyeX, eyeY + 0.032, 0.104, hair, [0, 0, sx * 0.10]));
-    body.push(ball(0.020, sx * 0.078, headY - 0.006, 0.006, skin, 0.5, 1, 0.85));
+    body.push(ball(0.0175, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.80, 0.5));
+    body.push(ball(0.0092, sx * eyeX, eyeY, eyeZ + 0.005, 0x1d1510, 1, 1, 0.6));
+    body.push(box(0.048, 0.013, 0.016, sx * eyeX, eyeY + 0.034, 0.110, hair, [0, 0, sx * 0.12]));
+    body.push(ball(0.021, sx * 0.083, headY - 0.006, 0.006, skin, 0.5, 1, 0.85));
   }
   body.push(tube([
-    { y: headY + 0.024, rx: 0.012, rz: 0.012, z: 0.104 },
-    { y: headY - 0.004, rx: 0.015, rz: 0.021, z: 0.113 },
-    { y: headY - 0.032, rx: 0.017, rz: 0.023, z: 0.113 },
+    { y: headY + 0.030, rx: 0.013, rz: 0.013, z: 0.110 },
+    { y: headY - 0.002, rx: 0.017, rz: 0.024, z: 0.121 },
+    { y: headY - 0.034, rx: 0.019, rz: 0.026, z: 0.121 },
   ], 8, skin));
-  body.push(box(0.040, 0.009, 0.012, 0, headY - 0.062, 0.108, MOUTH));
+  body.push(box(0.046, 0.011, 0.012, 0, headY - 0.068, 0.114, MOUTH));
 
   // ===== شعر / طرحة / كاب
   const hairY = headY + 0.014, hairZ = -0.036;
@@ -198,11 +198,12 @@ export function buildPed(rng, look) {
     // الساعد + الإيد: بشرة، لحد نص الفخذ
     body.push(tube([
       { y: SHOULDER - 0.415, x: elbowX + sx * 0.005, z: 0.008, rx: 0.042, rz: 0.044 },
-      { y: SHOULDER - 0.550, x: wristX, z: 0.014, rx: 0.034, rz: 0.036 },  // رسغ ٠٫٨٩
-      { y: SHOULDER - 0.600, x: wristX + sx * 0.002, z: 0.016, rx: 0.040, rz: 0.030 },
-      { y: SHOULDER - 0.690, x: wristX + sx * 0.004, z: 0.018, rx: 0.038, rz: 0.026 }, // كف
-      { y: SHOULDER - 0.730, x: wristX + sx * 0.005, z: 0.020, rx: 0.030, rz: 0.020 }, // صوابع
-    ], 8, skin));
+      { y: SHOULDER - 0.545, x: wristX, z: 0.014, rx: 0.032, rz: 0.034 },  // رسغ ٠٫٨٩٥
+      { y: SHOULDER - 0.575, x: wristX + sx * 0.002, z: 0.016, rx: 0.043, rz: 0.017 }, // كف ٨٫٦ سم عرض
+      { y: SHOULDER - 0.660, x: wristX + sx * 0.003, z: 0.018, rx: 0.045, rz: 0.016 },
+      { y: SHOULDER - 0.700, x: wristX + sx * 0.004, z: 0.019, rx: 0.042, rz: 0.015 }, // صوابع
+      { y: SHOULDER - 0.730, x: wristX + sx * 0.004, z: 0.020, rx: 0.034, rz: 0.012 },
+    ], 10, skin));
   }
 
   const bodyGeo = mergeGeometries(body, false);
