@@ -30180,9 +30180,9 @@ void main() {
   var H = 640;
   var panel = W / 3;
   var views = [
-    { name: "\u062C\u0646\u0628", pos: [9, 0.72, 0], up: [0, 1, 0], half: 1.55, look: [0, 0.72, 0] },
-    { name: "\u0642\u062F\u0627\u0645", pos: [0, 0.78, 9], up: [0, 1, 0], half: 1.25, look: [0, 0.78, 0] },
-    { name: "\u0663/\u0664 \u0642\u062F\u0627\u0645", pos: [4.6, 2, 5.6], up: [0, 1, 0], half: 1.9, look: [0, 0.7, 0.6] }
+    { name: "\u062C\u0646\u0628", pos: [9, 0.75, 0], up: [0, 1, 0], half: 1.85, look: [0, 0.75, 0] },
+    { name: "\u0642\u062F\u0627\u0645", pos: [0, 0.8, 9], up: [0, 1, 0], half: 1.45, look: [0, 0.8, 0] },
+    { name: "\u0663/\u0664 \u0642\u062F\u0627\u0645", pos: [5.4, 2.2, 6.4], up: [0, 1, 0], half: 2, look: [0, 0.7, 0.5] }
   ];
   var cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   for (let i = 0; i < views.length; i++) {

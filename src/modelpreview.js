@@ -45,9 +45,9 @@ const W = 1620, H = 640;
 const panel = W / 3;
 
 const views = [
-  { name: 'جنب', pos: [9, 0.72, 0], up: [0, 1, 0], half: 1.55, look: [0, 0.72, 0] },
-  { name: 'قدام', pos: [0, 0.78, 9], up: [0, 1, 0], half: 1.25, look: [0, 0.78, 0] },
-  { name: '٣/٤ قدام', pos: [4.6, 2.0, 5.6], up: [0, 1, 0], half: 1.9, look: [0, 0.7, 0.6] },
+  { name: 'جنب', pos: [9, 0.75, 0], up: [0, 1, 0], half: 1.85, look: [0, 0.75, 0] },
+  { name: 'قدام', pos: [0, 0.80, 9], up: [0, 1, 0], half: 1.45, look: [0, 0.80, 0] },
+  { name: '٣/٤ قدام', pos: [5.4, 2.2, 6.4], up: [0, 1, 0], half: 2.0, look: [0, 0.70, 0.5] },
 ];
 
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
