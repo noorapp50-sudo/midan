@@ -94,20 +94,20 @@ export function buildPed(rng, look) {
   // ===== الجسم: حوض ← وسط ضيق ← صدر ← كتف، ثم منحدر للرقبة
   body.push(tube([
     { y: HIP - 0.06, rx: 0.160 * b, rz: 0.104 * b },
-    { y: HIP, rx: 0.170 * b, rz: 0.108 * b },          // حوض
+    { y: HIP, rx: 0.176 * b, rz: 0.110 * b },          // حوض
     { y: HIP + 0.08, rx: 0.152 * b, rz: 0.100 * b },
-    { y: HIP + 0.18, rx: 0.140 * b, rz: 0.093 * b },   // وسط أضيق بـ١٠ سم من الكتف
+    { y: HIP + 0.18, rx: 0.152 * b, rz: 0.096 * b },   // وسط أضيق من الكتف
     { y: HIP + 0.32, rx: 0.172 * b, rz: 0.104 * b },
     { y: HIP + 0.46, rx: 0.196 * b, rz: 0.112 * b },   // صدر
-    { y: SHOULDER - 0.01, rx: 0.210 * b, rz: 0.106 * b }, // كتف ٤٢ سم
-    { y: SHOULDER + 0.025, rx: 0.115 * b, rz: 0.086 * b }, // منحدر الرقبة
-    { y: SHOULDER + 0.045, rx: 0.080 * b, rz: 0.078 * b },
+    { y: SHOULDER - 0.03, rx: 0.205 * b, rz: 0.106 * b }, // كتف ٤١ سم
+    { y: SHOULDER + 0.015, rx: 0.150 * b, rz: 0.094 * b }, // منحدر الكتف
+    { y: SHOULDER + 0.055, rx: 0.082 * b, rz: 0.078 * b }, // فتحة الرقبة
   ], 16, cloth));
 
   // ===== رقبة ظاهرة ٥ سم
   body.push(tube([
-    { y: SHOULDER + 0.01, rx: 0.058, rz: 0.056 },
-    { y: NECK_TOP + 0.02, rx: 0.050, rz: 0.050 },
+    { y: SHOULDER + 0.03, rx: 0.056, rz: 0.054 },
+    { y: NECK_TOP + 0.03, rx: 0.048, rz: 0.048 },
   ], 10, skin));
 
   // ===== الراس
@@ -177,12 +177,12 @@ export function buildPed(rng, look) {
 
   // ===== الدراعات: بتنزل بره الجسم (فرجة عند الإبط) والعضد باين
   for (const sx of [-1, 1]) {
-    const jointX = sx * (0.210 * b - 0.012);   // مفصل الكتف عند حد الجسم بالظبط
-    const armX = sx * (0.210 * b + 0.052);     // مركز الدراع بره الجسم
+    const jointX = sx * (0.205 * b - 0.030);   // مفصل الكتف جوه الكتف شوية
+    const armX = sx * (0.205 * b + 0.030);     // مركز الدراع بره الجسم بـ٣ سم
     // كم القميص: من الكتف لحد نص الساعد
     body.push(tube([
-      { y: SHOULDER + 0.015, x: jointX, rx: 0.060, rz: 0.062 },
-      { y: SHOULDER - 0.06, x: sx * (armX * 0.55 + jointX * 0.45), rx: 0.057, rz: 0.059 },
+      { y: SHOULDER + 0.010, x: jointX, rx: 0.068, rz: 0.070 },
+      { y: SHOULDER - 0.06, x: sx * (armX * 0.45 + jointX * 0.55), rx: 0.058, rz: 0.060 },
       { y: SHOULDER - 0.14, x: armX, rx: 0.054, rz: 0.056 },
       { y: SHOULDER - 0.30, x: armX + sx * 0.006, rx: 0.047, rz: 0.049 },  // مرفق
       { y: SHOULDER - 0.44, x: armX + sx * 0.010, z: 0.010, rx: 0.043, rz: 0.045 }, // نص الساعد = آخر الكم
