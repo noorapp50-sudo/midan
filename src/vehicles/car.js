@@ -210,14 +210,23 @@ export class Car {
         m.emissive = new THREE.Color(0x000000);
         m.roughness = 0.25;
       }
-      // تابلوه غامق + عدادات بتنوّر
-      if (/dashboard|cluster|gauge|dials|instrument/i.test(nm)) {
+      // تابلوه غامق، والكونسول من غير نيون
+      if (/dashboard/i.test(nm)) {
         m.color.multiplyScalar(0.34);
-        m.emissive = new THREE.Color(0x24405c);
-        m.emissiveIntensity = 0.26;
+        m.emissive = new THREE.Color(0x000000);
+        m.emissiveIntensity = 0;
         m.roughness = Math.max(m.roughness || 0.6, 0.55);
-      } else if (/pillar|headliner|roof|trim|interior|fabric/i.test(nm)) {
-        m.color.multiplyScalar(0.72);
+      } else if (/^screen|smal_screen/i.test(nm)) {
+        // شاشة صغيرة بتنوّر خفيف بس
+        m.emissive = new THREE.Color(0x9fc4dd);
+        m.emissiveIntensity = 0.18;
+      } else if (/steering_wheel/i.test(nm)) {
+        m.color.multiplyScalar(1.35);
+        m.roughness = 0.45;
+      } else if (/fabric_high|headliner|pillar/i.test(nm)) {
+        m.color.multiplyScalar(0.42);
+      } else if (/car_plastic_grainy_gray|dark_plastic_grainy/i.test(nm)) {
+        m.color.multiplyScalar(0.6);
       }
       if (m.metalness !== undefined && m.metalness > 0.18) m.metalness = 0.15;
       if (m.roughness !== undefined && m.roughness < 0.12) m.roughness = 0.16;
