@@ -314,8 +314,9 @@ async function main() {
     if (!grp) continue;
     for (const c of grp.children) {
       if (!c.isGroup) continue;
+      c.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(c);
-      if (box.isEmpty()) continue;
+      if (box.isEmpty() || !isFinite(box.min.x) || !isFinite(box.max.x)) continue;
       const ctr = box.getCenter(new THREE.Vector3());
       const rad = box.getSize(new THREE.Vector3()).length() / 2;
       cityCells.push({ g: c, x: ctr.x, z: ctr.z, rad });
@@ -325,7 +326,7 @@ async function main() {
   const updateCellLod = () => {
     for (const c of cityCells) {
       const d = Math.hypot(c.x - car.pos.x, c.z - car.pos.z) - c.rad;
-      const vis = d < CELL_FAR;
+      const vis = !isFinite(d) ? true : d < CELL_FAR;
       if (c.g.visible !== vis) c.g.visible = vis;
     }
   };
