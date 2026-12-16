@@ -1,0 +1,291 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LAYOUT, roadW, nearIntersection } from './roads.js';
+import { palmFrondTexture, palmTrunkTexture } from './textures.js';
+
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(a) { return a[(Math.random() * a.length) | 0]; }
+
+const _e = new THREE.Euler();
+const _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+const _s = new THREE.Vector3(1, 1, 1);
+function mat(x, y, z, ry = 0, sc = 1) {
+  _e.set(0, ry, 0); _q.setFromEuler(_e);
+  _v.set(x, y, z); _s.set(sc, sc, sc);
+  return new THREE.Matrix4().compose(_v, _q, _s);
+}
+
+function instanced(geo, material, mats, opts = {}) {
+  const im = new THREE.InstancedMesh(geo, material, Math.max(1, mats.length));
+  im.count = mats.length;
+  mats.forEach((m, i) => im.setMatrixAt(i, m));
+  im.instanceMatrix.needsUpdate = true;
+  im.castShadow = opts.cast ?? true;
+  im.receiveShadow = false;
+  return im;
+}
+
+/* ---------------- street light ---------------- */
+function streetLightGeo() {
+  const parts = [];
+  const pole = new THREE.CylinderGeometry(0.09, 0.13, 7.2, 6); pole.translate(0, 3.6, 0); parts.push(pole);
+  const arm = new THREE.CylinderGeometry(0.07, 0.07, 1.9, 5); arm.rotateZ(Math.PI / 2); arm.translate(0.95, 7.1, 0); parts.push(arm);
+  const head = new THREE.BoxGeometry(0.75, 0.16, 0.34); head.translate(1.85, 7.0, 0); parts.push(head);
+  return mergeGeometries(parts, false);
+}
+
+/* ---------------- palm ---------------- */
+function palmGeo() {
+  const trunkParts = [];
+  const seg = 7;
+  const H = 1.0;
+  for (let i = 0; i < seg; i++) {
+    const r0 = 0.24 - i * 0.022;
+    const r1 = 0.24 - (i + 1) * 0.022;
+    const c = new THREE.CylinderGeometry(Math.max(0.09, r1), r0, H, 7);
+    c.translate(Math.sin(i * 0.42) * 0.11, H * 0.5 + i * H, Math.cos(i * 0.42) * 0.05);
+    trunkParts.push(c);
+  }
+  const top = seg * H;
+
+  const frondParts = [];
+  const N = 11;
+  for (let f = 0; f < N; f++) {
+    const a = (f / N) * Math.PI * 2 + Math.random() * 0.25;
+    const len = 3.0 + Math.random() * 0.9;
+    const g = new THREE.PlaneGeometry(len, 0.95, 6, 1);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const u = (pos.getX(i) + len / 2) / len;
+      pos.setY(i, pos.getY(i) - u * u * 1.15);
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.12);
+    }
+    g.computeVertexNormals();
+    g.translate(len / 2, 0, 0);
+    g.rotateZ(-0.35 - Math.random() * 0.35);
+    g.rotateY(a);
+    g.translate(Math.sin(seg * 0.42) * 0.11, top + 0.1, Math.cos(seg * 0.42) * 0.05);
+    frondParts.push(g);
+  }
+  const nutParts = [];
+  for (let i = 0; i < 5; i++) {
+    const s2 = new THREE.SphereGeometry(0.14, 6, 5);
+    s2.translate(Math.sin(i * 1.3) * 0.22, top - 0.05, Math.cos(i * 1.3) * 0.22);
+    nutParts.push(s2);
+  }
+  return {
+    trunk: mergeGeometries(trunkParts, false),
+    fronds: mergeGeometries(frondParts, false),
+    nuts: mergeGeometries(nutParts, false),
+    top,
+  };
+}
+
+/* ---------------- traffic light ---------------- */
+function trafficLightGeo() {
+  const parts = [];
+  const pole = new THREE.CylinderGeometry(0.11, 0.14, 5.6, 6); pole.translate(0, 2.8, 0); parts.push(pole);
+  const box = new THREE.BoxGeometry(0.42, 1.15, 0.34); box.translate(0, 5.0, 0.2); parts.push(box);
+  const arm = new THREE.CylinderGeometry(0.06, 0.06, 3.2, 5); arm.rotateX(Math.PI / 2); arm.translate(0, 5.5, 1.6); parts.push(arm);
+  const head2 = new THREE.BoxGeometry(0.34, 1.0, 0.42); head2.translate(0, 5.0, 3.1); parts.push(head2);
+  return mergeGeometries(parts, false);
+}
+
+/* ---------------- kiosk ---------------- */
+function kioskGeo() {
+  const parts = [];
+  const b = new THREE.BoxGeometry(2.4, 2.5, 2.0); b.translate(0, 1.25, 0); parts.push(b);
+  const roof = new THREE.BoxGeometry(2.9, 0.16, 2.5); roof.translate(0, 2.6, 0); parts.push(roof);
+  const counter = new THREE.BoxGeometry(2.4, 0.1, 0.5); counter.translate(0, 1.15, 1.05); parts.push(counter);
+  return mergeGeometries(parts, false);
+}
+
+/* ---------------- railing ---------------- */
+function railingGeo(len) {
+  const parts = [];
+  const rail = new THREE.BoxGeometry(len, 0.07, 0.07); rail.translate(0, 1.0, 0); parts.push(rail);
+  const rail2 = new THREE.BoxGeometry(len, 0.06, 0.06); rail2.translate(0, 0.62, 0); parts.push(rail2);
+  for (let x = -len / 2; x <= len / 2; x += 2.2) {
+    const p = new THREE.BoxGeometry(0.09, 1.1, 0.09); p.translate(x, 0.55, 0); parts.push(p);
+  }
+  return mergeGeometries(parts, false);
+}
+
+
+/* ---------------- hanging cables ---------------- */
+function cableGeometry(points) {
+  const segs = [];
+  for (const [a, b, sag] of points) {
+    const N = 9;
+    let prev = null;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const x = a[0] + (b[0] - a[0]) * t;
+      const z = a[2] + (b[2] - a[2]) * t;
+      const y = a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag;
+      const cur = [x, y, z];
+      if (prev) segs.push(prev[0], prev[1], prev[2], cur[0], cur[1], cur[2]);
+      prev = cur;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  return g;
+}
+
+export function buildProps(scene, blocks, intersections) {
+  const group = new THREE.Group();
+  group.name = 'props';
+  const L = LAYOUT;
+
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x6b737a, roughness: 0.6, metalness: 0.1 });
+  const palmTrunkMat = new THREE.MeshStandardMaterial({ map: palmTrunkTexture(), color: 0xc8b79a, roughness: 0.95 });
+  const frondMat = new THREE.MeshStandardMaterial({ map: palmFrondTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
+  const kioskMat = new THREE.MeshStandardMaterial({ color: 0x2f6b6b, roughness: 0.85 });
+
+  // ---- street lights along avenues & streets
+  const lightMats = [];
+  for (const x of L.aveX) {
+    for (let z = L.stZ[0]; z < L.stZ[L.stZ.length - 1]; z += 34) {
+      if (nearIntersection(x, z, 8)) continue;
+      lightMats.push(mat(x - L.aveW / 2 + 1.0, 0, z, Math.PI / 2));
+      lightMats.push(mat(x + L.aveW / 2 - 1.0, 0, z + 17, -Math.PI / 2));
+    }
+  }
+  for (const z of L.stZ) {
+    for (let x = L.aveX[0]; x < L.aveX[L.aveX.length - 1]; x += 38) {
+      if (nearIntersection(x, z, 8)) continue;
+      lightMats.push(mat(x, 0, z - roadW(z) / 2 + 1.0, Math.PI));
+    }
+  }
+  group.add(instanced(streetLightGeo(), metalMat, lightMats));
+
+  // ---- palms: medians + corniche promenade
+  const palmMats = [];
+  for (const x of L.aveX) {
+    for (let j = 0; j < L.stZ.length - 1; j++) {
+      const zA = L.stZ[j] + roadW(L.stZ[j]) / 2 + 8;
+      const zB = L.stZ[j + 1] - roadW(L.stZ[j + 1]) / 2 - 8;
+      for (let z = zA; z < zB; z += 16) palmMats.push(mat(x, 0.28, z, rnd(0, 6.28), rnd(0.85, 1.15)));
+    }
+  }
+  // corniche promenade palms
+  for (let x = L.aveX[0] - 40; x < L.aveX[L.aveX.length - 1] + 40; x += 13) {
+    palmMats.push(mat(x, 0.2, L.cornicheZ - L.cornicheW / 2 - 5.5, rnd(0, 6.28), rnd(0.95, 1.25)));
+  }
+  const palm = palmGeo();
+  group.add(instanced(palm.trunk, palmTrunkMat, palmMats));
+  group.add(instanced(palm.fronds, frondMat, palmMats));
+  group.add(instanced(palm.nuts, new THREE.MeshStandardMaterial({ color: 0x6b5a2a, roughness: 0.9 }), palmMats, { cast: false }));
+
+  // ---- traffic lights at intersections
+  const tlMats = [];
+  for (const it of intersections) {
+    const halfW = it.w / 2 + 2.6, halfD = it.d / 2 + 2.6;
+    tlMats.push(mat(it.x - halfW, 0, it.z - halfD, Math.PI * 0.5));
+    tlMats.push(mat(it.x + halfW, 0, it.z + halfD, -Math.PI * 0.5));
+    tlMats.push(mat(it.x + halfW, 0, it.z - halfD, Math.PI));
+    tlMats.push(mat(it.x - halfW, 0, it.z + halfD, 0));
+  }
+  group.add(instanced(trafficLightGeo(), metalMat, tlMats));
+
+  // ---- kiosks on sidewalks (corners)
+  const kioskMats = [];
+  for (const b of blocks) {
+    if (Math.random() > 0.5) continue;
+    const side = (Math.random() * 4) | 0;
+    let x, z, ry;
+    if (side === 0) { x = rnd(b.x0 + 6, b.x1 - 6); z = b.z0 + 1.6; ry = Math.PI; }
+    else if (side === 1) { x = rnd(b.x0 + 6, b.x1 - 6); z = b.z1 - 1.6; ry = 0; }
+    else if (side === 2) { x = b.x0 + 1.6; z = rnd(b.z0 + 6, b.z1 - 6); ry = -Math.PI / 2; }
+    else { x = b.x1 - 1.6; z = rnd(b.z0 + 6, b.z1 - 6); ry = Math.PI / 2; }
+    kioskMats.push(mat(x, L.curbH, z, ry));
+  }
+  const kiosks = instanced(kioskGeo(), kioskMat, kioskMats);
+  group.add(kiosks);
+
+  // ---- corniche railing
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd6db, roughness: 0.45, metalness: 0.12 });
+  const railLen = (L.aveX[L.aveX.length - 1] - L.aveX[0]) + 160;
+  const rail = new THREE.Mesh(railingGeo(railLen), railMat);
+  rail.position.set((L.aveX[0] + L.aveX[L.aveX.length - 1]) / 2, L.curbH, L.cornicheZ - L.cornicheW / 2 - 1.2);
+  group.add(rail);
+
+  // ---- trash bins
+  const binParts = [];
+  const binBody = new THREE.CylinderGeometry(0.34, 0.3, 0.86, 9); binBody.translate(0, 0.43, 0); binParts.push(binBody);
+  const binLid = new THREE.CylinderGeometry(0.37, 0.37, 0.07, 9); binLid.translate(0, 0.89, 0); binParts.push(binLid);
+  const binMats = [];
+  for (const b of blocks) {
+    const n = 1 + ((Math.random() * 3) | 0);
+    for (let i = 0; i < n; i++) {
+      const side = (Math.random() * 4) | 0;
+      let x, z;
+      if (side === 0) { x = rnd(b.x0 + 4, b.x1 - 4); z = b.z0 + 2.4; }
+      else if (side === 1) { x = rnd(b.x0 + 4, b.x1 - 4); z = b.z1 - 2.4; }
+      else if (side === 2) { x = b.x0 + 2.4; z = rnd(b.z0 + 4, b.z1 - 4); }
+      else { x = b.x1 - 2.4; z = rnd(b.z0 + 4, b.z1 - 4); }
+      binMats.push(mat(x, L.curbH, z, rnd(0, 6.28)));
+    }
+  }
+  group.add(instanced(mergeGeometries(binParts, false), new THREE.MeshStandardMaterial({ color: 0x3c5c46, roughness: 0.85 }), binMats));
+
+  // ---- crates & sacks outside shops
+  const crateMats = [], crateCols = [];
+  for (const b of blocks) {
+    if (Math.random() < 0.45) continue;
+    const side = (Math.random() * 4) | 0;
+    const along = rnd(0.2, 0.8);
+    let x, z;
+    if (side === 0) { x = b.x0 + (b.x1 - b.x0) * along; z = b.z0 + 2.9; }
+    else if (side === 1) { x = b.x0 + (b.x1 - b.x0) * along; z = b.z1 - 2.9; }
+    else if (side === 2) { x = b.x0 + 2.9; z = b.z0 + (b.z1 - b.z0) * along; }
+    else { x = b.x1 - 2.9; z = b.z0 + (b.z1 - b.z0) * along; }
+    for (let k = 0; k < 3; k++) {
+      crateMats.push(mat(x + rnd(-0.7, 0.7), L.curbH + 0.22 + (k === 2 ? 0.44 : 0), z + rnd(-0.7, 0.7), rnd(0, 6.28)));
+      crateCols.push(pick([0xb08a4a, 0x9a7440, 0xc9a86a, 0x8a6a3a, 0x6d7f5a]));
+    }
+  }
+  const crateMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.44, 0.5),
+    new THREE.MeshStandardMaterial({ roughness: 0.9 }), Math.max(1, crateMats.length));
+  crateMesh.count = crateMats.length;
+  crateMesh.castShadow = true;
+  crateMats.forEach((m, i) => { crateMesh.setMatrixAt(i, m); crateMesh.setColorAt(i, new THREE.Color(crateCols[i])); });
+  crateMesh.instanceMatrix.needsUpdate = true;
+  group.add(crateMesh);
+
+  // ---- cables slung across the streets
+  const cablePts = [];
+  for (const x of L.aveX) {
+    for (let z = L.stZ[0] + 20; z < L.stZ[L.stZ.length - 1]; z += rnd(22, 46)) {
+      if (nearIntersection(x, z, 10)) continue;
+      const y = rnd(7.5, 11.5);
+      cablePts.push([[x - L.aveW / 2 - 1.5, y, z], [x + L.aveW / 2 + 1.5, y - rnd(0, 1.2), z], rnd(1.2, 2.6)]);
+      cablePts.push([[x - L.aveW / 2 - 1.5, y - 0.5, z + 1.2], [x + L.aveW / 2 + 1.5, y - 0.7, z + 1.2], rnd(1.4, 2.8)]);
+    }
+  }
+  for (const z of L.stZ) {
+    for (let x = L.aveX[0] + 20; x < L.aveX[L.aveX.length - 1]; x += rnd(26, 50)) {
+      if (nearIntersection(x, z, 10)) continue;
+      const y = rnd(7.5, 11);
+      cablePts.push([[x, y, z - roadW(z) / 2 - 1.5], [x, y - rnd(0, 1), z + roadW(z) / 2 + 1.5], rnd(1.2, 2.6)]);
+    }
+  }
+  const cables = new THREE.LineSegments(cableGeometry(cablePts), new THREE.LineBasicMaterial({ color: 0x24211f, transparent: true, opacity: 0.85 }));
+  group.add(cables);
+
+  // ---- street name signs at intersections
+  const signParts = [];
+  const sp = new THREE.CylinderGeometry(0.055, 0.055, 3.1, 6); sp.translate(0, 1.55, 0); signParts.push(sp);
+  const plate = new THREE.BoxGeometry(1.5, 0.34, 0.05); plate.translate(0, 2.95, 0); signParts.push(plate);
+  const plate2 = new THREE.BoxGeometry(0.05, 0.34, 1.5); plate2.translate(0, 2.55, 0); signParts.push(plate2);
+  const signMats = [];
+  for (const it of intersections) {
+    signMats.push(mat(it.x + it.w / 2 + 3.4, L.curbH, it.z + it.d / 2 + 3.4, rnd(-0.2, 0.2)));
+  }
+  group.add(instanced(mergeGeometries(signParts, false), new THREE.MeshStandardMaterial({ color: 0x1f4f7a, roughness: 0.6 }), signMats));
+
+  scene.add(group);
+  return group;
+}

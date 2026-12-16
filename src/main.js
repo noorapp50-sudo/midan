@@ -1,0 +1,153 @@
+import * as THREE from 'three';
+import { Engine } from './core/engine.js';
+import { Input } from './core/input.js';
+import { buildCity } from './world/city.js';
+import { buildBuildings } from './world/buildings.js';
+import { Car, makeColliderGrid } from './vehicles/car.js';
+import { buildTraffic } from './world/traffic.js';
+import { buildPedestrians } from './world/pedestrians.js';
+import { BUILD } from './build-info.js';
+const MODEL_V = '2';
+
+const $ = (s) => document.querySelector(s);
+
+function fatal(err) {
+  console.error(err);
+  const box = $('#fatal');
+  box.classList.remove('hidden');
+  $('#fatalmsg').textContent = (err && (err.stack || err.message)) || String(err);
+}
+
+function setBoot(pct, text) {
+  const bar = $('#bootbar');
+  if (bar) bar.style.width = Math.round(pct * 100) + '%';
+  if (text) $('#bootstatus').textContent = text;
+}
+
+async function main() {
+  // ?test=1 : scene مصغّر (مبنى واحد والكاميرا قريبة منه) للتحقق السريع من الخامات
+  const TEST = new URLSearchParams(location.search).has('test');
+  const canvas = $('#c');
+  const engine = new Engine(canvas);
+  const input = new Input();
+
+  setBoot(0.08, 'بنحمّل الخطوط…');
+  try {
+    await Promise.race([
+      document.fonts.load('700 64px Cairo', 'ميدان'),
+      new Promise((r) => setTimeout(r, 2500)),
+    ]);
+  } catch (e) { /* font fallback is fine */ }
+
+  setBoot(0.16, 'بنحمّل خامات الحيطة…');
+  let wallTexes = [];
+  try {
+    const tl = new THREE.TextureLoader();
+    wallTexes = await Promise.all(['wall-plaster', 'wall-concrete', 'wall-brick'].map(async (n) => {
+      const t = await tl.loadAsync(`assets/tex/${n}.jpg?v=1`);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    }));
+  } catch (e) { console.warn('wall textures failed', e); }
+
+  setBoot(0.2, 'بنبني المدينة…');
+  await new Promise((r) => setTimeout(r, 30));
+  const t0 = performance.now();
+  let city;
+  if (TEST) {
+    buildBuildings(engine.scene, [{ x0: -44, x1: 44, z0: -16, z1: 16 }], wallTexes);
+    city = { spawn: { x: 0, z: 0, yaw: 0 }, colliders: [], counts: {} };
+  } else {
+    city = buildCity(engine.scene, engine, wallTexes);
+  }
+  const cityMs = performance.now() - t0;
+
+  setBoot(0.55, 'بنحمّل العربية…');
+  let carParts;
+  try {
+    carParts = await Car.load('assets/models/player.glb?v=' + MODEL_V, (p) => setBoot(0.55 + p * 0.35, 'بنحمّل العربية…'));
+  } catch (e) {
+    throw new Error('فشل تحميل موديل العربية: ' + e.message);
+  }
+
+  const car = new Car(carParts.root, carParts.parts, carParts.inner);
+  car.attach(engine.scene);
+  car.buildWheelPivots();
+  car.setColliders(makeColliderGrid(city.colliders));
+  car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
+  engine.scene.add(car.root);
+
+  // give the driver camera something to look at from the start
+  car.updateCamera(engine.camera, 0.016);
+  engine.camera.position.set(city.spawn.x, 3, city.spawn.z - 9);
+  if (TEST) {
+    // كاميرا ثابتة على ٧.٥ متر من واجهة العمارة، على ارتفاع نظر اللاعب
+    car.reset(34, 0, 0);
+    car.updateCamera = (cam) => { cam.position.set(0, 1.8, -6.0); cam.lookAt(0, 3.1, -11.5); };
+    car.updateCamera(engine.camera, 0.016);
+  }
+
+  let traffic = null;
+  if (!TEST) try {
+    traffic = await buildTraffic(engine.scene, 20, undefined, city.spawn);
+  } catch (e) {
+    console.warn('traffic failed', e);
+  }
+
+  let peds = null;
+  if (!TEST) try {
+    peds = await buildPedestrians(engine.scene, 32, city.spawn);
+  } catch (e) {
+    console.warn('pedestrians failed', e);
+  }
+
+  setBoot(1, 'جاهز');
+  setTimeout(() => {
+    $('#boot').classList.add('gone');
+    $('#hud').classList.remove('hidden');
+  }, 220);
+
+  // ---------- hud ----------
+  const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
+  let fpsAcc = 0, fpsFrames = 0, fps = 0;
+  const statEl = document.createElement('div');
+  statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:none;direction:ltr;opacity:.85';
+  document.body.appendChild(statEl);
+
+  engine.onUpdate((dt) => {
+    for (const ev of input.drain()) {
+      if (ev === 'camera') {
+        car.camMode = (car.camMode + 1) % car.camModes.length;
+        camEl.textContent = 'كاميرا: ' + car.camModes[car.camMode];
+      }
+      if (ev === 'reset') car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
+    }
+    if (traffic) { try { traffic.update(dt); } catch (e) { console.warn('traffic update', e); traffic = null; } }
+    if (peds) { try { peds.update(dt, car.pos); } catch (e) { console.warn('peds update', e); peds = null; } }
+    car.update(dt, input);
+    car.updateCamera(engine.camera, dt);
+    engine.followShadows(car.pos);
+    engine.sky.position.copy(engine.camera.position);
+
+    spdEl.textContent = Math.round(car.speedKmh);
+    gearEl.textContent = car.gear;
+
+    fpsAcc += dt; fpsFrames++;
+    if (fpsAcc > 0.5) {
+      fps = Math.round(fpsFrames / fpsAcc);
+      fpsAcc = 0; fpsFrames = 0;
+      const s = engine.stats();
+      statEl.textContent = `${fps} fps · ${s.calls} calls · ${(s.tris / 1000).toFixed(0)}k tris`;
+    }
+  });
+
+  engine.start();
+
+  // expose for debugging from the console / automated checks
+  window.__midan = { engine, car, city, cityMs, traffic, peds, testMode: TEST, wheels: car.parts.wheels.length, counts: city.counts };
+  missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
+}
+
+main().catch(fatal);

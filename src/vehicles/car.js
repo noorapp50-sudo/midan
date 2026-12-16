@@ -1,0 +1,372 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { buildInterior } from './interior.js';
+
+const WHEELBASE = 2.42;
+const CAR_LEN = 4.15;
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function isDescendant(node, ancestor) {
+  let p = node;
+  while (p) { if (p === ancestor) return true; p = p.parent; }
+  return false;
+}
+
+/** build a spatial hash of AABB colliders for fast lookups */
+export function makeColliderGrid(colliders, cell = 24) {
+  const map = new Map();
+  const key = (i, j) => i + ',' + j;
+  for (const c of colliders) {
+    const i0 = Math.floor(c.x0 / cell), i1 = Math.floor(c.x1 / cell);
+    const j0 = Math.floor(c.z0 / cell), j1 = Math.floor(c.z1 / cell);
+    for (let i = i0; i <= i1; i++) {
+      for (let j = j0; j <= j1; j++) {
+        const k = key(i, j);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(c);
+      }
+    }
+  }
+  return {
+    query(x, z, r, out) {
+      out.length = 0;
+      const i0 = Math.floor((x - r) / cell), i1 = Math.floor((x + r) / cell);
+      const j0 = Math.floor((z - r) / cell), j1 = Math.floor((z + r) / cell);
+      for (let i = i0; i <= i1; i++) {
+        for (let j = j0; j <= j1; j++) {
+          const arr = map.get(key(i, j));
+          if (arr) for (const c of arr) if (!out.includes(c)) out.push(c);
+        }
+      }
+      return out;
+    },
+  };
+}
+
+export class Car {
+  constructor(root, parts, inner) {
+    this.root = root;
+    this.parts = parts;
+    this.inner = inner || root;
+    this.pos = new THREE.Vector3();
+    this.yaw = 0;
+    this.speed = 0;
+    this.steer = 0;
+    this.wheelSpin = 0;
+    this.accelSmooth = 0;
+    this.roll = 0;
+    this.pitch = 0;
+    this.camMode = 0;
+    this.camModes = ['مطاردة', 'بعيدة', 'جوّا'];
+    this._tmp = [];
+    this._colliders = null;
+    this._camPos = new THREE.Vector3(0, 3, -9);
+    this._camLook = new THREE.Vector3();
+    this._hornTime = 0;
+    this.speedKmh = 0;
+    this.rpm = 0;
+    this.gear = 'N';
+    this.interior = null;
+    if (!this.parts.steeringWheel) {
+      try { this.interior = buildInterior(this); } catch (e) { console.warn('interior failed', e); }
+    }
+  }
+
+  static async load(url, onProgress) {
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(url, (e) => {
+      if (onProgress && e.total) onProgress(e.loaded / e.total);
+    });
+    return Car.prepare(gltf.scene);
+  }
+
+  static prepare(model) {
+    // ---- normalise: centre on origin, wheels on ground, length along +Z ----
+    model.updateMatrixWorld(true);
+    let box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+
+    const inner = new THREE.Group();
+    inner.add(model);
+
+    if (size.x > size.z) {
+      model.rotation.y = Math.PI / 2;
+      model.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(model);
+      box.getSize(size);
+    }
+
+    // the model's nose points to -Z; our forward is +Z
+    model.rotation.y += Math.PI;
+    model.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(model);
+    box.getSize(size);
+
+    const scale = CAR_LEN / size.z;
+    model.scale.multiplyScalar(scale);
+    model.updateMatrixWorld(true);
+
+    box = new THREE.Box3().setFromObject(model);
+    const c = box.getCenter(new THREE.Vector3());
+    model.position.x -= c.x;
+    model.position.z -= c.z;
+    model.position.y -= box.min.y;
+    model.updateMatrixWorld(true);
+
+    // ---- find parts ----
+    const parts = { wheels: [], steeringWheel: null, needles: [], doors: [], lights: [] };
+    const byName = {};
+    model.traverse((o) => {
+      if (o.name) byName[o.name] = o;
+    });
+
+    parts.steeringWheel = byName['SteeringWheel'] || null;
+    for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
+    parts.dashboard = byName['Dashboard'] || null;
+
+    // wheels: prefer explicit wheel nodes by name, else fall back to shape
+    const named = [];
+    model.traverse((o) => {
+      if (/^Wheel[\s_]+[PL][\s_]+[PZ]/i.test(o.name) && o.children.length) {
+        const b = new THREE.Box3().setFromObject(o);
+        named.push({ node: o, center: b.getCenter(new THREE.Vector3()), size: b.getSize(new THREE.Vector3()) });
+      }
+    });
+    if (named.length >= 4) {
+      parts.wheels = named;
+      parts.wheelsByName = true;
+    } else {
+    const candidates = [];
+    model.traverse((o) => {
+      if (!o.children || o.children.length === 0) return;
+      const b = new THREE.Box3().setFromObject(o);
+      if (b.isEmpty()) return;
+      const s = b.getSize(new THREE.Vector3());
+      const c2 = b.getCenter(new THREE.Vector3());
+      const maxHoriz = Math.max(s.x, s.z);
+      const minHoriz = Math.min(s.x, s.z);
+      if (s.y > 0.4 && s.y < 0.85 && maxHoriz > 0.4 && maxHoriz < 0.9 && minHoriz < 0.4 && c2.y < 0.45) {
+        candidates.push({ node: o, center: c2, size: s, volume: s.x * s.y * s.z, depth: (() => { let d = 0, p = o; while (p.parent) { d++; p = p.parent; } return d; })() });
+      }
+    });
+    // keep outermost matches, then dedupe by centre
+    candidates.sort((a, b) => a.depth - b.depth);
+    const picked = [];
+    for (const c of candidates) {
+      if (picked.some((p) => p.node === c.node || isDescendant(c.node, p.node))) continue;
+      picked.push(c);
+    }
+    const uniq = [];
+    for (const c of picked) {
+      if (!uniq.some((u) => u.center.distanceTo(c.center) < 0.35)) uniq.push(c);
+    }
+    // keep the lowest item in each of the four corners (front/back x left/right)
+    let wheels = uniq;
+    if (uniq.length > 4) {
+      const quads = new Map();
+      for (const c of uniq) {
+        const k = (c.center.x > 0 ? 'R' : 'L') + (c.center.z > 0 ? 'F' : 'B');
+        const cur = quads.get(k);
+        if (!cur || c.center.y < cur.center.y) quads.set(k, c);
+      }
+      wheels = [...quads.values()];
+    }
+    parts.wheels = wheels;
+    }
+
+    // ---- materials: make glass & chrome nicer ----
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      const m = o.material;
+      if (!m) return;
+      if (Array.isArray(m)) return;
+      const nm = (m.name || '').toLowerCase();
+      if (/glass|steclo|window/.test(nm)) {
+        m.transparent = true;
+        m.opacity = 0.42;
+        m.roughness = 0.06;
+        m.metalness = 0.25;
+        m.color = new THREE.Color(0x9fb6c4);
+        m.depthWrite = false;
+      } else if (/hrom|chrome/.test(nm)) {
+        m.roughness = 0.18;
+        m.metalness = 0.95;
+        m.color = new THREE.Color(0xcfd6da);
+      } else if (/rezina|tire/.test(nm)) {
+        m.roughness = 0.95;
+        m.color = new THREE.Color(0x14151a);
+      } else if (/^body1|^body2|^primary/.test(nm)) {
+        m.color = new THREE.Color(0xdfe3e6);
+        m.roughness = 0.3;
+        m.metalness = 0.45;
+      } else if (/svet|fari|stopari|indicator|povorot/.test(nm)) {
+        m.emissive = new THREE.Color(0x000000);
+        m.roughness = 0.25;
+      }
+    });
+
+    const root = new THREE.Group();
+    root.add(inner);
+    return { root, model, parts, inner };
+  }
+
+  attach(scene) { scene.add(this.root); }
+
+  setColliders(grid) { this._colliders = grid; }
+
+  reset(x, z, yaw) {
+    this.pos.set(x, 0, z);
+    this.yaw = yaw;
+    this.speed = 0;
+    this.steer = 0;
+  }
+
+  update(dt, input) {
+    const throttle = input.throttle, brake = input.brake, steerIn = input.steer;
+
+    // ---------- longitudinal ----------
+    const MAX_SPEED = 34;      // m/s ~ 122 km/h
+    const MAX_REVERSE = 8;
+    const power = 9.2;
+
+    let a = 0;
+    if (throttle > 0) {
+      const falloff = 1 - clamp(this.speed / MAX_SPEED, 0, 1) ** 2 * 0.85;
+      a += power * falloff;
+    }
+    if (brake > 0) {
+      if (this.speed > 0.4) a -= 14;
+      else a -= 5.2;   // reverse
+    }
+    // rolling + aero drag
+    a -= this.speed * 0.055 + Math.sign(this.speed) * this.speed * this.speed * 0.0022;
+    if (input.handbrake) a -= Math.sign(this.speed) * 9;
+    this.speed += a * dt;
+    if (Math.abs(this.speed) < 0.08 && throttle === 0 && brake === 0) this.speed = 0;
+    this.speed = clamp(this.speed, -MAX_REVERSE, MAX_SPEED);
+
+    // ---------- steering ----------
+    const steerMax = 0.62;
+    const speedFactor = 1 - 0.62 * clamp(Math.abs(this.speed) / MAX_SPEED, 0, 1);
+    const targetSteer = steerIn * steerMax * speedFactor;
+    this.steer = lerp(this.steer, targetSteer, 1 - Math.pow(0.0015, dt));
+
+    const yawRate = (this.speed * Math.tan(this.steer)) / WHEELBASE;
+    this.yaw += yawRate * dt;
+
+    // ---------- integrate position ----------
+    const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    this.pos.addScaledVector(fwd, this.speed * dt);
+
+    // ---------- collision ----------
+    if (this._colliders) {
+      const hits = this._colliders.query(this.pos.x, this.pos.z, 3.2, this._tmp);
+      const r = 1.05;
+      for (const b of hits) {
+        const cx = clamp(this.pos.x, b.x0, b.x1);
+        const cz = clamp(this.pos.z, b.z0, b.z1);
+        const dx = this.pos.x - cx, dz = this.pos.z - cz;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < r * r) {
+          const d = Math.sqrt(d2) || 0.001;
+          const push = (r - d);
+          this.pos.x += (dx / d) * push;
+          this.pos.z += (dz / d) * push;
+          this.speed *= 0.35;
+        }
+      }
+    }
+
+    // ---------- visuals ----------
+    this.root.position.copy(this.pos);
+    this.root.rotation.y = this.yaw;
+
+    // body roll & pitch
+    const targetRoll = clamp(-this.steer * this.speed * 0.006, -0.09, 0.09);
+    const targetPitch = clamp(-a * 0.004, -0.045, 0.045);
+    this.roll = lerp(this.roll, targetRoll, 1 - Math.pow(0.02, dt));
+    this.pitch = lerp(this.pitch, targetPitch, 1 - Math.pow(0.02, dt));
+    this.inner.rotation.z = this.roll;
+    this.inner.rotation.x = this.pitch;
+    this.inner.position.y = Math.sin(performance.now() * 0.004) * Math.min(0.006, Math.abs(this.speed) * 0.0004);
+
+    // wheels
+    const spin = (this.speed * dt) / 0.3;
+    this.wheelSpin += spin;
+    for (const w of this.parts.wheels) {
+      w.spin.rotation.x = this.wheelSpin;
+      if (w.steer) w.steer.rotation.y = this.steer;
+    }
+
+    // steering wheel + needles
+    if (this.parts.steeringWheel) {
+      this.parts.steeringWheel.rotation.z = -this.steer * 5.2;
+    }
+    this.speedKmh = Math.abs(this.speed) * 3.6;
+    const gearIdx = this.speedKmh < 1 ? 0 : Math.min(5, Math.floor(this.speedKmh / 26) + 1);
+    this.gear = this.speed < -0.3 ? 'R' : this.speedKmh < 1 ? 'N' : String(gearIdx);
+    const rpmNorm = this.speedKmh < 1 ? 0.08 : ((this.speedKmh % 26) / 26) * 0.82 + 0.12;
+    this.rpm = lerp(this.rpm, rpmNorm, 1 - Math.pow(0.02, dt));
+    if (this.interior) this.interior.update(this, dt);
+    for (const n of this.parts.needles) {
+      const isSpeed = n.name === 'arrowSpeed';
+      const v = isSpeed ? clamp(this.speedKmh / 140, 0, 1) : this.rpm;
+      n.rotation.z = -(v * Math.PI * 1.45) + Math.PI * 0.72;
+    }
+  }
+
+  /** build wheel pivots once the model is in the scene */
+  buildWheelPivots() {
+    const out = [];
+    for (const w of this.parts.wheels) {
+      const center = w.center.clone();
+      // convert world centre to car-root local space
+      this.root.updateMatrixWorld(true);
+      this.root.worldToLocal(center);
+      const steer = new THREE.Object3D();
+      steer.position.copy(center);
+      this.root.add(steer);
+      const spin = new THREE.Object3D();
+      steer.add(spin);
+      this.root.updateMatrixWorld(true);
+      spin.attach(w.node);
+      const front = center.z > 0;
+      out.push({ steer: front ? steer : null, spin, node: w.node, front, center });
+    }
+    this.parts.wheels = out;
+  }
+
+  updateCamera(camera, dt, lookAtCar = true) {
+    const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    let desired, look;
+    if (this.camMode === 2) {
+      // driver
+      const localOff = new THREE.Vector3(0.36, 1.10, 0.18);
+      desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
+      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.15, 0));
+      camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
+      const targetQuat = new THREE.Quaternion();
+      const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
+      targetQuat.setFromRotationMatrix(m);
+      camera.quaternion.slerp(targetQuat, 1 - Math.pow(0.00002, dt));
+      camera.fov = lerp(camera.fov, 72, 0.1);
+      camera.updateProjectionMatrix();
+      return;
+    }
+    const dist = this.camMode === 1 ? 15 : 7.4;
+    const height = this.camMode === 1 ? 5.4 : 2.55;
+    desired = this.pos.clone()
+      .addScaledVector(fwd, -dist)
+      .add(new THREE.Vector3(0, height, 0));
+    look = this.pos.clone().addScaledVector(fwd, 6).add(new THREE.Vector3(0, 1.1, 0));
+    const k = 1 - Math.pow(0.0008, dt);
+    camera.position.lerp(desired, k);
+    this._camLook.lerp(look, 1 - Math.pow(0.0006, dt));
+    camera.lookAt(this._camLook);
+    camera.fov = lerp(camera.fov, 62, 0.1);
+    camera.updateProjectionMatrix();
+  }
+}
