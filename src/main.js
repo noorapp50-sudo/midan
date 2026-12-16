@@ -5,6 +5,7 @@ import { buildCity } from './world/city.js';
 import { LAYOUT } from './world/roads.js';
 import { buildBuildings } from './world/buildings.js';
 import { Car, makeColliderGrid } from './vehicles/car.js';
+import { createCabin2D } from './vehicles/cabin2d.js';
 import { buildTraffic } from './world/traffic.js';
 import { buildPedestrians } from './world/pedestrians.js';
 import { BUILD } from './build-info.js';
@@ -81,6 +82,10 @@ async function main() {
   }
 
   const car = new Car(carParts.root, carParts.parts, carParts.inner);
+  let cabin2d = null;
+  try {
+    cabin2d = createCabin2D(() => ({ speed: car.speedKmh, rpm: car.rpm, steer: car.steer || 0 }));
+  } catch (e) { console.warn('cabin2d failed', e); }
   car.attach(engine.scene);
   car.buildWheelPivots();
   car.setColliders(makeColliderGrid(city.colliders));
@@ -338,6 +343,7 @@ async function main() {
     if (peds) { try { peds.update(dt, car.pos); } catch (e) { console.warn('peds update', e); peds = null; } }
     car.update(dt, input);
     car.updateCamera(engine.camera, dt);
+    if (cabin2d) { cabin2d.setVisible(car.camMode === 2); cabin2d.update(); }
     engine.followShadows(car.pos);
     engine.sky.position.copy(engine.camera.position);
 

@@ -493,6 +493,20 @@ export class Car {
   }
 
   /** hide the exterior shell while the camera sits inside the cabin */
+  setCabinHidden(hidden) {
+    if (this._cabinHidden === hidden) return;
+    this._cabinHidden = hidden;
+    const re = /^(dashboard|dash_|vent_|screen|binnacle|radio|cabin_|seat_|bench|headrest|bolster|door_|armrest|glovebox|SteeringWheel|col$|gear|handbrake|wheel_|spoke_|dial_|arrow|tick_)/i;
+    this.root.traverse((o) => {
+      if (o.isMesh && re.test(o.name || '')) o.visible = !hidden;
+    });
+    const h = this.parts.hands;
+    if (h) {
+      const arr = Array.isArray(h) ? h : (h.children ? h.children.concat(h) : [h]);
+      for (const g of arr) if (g && g.visible !== undefined) g.visible = !hidden;
+    }
+  }
+
   setBodyHidden(hidden) {
     if (this._bodyHidden === hidden) return;
     this._bodyHidden = hidden;
@@ -516,6 +530,7 @@ export class Car {
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
+      this.setCabinHidden(true);
       // snap: a lerped camera trails the moving car and ends up outside the cabin
       camera.position.copy(desired);
       const targetQuat = new THREE.Quaternion();
@@ -527,6 +542,7 @@ export class Car {
       return;
     }
     this.setBodyHidden(false);
+    this.setCabinHidden(false);
     const dist = this.camMode === 1 ? 15 : 7.4;
     const height = this.camMode === 1 ? 5.4 : 2.55;
     desired = this.pos.clone()
