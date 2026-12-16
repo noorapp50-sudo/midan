@@ -389,7 +389,8 @@ export function buildProps(scene, blocks, intersections) {
       const g = new THREE.PlaneGeometry(bw - 0.24, bh - 0.24);
       const [u0, v0, u1, v1] = signUV(bbIdx[i]);
       const uv = g.attributes.uv;
-      uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+      // الأطلس بيترسم معكوس (عشان بلانات المباني)، فبلانة البيلبورد بتقلب U
+      uv.setXY(0, u1, v1); uv.setXY(1, u0, v1); uv.setXY(2, u1, v0); uv.setXY(3, u0, v0);
       g.translate(0, base + bh / 2, 0.08);
       g.applyMatrix4(m);
       panelGeos.push(g);

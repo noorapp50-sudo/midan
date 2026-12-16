@@ -255,11 +255,16 @@ export function createCabin2D(getState) {
       roundRect(c, rx + rw * (0.09 + i * 0.215), ry + rh * 0.62, rw * 0.13, rh * 0.22, 2); c.fill();
     }
 
-    // درج التابلوه ناحية الراكب
-    c.strokeStyle = 'rgba(90,115,135,.40)'; c.lineWidth = 1.2;
-    roundRect(c, W * 0.615, dashTop + H * 0.112, W * 0.215, H * 0.112, 6); c.stroke();
-    c.fillStyle = 'rgba(150,180,200,.35)';
-    roundRect(c, W * 0.712, dashTop + H * 0.160, W * 0.019, H * 0.011, 3); c.fill();
+    // درج التابلوه ناحية الراكب: باب بخط فاصل وإيد سحب
+    const gx = W * 0.615, gy = dashTop + H * 0.112, gw = W * 0.215, gh = H * 0.112;
+    c.fillStyle = 'rgba(24,33,42,.85)';
+    roundRect(c, gx, gy, gw, gh, 6); c.fill();
+    c.strokeStyle = 'rgba(110,140,163,.45)'; c.lineWidth = 1.2;
+    roundRect(c, gx, gy, gw, gh, 6); c.stroke();
+    c.fillStyle = 'rgba(190,205,218,.55)';
+    roundRect(c, gx + gw * 0.40, gy + gh * 0.16, gw * 0.20, gh * 0.13, 3); c.fill();
+    c.strokeStyle = 'rgba(110,140,163,.30)';
+    c.beginPath(); c.moveTo(gx + gw * 0.06, gy + gh * 0.62); c.lineTo(gx + gw * 0.94, gy + gh * 0.62); c.stroke();
   }
 
   function drawWheel(c, steer) {
