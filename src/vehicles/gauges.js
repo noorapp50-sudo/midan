@@ -117,8 +117,26 @@ export function attachGaugeFaces(model, parts, inner) {
     holder.updateMatrixWorld(true);
   }
 
-  // محاور القرص في الموديل ممكن تكون مقلوبة بالنسبة للعربية، فبنقيسها مرة
-  // واحدة ونعكس الوشّ على أساسها — كده الأرقام بتتقرا صح مهما كان ترتيب الموديل
+  // القرصين في الموديل وشّهم لفوق (مستويين) بدل ما يبقوا قصاد السواق،
+  // فبنلفّ حامل العدادات نفسه ناحية الطارة/السواق وبعدها نقيس المحاور.
+  const cluster = dials[0].parent;
+  const wheel = parts.steeringWheel;
+  if (cluster && wheel) {
+    cluster.updateWorldMatrix(true, false);
+    wheel.updateWorldMatrix(true, false);
+    const dialPos = dials[0].getWorldPosition(new THREE.Vector3());
+    const wheelPos = wheel.getWorldPosition(new THREE.Vector3());
+    const zAxis = wheelPos.clone().sub(dialPos).normalize();        // ناحية السواق
+    const yAxis = new THREE.Vector3(0, 1, 0).projectOnPlane(zAxis).normalize(); // فوق
+    const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
+    const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+    const worldQ = new THREE.Quaternion().setFromRotationMatrix(basis);
+    const parentQ = cluster.parent.getWorldQuaternion(new THREE.Quaternion());
+    cluster.quaternion.copy(parentQ.invert().multiply(worldQ));
+    cluster.updateMatrixWorld(true);
+  }
+
+  // محاور العدادات بعد اللف: بنعكس الوشّ لو المحاور مقلوبة عن العربية
   dials[0].updateWorldMatrix(true, false);
   const dq = new THREE.Quaternion();
   dials[0].getWorldQuaternion(dq);
