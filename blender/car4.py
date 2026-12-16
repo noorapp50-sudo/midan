@@ -316,7 +316,7 @@ scr.rotation_euler = (math.radians(-20), 0, 0)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (0.36, 0.135, 1.055)
+cl.location = (0.36, 0.132, 1.172)
 cl.rotation_euler = (math.radians(90), 0, 0)
 
 def gauge(tag, dx):
@@ -342,31 +342,6 @@ for sx in (0.36, -0.36):
     box('seat_base', (sx, -0.16, 1.02), (0.44, 0.46, 0.10), SEAT, 0.02)
     box('seat_back', (sx, -0.40, 1.12), (0.44, 0.10, 0.32), SEAT, 0.02)
 box('bench', (0, -0.42, 1.10), (1.18, 0.10, 0.30), SEAT, 0.02)
-
-# ---- إطار الزجاج الأمامي والقوايم والمرايا والشماسات ----
-# حاجب فوق الزجاج
-box('ws_header', (0, 0.36, 1.445), (1.20, 0.05, 0.032), DARK, 0.008)
-# قوايم A على الجانبين، مايلة مع الزجاج
-for px in (0.615, -0.615):
-    pil = box('ws_pillar', (px, 0.50, 1.22), (0.036, 0.05, 0.50), DARK, 0.006)
-    pil.rotation_euler = (math.radians(-28), 0, 0)
-# عتب الزجاج تحت (فوق التابلوه)
-box('ws_cowl', (0, 0.60, 1.02), (1.28, 0.07, 0.03), DARK, 0.006)
-# مرآة وسط
-box('mirror_stalk', (0, 0.40, 1.41), (0.02, 0.02, 0.05), DARK)
-box('mirror', (0, 0.42, 1.365), (0.16, 0.025, 0.055), DARK, 0.008)
-# شماسات
-for vx2 in (0.33, -0.33):
-    box('visor', (vx2, 0.36, 1.395), (0.30, 0.015, 0.10), INNER, 0.006)
-# بيت عدادات: حاجب فوق العدادات
-hood = box('binnacle', (0.36, 0.108, 1.10), (0.32, 0.14, 0.028), DARK, 0.008)
-hood.rotation_euler = (math.radians(-18), 0, 0)
-box('binnacle_back', (0.36, 0.045, 1.075), (0.34, 0.03, 0.11), INNER, 0.010)
-# راديو/كاسيت في نص التابلوه
-box('radio', (0, 0.165, 1.005), (0.26, 0.03, 0.075), DARK, 0.008)
-box('radio_face', (0, 0.152, 1.005), (0.22, 0.012, 0.055), SCREEN, 0.004)
-for bx in (-0.055, -0.020, 0.020, 0.055):
-    box('radio_btn', (bx, 0.150, 0.978), (0.022, 0.012, 0.016), CHROME, 0.003)
 
 # steering wheel
 bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.021, major_segments=20, minor_segments=8)
