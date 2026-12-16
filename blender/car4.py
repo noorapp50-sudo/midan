@@ -28,7 +28,7 @@ def mat(name, color, rough=0.45, metal=0.0, emit=None, alpha=1.0):
 
 
 PAINT = mat('paint', (0.50, 0.52, 0.55), 0.45, 0.03)
-GLASS = mat('glass', (0.14, 0.24, 0.32), 0.06, 0.0, alpha=0.58)
+GLASS = mat('glass', (0.085, 0.135, 0.185), 0.05, 0.0, alpha=0.80)
 RUBBER = mat('rubber', (0.035, 0.035, 0.04), 0.95, 0.0)
 RIM = mat('rim', (0.62, 0.64, 0.66), 0.32, 0.10)
 CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
@@ -115,12 +115,13 @@ HW = 0.888
 
 BODY_K = [(0.00, 0.00), (0.60, 0.00), (0.90, 0.015), (0.975, 0.30), (1.000, 0.60),
           (0.990, 0.855), (0.975, 0.900), (0.955, 0.960), (0.930, 0.990), (0.880, 0.968),
-          (0.700, 0.966), (0.000, 0.966)]
+          (0.840, 0.966), (0.700, 0.966), (0.000, 0.966)]
 # cabin: one surface. x is a fraction of hw = 0.890, z absolute at roof 1.450.
-CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.997, 1.000, 0.966,
-         0.933, 0.876, 0.690, 0.000]
-CAB_Z = [None, None, None, 0.300, 0.600, 0.855, 0.900, 1.030,
-         1.150, 1.300, 1.395, 1.450]
+CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.998, 1.000, 0.965,
+         0.910, 0.855, 0.840, 0.862, 0.000]
+CAB_Z = [None, None, None, 0.300, 0.600, 0.790, 0.820, 0.960,
+         1.100, 1.240, 1.330, 1.400, 1.420]
+CAB_BELT, CAB_H = 0.820, 0.600
 
 
 def prof_body(hw, zb, zt):
@@ -128,11 +129,11 @@ def prof_body(hw, zb, zt):
 
 
 def prof_cabin(hw, zb, zt):
-    k = (zt - 0.90) / 0.55
+    k = (zt - CAB_BELT) / CAB_H
     xs = hw / 0.890
     pts = [(0.000, zb), (0.600 * xs, zb), (0.900 * xs, zb + 0.02)]
-    for i in range(3, 12):
-        pts.append((CAB_X[i] * xs, 0.90 + (CAB_Z[i] - 0.90) * k))
+    for i in range(3, len(CAB_X)):
+        pts.append((CAB_X[i] * xs, CAB_BELT + (CAB_Z[i] - CAB_BELT) * k))
     return pts
 
 
@@ -173,35 +174,35 @@ add_arch(FY)
 ring_at(1.300, 0.888, 0.250, 0.935)
 ring_at(0.925, 0.890, 0.255, 0.950)
 # windshield: X 1.35 -> 2.05, z 0.95 -> 1.42 (34 deg from vertical)
-ring_at(0.750, 0.888, 0.255, 1.100, 0.45)
-ring_at(0.560, 0.886, 0.255, 1.240, 0.80)
-ring_at(0.380, 0.884, 0.255, 1.355, 0.95)
-ring_at(0.225, 0.882, 0.255, 1.420, 1.00)
+ring_at(0.750, 0.888, 0.255, 1.075, 0.45)
+ring_at(0.560, 0.886, 0.255, 1.205, 0.80)
+ring_at(0.380, 0.884, 0.255, 1.320, 0.95)
+ring_at(0.225, 0.882, 0.255, 1.390, 1.00)
 # roof: X 2.05 -> 3.15 (1.10 m), 2 cm crown lengthwise
-ring_at(0.155, 0.880, 0.255, 1.428, 1.00)
-ring_at(-0.325, 0.878, 0.255, 1.440, 1.00)
-ring_at(-0.420, 0.879, 0.255, 1.438, 1.00)
-ring_at(-0.500, 0.879, 0.255, 1.436, 1.00)
-ring_at(-0.805, 0.880, 0.255, 1.424, 1.00)
-ring_at(-0.875, 0.882, 0.255, 1.420, 1.00)
+ring_at(0.155, 0.880, 0.255, 1.400, 1.00)
+ring_at(-0.325, 0.878, 0.255, 1.412, 1.00)
+ring_at(-0.420, 0.879, 0.255, 1.410, 1.00)
+ring_at(-0.500, 0.879, 0.255, 1.408, 1.00)
+ring_at(-0.805, 0.880, 0.255, 1.396, 1.00)
+ring_at(-0.875, 0.882, 0.255, 1.390, 1.00)
 
 
 def rear_top(y):
-    if y >= -0.875:
-        return (1.420 + 0.020 * (1.0 - ((y + 0.325) / 0.550) ** 2), 1.0)
-    if y >= -1.475:
-        f = (y + 0.875) / (-0.600)
-        return (1.420 + (1.020 - 1.420) * (f ** 1.5), 1.0)
+    if y >= -1.050:
+        return (1.390 + 0.018 * (1.0 - ((y + 0.550) / 0.600) ** 2), 1.0)
+    if y >= -1.450:
+        f = (y + 1.050) / (-0.400)
+        return (1.390 + (1.020 - 1.390) * (f ** 1.25), 1.0)
     return (1.000, 0.0)
 
 
 add_arch(RY, rear_top)
 # trunk: X 3.75 -> 4.40, z 1.00 -> 0.98
 ring_at(-1.500, 0.882, 0.245, 1.010)
-ring_at(-1.820, 0.884, 0.245, 1.000)
-ring_at(-2.150, 0.880, 0.250, 0.945)
-ring_at(-2.240, 0.868, 0.270, 0.820)
-ring_at(-2.275, 0.800, 0.310, 0.690)
+ring_at(-1.720, 0.884, 0.245, 1.000)
+ring_at(-2.060, 0.880, 0.250, 0.945)
+ring_at(-2.150, 0.868, 0.270, 0.820)
+ring_at(-2.185, 0.800, 0.310, 0.690)
 
 rings.sort(key=lambda r: -r[0])
 NV = len(rings[0][1])
@@ -229,12 +230,12 @@ def body_mat(f):
         return 2
     fz = [verts[k][2] for k in faces[f]]
     zmin, zmax = min(fz), max(fz)
-    if 0.225 <= ym <= 0.925 and rings[i + 1][2] > 1.05:      # windshield
-        return 1 if (m >= 6 and zmin >= 0.945 and zmax <= 1.405) else 0
-    if -1.300 <= ym <= -0.875 and rings[i + 1][2] > 1.05:    # backlight
-        return 1 if (m >= 6 and zmin >= 0.945 and zmax <= 1.405) else 0
+    if 0.260 <= ym <= 0.925 and rings[i + 1][2] > 1.05:      # windshield
+        return 1 if (8 <= m <= 11 and zmin >= 0.900 and zmax <= 1.425) else 0
+    if -1.420 <= ym <= -1.050 and rings[i + 1][2] > 1.05:    # backlight
+        return 1 if (8 <= m <= 11 and zmin >= 0.900 and zmax <= 1.425) else 0
     if 6 <= m <= 9:
-        if (-0.420 <= ym <= 0.155) or (-0.805 <= ym <= -0.500):
+        if (-0.420 <= ym <= 0.200) or (-0.950 <= ym <= -0.500):
             return 1
     return 0
 
@@ -249,6 +250,15 @@ me.update()
 for p in me.polygons:
     if p.normal.z < -0.30:
         p.material_index = 2
+DBGHIST = {}
+for f, p in enumerate(me.polygons):
+    if f >= (NR - 1) * NV:
+        continue
+    j = f % NV
+    m = min(j, NV - 1 - j)
+    key = (m, p.material_index)
+    DBGHIST[key] = DBGHIST.get(key, 0) + 1
+print('DBGHIST', sorted(DBGHIST.items()))
 md = body.modifiers.new('bev', 'BEVEL')
 md.width = 0.013
 md.segments = 2
@@ -301,17 +311,17 @@ box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
 
 # --------------------------------------------------------------- details
 box('bumper_f', (0, 2.26, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
-box('bumper_r', (0, -2.26, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
+box('bumper_r', (0, -2.17, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
 box('grille', (0, 2.275, 0.74), (0.92, 0.06, 0.16), DARK, 0.01)
 box('grille_bar', (0, 2.30, 0.74), (0.96, 0.03, 0.05), CHROME, 0.005)
 for sx in (0.60, -0.60):
     box('headlight', (sx, 2.245, 0.815), (0.30, 0.10, 0.14), LIGHT, 0.02)
-    box('taillight', (sx, -2.268, 0.745), (0.30, 0.06, 0.12), TAIL, 0.02)
+    box('taillight', (sx, -2.178, 0.745), (0.30, 0.06, 0.12), TAIL, 0.02)
     box('mirror_arm', (sx * 0.900, 0.42, 0.985), (0.055, 0.055, 0.035), DARK)
     box('mirror', (sx * 0.955, 0.41, 1.005), (0.085, 0.150, 0.095), PAINT, 0.02)
     box('mirror_glass', (sx * 0.955, 0.334, 1.005), (0.070, 0.014, 0.075), DARK)
 box('plate_f', (0, 2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
-box('plate_r', (0, -2.32, 0.60), (0.36, 0.02, 0.11), PLATE)
+box('plate_r', (0, -2.23, 0.60), (0.36, 0.02, 0.11), PLATE)
 box('trunk_line', (0, -1.28, 0.930), (1.50, 0.014, 0.016), DARK)
 box('trunk_lip', (0, -2.06, 0.905), (1.46, 0.020, 0.020), DARK)
 box('wiper', (0.30, 0.46, 0.972), (0.44, 0.02, 0.012), DARK).rotation_euler = (0, 0, math.radians(6))
@@ -438,14 +448,14 @@ def shoot(tag, loc, tgt, osc=None, lens=None):
 
 
 shoot('side', (9.0, 0.0, 0.73), (0, 0.0, 0.73), 5.0)
-shoot('front', (0, 9.0, 0.73), (0, 0, 0.73), 2.3)
-shoot('rear', (0, -9.0, 0.73), (0, 0, 0.73), 2.3)
-shoot('3q', (4.9, -6.6, 1.70), (0, -0.05, 0.72), lens=64)
-shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.66), lens=85)
-shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
+if not os.environ.get('FASTVIEW'): shoot('front', (0, 9.0, 0.73), (0, 0, 0.73), 2.3)
+if not os.environ.get('FASTVIEW'): shoot('rear', (0, -9.0, 0.73), (0, 0, 0.73), 2.3)
+if not os.environ.get('FASTVIEW'): shoot('3q', (4.9, -6.6, 1.70), (0, -0.05, 0.72), lens=64)
+if not os.environ.get('FASTVIEW'): shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.66), lens=85)
+if not os.environ.get('FASTVIEW'): shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
 shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
 shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
-shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
+if not os.environ.get('FASTVIEW'): shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
 # --------------------------------------------------------------- export
