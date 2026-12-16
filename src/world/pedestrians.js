@@ -20,12 +20,12 @@ const SKIN = [0xc79a6b, 0xb07b52, 0x8d5a3a, 0xe0b48a, 0x6b4326, 0xa87850];
 // الشخصيات كلها مبنية في blender/chars2.py: ٦ أشكال، هيكل واحد ٧ عظام، ٤ كليبات،
 // ميش واحد ومادة واحدة لكل شخصية (ألوان vertex colours).
 const MODELS = [
-  { url: 'assets/models/char-m1.glb?v=2', clip: /^walk$/, gender: 'm' },
-  { url: 'assets/models/char-m2.glb?v=2', clip: /^walk$/, gender: 'm' },
-  { url: 'assets/models/char-m3.glb?v=2', clip: /^walk$/, gender: 'm' },
-  { url: 'assets/models/char-f1.glb?v=2', clip: /^walk$/, gender: 'f' },
-  { url: 'assets/models/char-f2.glb?v=2', clip: /^walk$/, gender: 'f' },
-  { url: 'assets/models/char-f3.glb?v=2', clip: /^walk$/, gender: 'f' },
+  { url: 'assets/models/char-m1.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-m2.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-m3.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-f1.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'f' },
+  { url: 'assets/models/char-f2.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'f' },
+  { url: 'assets/models/char-f3.glb?v=' + BUILD + '', clip: /^walk$/, gender: 'f' },
 ];
 
 /* silhouette for far pedestrians: 2 triangles instead of 11k */
