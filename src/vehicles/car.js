@@ -146,25 +146,25 @@ export class Car {
       glass.name = 'windscreen';
       model.add(glass);
 
-      const header = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.05, 0.055), trimMat);
-      header.position.set(0, 1.415, 0.395);
+      const header = new THREE.Mesh(new THREE.BoxGeometry(1.235, 0.032, 0.040), trimMat);
+      header.position.set(0, 1.435, 0.435);
       header.rotation.x = -0.30;
       header.name = 'ws_header';
       model.add(header);
 
-      for (const sx of [0.605, -0.605]) {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.50, 0.05), trimMat);
-        pil.position.set(sx, 1.205, 0.50);
+      for (const sx of [0.600, -0.600]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.48, 0.040), trimMat);
+        pil.position.set(sx, 1.225, 0.505);
         pil.rotation.x = -0.30;
         pil.name = 'ws_pillar';
         model.add(pil);
       }
-      const mir = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.055, 0.028), trimMat);
-      mir.position.set(0, 1.375, 0.40);
+      const mir = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.048, 0.022), trimMat);
+      mir.position.set(0, 1.400, 0.445);
       mir.name = 'rearview';
       model.add(mir);
-      const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.06, 0.022), trimMat);
-      stalk.position.set(0, 1.412, 0.395);
+      const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.030, 0.018), trimMat);
+      stalk.position.set(0, 1.428, 0.440);
       model.add(stalk);
     }
     for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
@@ -512,7 +512,7 @@ export class Car {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
       // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
-      const localOff = new THREE.Vector3(-0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
+      const localOff = new THREE.Vector3(-0.10, still ? 1.25 : 1.29, still ? -0.34 : -0.42);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
