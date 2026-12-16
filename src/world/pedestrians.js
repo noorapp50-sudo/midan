@@ -16,10 +16,8 @@ const GREY = [0x9a9a96, 0xb8b4ac, 0xd0ccc4];
 const CAPS = [0x2f4a6a, 0x8a2f2f, 0x3a3a3a, 0xd8d2c0, 0x2f6a4a];
 const SKIN = [0xc79a6b, 0xb07b52, 0x8d5a3a, 0xe0b48a, 0x6b4326, 0xa87850];
 
-const MODELS = [
-  { url: 'assets/models/ped-business.glb?v=1', clip: /walk/i, gender: 'm' },
-  { url: 'assets/models/ped-woman.glb?v=1', clip: null, gender: 'f' },
-];
+// مفيش أي موديل خارجي: الشخصيات كلها مبنية في blender/chars.py (char-*.glb)
+const MODELS = [];
 
 /* silhouette for far pedestrians: 2 triangles instead of 11k */
 let _billTex = null;
@@ -155,7 +153,8 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       console.warn('ped model failed', m.url, e);
     }
   }
-  if (!sources.length) throw new Error('no pedestrian models');
+  const hasModel = sources.length > 0;
+  if (!hasModel) console.warn('pedestrians: no rigged models yet, billboards only');
 
   const group = new THREE.Group();
   group.name = 'pedestrians';
@@ -165,9 +164,9 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
   const bounds = { x0: origin.x - 165, x1: origin.x + 165, z0: origin.z - 150, z1: origin.z + 185 };
 
   for (let i = 0; i < count; i++) {
-    const source = sources[i % sources.length];
+    const source = hasModel ? sources[i % sources.length] : { gender: i % 2 ? 'f' : 'm', scene: null, clip: null, scale: 1 };
     const female = source.gender === 'f';
-    const m = skeletonClone(source.scene);
+    const m = hasModel ? skeletonClone(source.scene) : new THREE.Group();
 
     // --- look: clothing + headwear + build
     const age = chance(0.22) ? 'old' : chance(0.2) ? 'young' : 'adult';
@@ -247,10 +246,13 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     }
 
     const mixer = new THREE.AnimationMixer(m);
-    const action = mixer.clipAction(source.clip);
-    action.play();
-    action.time = Math.random() * source.clip.duration;
-    action.timeScale = age === 'old' ? 0.72 + Math.random() * 0.16 : 0.9 + Math.random() * 0.35;
+    let action = null;
+    if (source.clip) {
+      action = mixer.clipAction(source.clip);
+      action.play();
+      action.time = Math.random() * source.clip.duration;
+      action.timeScale = age === 'old' ? 0.72 + Math.random() * 0.16 : 0.9 + Math.random() * 0.35;
+    }
 
     // walk on a real sidewalk: along an avenue or along a street
     const alongAve = Math.random() < 0.55;
@@ -344,7 +346,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       _e.set(0, yaw, 0);
       _q.setFromEuler(_e);
       p.obj.quaternion.copy(_q);
-      p.mixer.update(dt);
+      if (p.action) p.mixer.update(dt);
     }
 
     // LOD: أقرب ٨ بس بالموديل الكامل، الباقي بيلبورد، والأبعد من ٨٠ متر يتشال
@@ -357,7 +359,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       const sorted = peds.slice().sort((a, b) => a.d2 - b.d2);
       for (let i = 0; i < sorted.length; i++) {
         const p = sorted[i];
-        const full = i < 8 && p.d2 < 34 * 34;
+        const full = hasModel && i < 8 && p.d2 < 34 * 34;
         if (p.obj.visible !== full) p.obj.visible = full;
         if (p.bill) {
           const showBill = !full && p.d2 < 80 * 80;
