@@ -223,8 +223,12 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       const hh = age === 'old' ? 1.60 + Math.random() * 0.06 : 1.63 + Math.random() * 0.22;
       const bb = 0.86 + Math.random() * 0.34;
       const hairKind = headKind === 'hair' ? (chance(0.3) ? 'short' : 'short') : headKind;
+      // لون البنطلون لازم يختلف عن القميص، إلا لو اللبس ثوب/عباية/فستان (قطعة واحدة)
+      const onePiece = clothing === 'thobe' || clothing === 'abaya' || clothing === 'dress' || clothing === 'hijabplain';
+      const pantsColor = onePiece ? clothColor : pick([0x2b3242, 0x3a3a40, 0x4a4136, 0x8a7a5c, 0x1f2a3a, 0x5a4a3a]);
       legModel = buildPed(Math.random, {
         cloth: clothColor,
+        pants: pantsColor,
         skin: pick(SKIN),
         hair: headColor,
         hairKind,
@@ -238,7 +242,8 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     const heightScale = age === 'old' ? 0.92 + Math.random() * 0.05 : 0.95 + Math.random() * 0.11;
     const widthScale = 0.94 + Math.random() * 0.14;
     const norm = source.scale;
-    m.scale.set(norm * widthScale, norm * heightScale, norm * widthScale);
+    // موديل الكود مبني بالمتر وبينوّع الطول والعرض من جواه — مفيش سكيل خارجي عليه
+    if (hasModel) m.scale.set(norm * widthScale, norm * heightScale, norm * widthScale);
 
     // metre-space holder: local units equal metres regardless of source units
     const holder = new THREE.Group();
