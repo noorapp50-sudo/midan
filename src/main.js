@@ -161,7 +161,8 @@ async function main() {
     }
   };
 
-  let lastNight = 0, poleTick = 0;
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let lastNight = 0, lastDark = 0, poleTick = 0;
   const updatePoles = () => {
     if (!lampPositions.length) return;
     const px = car.pos.x, pz = car.pos.z;
@@ -178,19 +179,22 @@ async function main() {
       if (!cand[k]) { pl.intensity = 0; continue; }
       const p = lampPositions[cand[k][1]];
       pl.position.set(p.x, 6.5, p.z);
-      pl.intensity = 14 * lastNight;
+      pl.intensity = 14 * lastDark;
     }
   };
 
   const applyTime = (t) => {
     const night = engine.setTimeOfDay(t);
     lastNight = night;
+    // lights only after real dusk — no glowing pools in daylight/golden hour
+    const dark = sstep(0.45, 0.80, night);
+    lastDark = dark;
     for (const w of winMats) w.mat.emissiveIntensity = w.base * night;
     for (const m of signMats) m.emissiveIntensity = 1.5 * night;
     for (const m of carMats) m.emissive.setRGB(0.022 * night, 0.026 * night, 0.034 * night);
-    if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
-    if (poolMat) poolMat.opacity = 0.85 * night;
-    if (glowMat) glowMat.opacity = 0.75 * night;
+    if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * dark, 0.2 + 0.72 * dark, 0.16 + 0.5 * dark);
+    if (poolMat) poolMat.opacity = 0.85 * dark;
+    if (glowMat) glowMat.opacity = 0.75 * dark;
     if (boardMat) boardMat.emissiveIntensity = 1.2 * night;
     const cl = car.root.userData.cabinLights;
     if (cl) { cl[0].intensity = 0.72 - 0.60 * night; cl[1].intensity = 0.42 - 0.34 * night; }

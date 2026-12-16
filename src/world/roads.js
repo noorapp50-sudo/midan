@@ -41,6 +41,7 @@ export function buildRoads(scene) {
   const curb = [];
   const marks = [];
   const median = [];
+  const medians = [];   // AABBs so the car cannot drive over the raised median
 
   const X0 = L.aveX[0] - 70, X1 = L.aveX[L.aveX.length - 1] + 70;
   const Z0 = L.stZ[0] - 34, Z1 = L.stZ[L.stZ.length - 1] + 70;
@@ -90,6 +91,7 @@ export function buildRoads(scene) {
       if (zB - zA < 6) continue;
       const cz = (zA + zB) / 2, d = zB - zA;
       median.push(box(medW, 0.28, d, x, 0.14, cz));
+      medians.push({ x0: x - medW / 2, x1: x + medW / 2, z0: cz - d / 2, z1: cz + d / 2 });
       // white nose caps
       median.push(box(medW + 0.1, 0.3, 0.6, x, 0.15, zA + 0.3));
       median.push(box(medW + 0.1, 0.3, 0.6, x, 0.15, zB - 0.3));
@@ -164,7 +166,7 @@ export function buildRoads(scene) {
   const intersections = [];
   for (const x of L.aveX) for (const z of L.stZ) intersections.push({ x, z, w: L.aveW, d: roadW(z) });
 
-  return { blocks, intersections, bounds: { X0, X1, Z0, Z1 } };
+  return { blocks, medians, intersections, bounds: { X0, X1, Z0, Z1 } };
 }
 
 export function nearIntersection(x, z, pad = 12) {

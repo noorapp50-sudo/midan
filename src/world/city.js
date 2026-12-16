@@ -112,6 +112,7 @@ export function buildCity(scene, engine, wallTexes = []) {
 
   const colliders = buildings.colliders.slice();
   for (const b of roads.blocks) colliders.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, curb: true });
+  for (const m of roads.medians || []) colliders.push({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1, curb: true });
   return {
     colliders,
     counts: buildings.counts,
