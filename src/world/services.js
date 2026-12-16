@@ -78,17 +78,22 @@ function mosque(g) {
   dome.castShadow = true;
   g.add(dome);
   cyl(g, 0.16, 0.16, 1.3, 0, 12.0, 0, 0xc9a227);
-  // مأذنة عند الركن القبلي عشان تبان من الشارع
-  cyl(g, 1.15, 1.3, 17, 7.6, 8.5, 3.8, 0xe9e1cf);
-  cyl(g, 1.75, 1.75, 0.35, 7.6, 13.4, 3.8, 0xded4bd);
-  cyl(g, 1.3, 1.3, 0.3, 7.6, 17.1, 3.8, 0xded4bd);
-  const top = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
-  top.position.set(7.6, 17.2, 3.8);
+  // مأذنة بره كتلة المبنى عند الركن الشمالي، واقفة في الحوش وباينة من الشارع
+  cyl(g, 1.5, 1.75, 1.1, -11.2, 0.55, 4.2, 0xded4bd);
+  cyl(g, 1.15, 1.3, 18, -11.2, 9.0, 4.2, 0xe9e1cf);
+  cyl(g, 1.8, 1.8, 0.35, -11.2, 14.1, 4.2, 0xded4bd);
+  cyl(g, 1.35, 1.35, 0.3, -11.2, 18.1, 4.2, 0xded4bd);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2e8f6d, 0.7));
+  top.position.set(-11.2, 18.2, 4.2);
+  top.castShadow = true;
   g.add(top);
-  cyl(g, 0.12, 0.12, 1.2, 7.6, 19.1, 3.8, 0xc9a227);
-  // مدخل
-  box(g, 4.2, 4.6, 0.4, 0, 2.3, 5.42, 0x3c5f52);
-  box(g, 5.2, 0.35, 0.6, 0, 4.75, 5.5, 0xded4bd);
+  cyl(g, 0.12, 0.12, 1.3, -11.2, 20.2, 4.2, 0xc9a227);
+  for (const y of [8.6, 11.2]) box(g, 0.9, 0.25, 0.22, -10.4, y, 4.2, 0x2c4a3f, 0.5);
+  // مدخل بإطار ومحراب
+  box(g, 5.0, 5.2, 0.3, 0, 2.6, 5.45, 0xe2d8c2);
+  box(g, 4.2, 4.6, 0.4, 0, 2.3, 5.6, 0x3c5f52);
+  box(g, 1.5, 3.2, 0.35, 6.6, 1.6, 5.5, 0x2f5a4a, 0.6);
+  box(g, 5.2, 0.35, 0.6, 0, 4.85, 5.6, 0xded4bd);
   sign(g, 'مسجد النور', 0, 6.05, 5.75, 7.4, 1.85, '#123f30', '#eaf3e8');
   return { label: 'مسجد', x: 7.6, z: 3.8 };
 }
@@ -196,17 +201,72 @@ function fuel(g) {
 
 const BUILDERS = { mosque, church, hospital, school, police, fuel };
 
+const WALL = 0xd9d2c2;
+const GRASS = 0x4e6b3a;
+
 export function buildServices(scene, blocks) {
   const group = new THREE.Group();
   group.name = 'services';
   const list = [];
+  const grassMat = new THREE.MeshStandardMaterial({ color: GRASS, roughness: 1 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: WALL, roughness: 0.92 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.95 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.9 });
+
   for (const b of blocks) {
     if (!b.service || !BUILDERS[b.service]) continue;
-    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    const bw = b.x1 - b.x0, bd = b.z1 - b.z0;
+    const cx = (b.x0 + b.x1) / 2;
+    // الحوش عند حرف البلوك الناحية الشارع، قد المبنى مرة ونص تقريبًا
+    const yardW = Math.min(bw - 12, 30);
+    const yardD = Math.min(bd - 12, 24);
+    const cz = b.z1 - 5 - yardD / 2;
+
+    // نجيلة في باقي البلوك بدل الأرض الإنترلوك الفاضية
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(bw - 3, bd - 3), grassMat);
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.set(cx, 0.035, (b.z0 + b.z1) / 2);
+    lawn.receiveShadow = true;
+    group.add(lawn);
+
+    // أرضية الحوش
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(yardW, 0.14, yardD), new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.95 }));
+    slab.position.set(cx, 0.07, cz);
+    slab.receiveShadow = true;
+    group.add(slab);
+
     const g = new THREE.Group();
-    g.position.set(cx, 0, cz);
-    const info = BUILDERS[b.service](g);
+    g.position.set(cx, 0.14, cz);
     group.add(g);
+
+    // سور منخفض + بوّابة قدام
+    const wh = 1.0, t = 0.32, gw = 8;
+    const sideW = Math.max(1, (yardW - gw) / 2);
+    box(g, yardW, wh, t, 0, wh / 2, -yardD / 2, WALL);
+    box(g, t, wh, yardD, -yardW / 2, wh / 2, 0, WALL);
+    box(g, t, wh, yardD, yardW / 2, wh / 2, 0, WALL);
+    box(g, sideW, wh, t, -(gw / 2 + sideW / 2), wh / 2, yardD / 2, WALL);
+    box(g, sideW, wh, t, (gw / 2 + sideW / 2), wh / 2, yardD / 2, WALL);
+    box(g, 0.75, 2.3, 0.75, -gw / 2, 1.15, yardD / 2, 0xd8cfbe);
+    box(g, 0.75, 2.3, 0.75, gw / 2, 1.15, yardD / 2, 0xd8cfbe);
+    box(g, gw + 1.6, 0.4, 0.8, 0, 2.45, yardD / 2, 0xd8cfbe);
+    // سور الحوش بيغطي الحواف، فبنشيل الأطراف اللي برّه البلوك
+    for (const sx of [-1, 1]) {
+      const tree = new THREE.Group();
+      const tx = cx + sx * (yardW / 2 + 4.5);
+      const tz = cz - yardD / 2 - 3.5;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 3.4, 7), trunkMat);
+      tr.position.set(0, 1.7, 0);
+      tree.add(tr);
+      const lf = new THREE.Mesh(new THREE.SphereGeometry(1.7, 9, 7), leafMat);
+      lf.position.set(0, 3.9, 0);
+      lf.castShadow = true;
+      tree.add(lf);
+      tree.position.set(tx, 0, tz);
+      group.add(tree);
+    }
+
+    const info = BUILDERS[b.service](g);
     list.push({ type: b.service, label: info.label, x: cx, z: cz });
   }
   scene.add(group);

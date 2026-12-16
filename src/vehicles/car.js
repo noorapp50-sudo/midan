@@ -181,10 +181,10 @@ export class Car {
     if (named.length >= 4) {
       parts.wheels = named;
       parts.wheelsByName = true;
-      // وسّع الشاسيه شوية: العجل يبان على حواف العربية من زاوية المطاردة
+      // العجل يفضل جوه حدود الرفرف — التوسيع الزيادة كان بيخلي العجل يبان سايب بره العربية
       for (const w of named) {
         const cx = w.center.x;
-        w.node.position.x += (cx > 0 ? 1 : -1) * 0.12;
+        w.node.position.x += (cx > 0 ? 1 : -1) * 0.03;
       }
     } else {
     const candidates = [];

@@ -256,6 +256,67 @@ export function buildProps(scene, blocks, intersections) {
   }
   group.add(instanced(trafficLightGeo(), metalMat, tlMats));
 
+  // ---- بلاعات الصرف: أغطية على الأسفلت + فتحات عند الرصيف
+  {
+    const near = (x, z, pad) => intersections.some((it) =>
+      Math.abs(it.x - x) < it.w / 2 + pad && Math.abs(it.z - z) < it.d / 2 + pad);
+    const mhGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.07, 16);
+    const mhMat = new THREE.MeshStandardMaterial({ color: 0x45494c, roughness: 0.78, metalness: 0.14 });
+    const mhM = [];
+    for (const ax of L.aveX) {
+      for (let z = -300; z <= 300; z += 21) {
+        const x = ax + (Math.random() < 0.5 ? -1 : 1) * rnd(3.2, 5.6);
+        if (near(x, z, 3)) continue;
+        mhM.push(mat(x, 0.035, z, rnd(0, 6.28)));
+      }
+    }
+    for (const sz of L.stZ) {
+      for (let x = -300; x <= 300; x += 25) {
+        const z = sz + (Math.random() < 0.5 ? -1 : 1) * rnd(2.4, 3.6);
+        if (near(x, z, 3)) continue;
+        mhM.push(mat(x, 0.035, z, rnd(0, 6.28)));
+      }
+    }
+    group.add(instanced(mhGeo, mhMat, mhM));
+
+    // فتحات صرف عند حد الرصيف
+    const grGeo = new THREE.BoxGeometry(0.9, 0.1, 0.44);
+    const grMat = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.8, metalness: 0.12 });
+    const grM = [];
+    for (const ax of L.aveX) {
+      for (let z = -300; z <= 300; z += 17) {
+        if (near(ax, z, 4)) continue;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        grM.push(mat(ax + side * (L.aveW / 2 - 0.45), 0.045, z, 0));
+      }
+    }
+    for (const sz of L.stZ) {
+      for (let x = -300; x <= 300; x += 19) {
+        if (near(x, sz, 4)) continue;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        grM.push(mat(x, 0.045, sz + side * (roadW(sz) / 2 - 0.45), Math.PI / 2));
+      }
+    }
+    group.add(instanced(grGeo, grMat, grM));
+
+    // كام بلاعة مفتوحة: فتحة غامقة والغطا مقلوب جنبها
+    const holeGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.02, 16);
+    const holeMat = new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 1 });
+    const capGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.07, 16);
+    for (let i = 0; i < 8 && i < mhM.length; i++) {
+      const pick = mhM[(Math.random() * mhM.length) | 0];
+      const pos = new THREE.Vector3().setFromMatrixPosition(pick);
+      const hole = new THREE.Mesh(holeGeo, holeMat);
+      hole.position.set(pos.x, 0.02, pos.z);
+      group.add(hole);
+      const cap = new THREE.Mesh(capGeo, mhMat);
+      cap.position.set(pos.x + 1.05, 0.05, pos.z + 0.25);
+      cap.rotation.z = 0.06;
+      cap.castShadow = true;
+      group.add(cap);
+    }
+  }
+
   // ---- kiosks on sidewalks (corners)
   const kioskMats = [];
   for (const b of blocks) {
