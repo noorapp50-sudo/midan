@@ -454,6 +454,34 @@ export function buildProps(scene, blocks, intersections) {
   }
   const cables = new THREE.LineSegments(cableGeometry(cablePts), new THREE.LineBasicMaterial({ color: 0x24211f, transparent: true, opacity: 0.85 }));
   group.add(cables);
+  // عمود كهربا عند كل طرف سلك عشان الخطوط ما تخلصش في الهوا
+  {
+    const poleGeo2 = (() => {
+      const parts = [];
+      const p1 = new THREE.CylinderGeometry(0.10, 0.14, 11.8, 6);
+      p1.translate(0, 5.9, 0);
+      parts.push(p1);
+      const arm = new THREE.BoxGeometry(1.5, 0.10, 0.10);
+      arm.translate(0, 11.4, 0);
+      parts.push(arm);
+      const arm2 = new THREE.BoxGeometry(1.1, 0.08, 0.08);
+      arm2.translate(0, 10.8, 0);
+      parts.push(arm2);
+      return mergeGeometries(parts, false);
+    })();
+    const seen = new Set();
+    const poleM = [];
+    for (const [a, b] of cablePts) {
+      for (const pt of [a, b]) {
+        const key = Math.round(pt[0] / 3) + ':' + Math.round(pt[2] / 3);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        poleM.push(mat(pt[0], L.curbH, pt[2], 0));
+      }
+    }
+    const poleMat2 = new THREE.MeshStandardMaterial({ color: 0x6d6a63, roughness: 0.85 });
+    group.add(instanced(poleGeo2, poleMat2, poleM));
+  }
 
   // ---- street name signs at intersections
   const signParts = [];

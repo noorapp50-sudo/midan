@@ -399,7 +399,7 @@ export function buildBeach(scene) {
   const hubMat = new THREE.MeshStandardMaterial({ color: 0xb9bfc4, roughness: 0.4, metalness: 0.6 });
   const lampMatF = new THREE.MeshStandardMaterial({ color: 0xf6f2e2, roughness: 0.3, emissive: 0x3a3527, emissiveIntensity: 0.4 });
   const lampMatR = new THREE.MeshStandardMaterial({ color: 0xb4241c, roughness: 0.4 });
-  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 14);
+  const wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14);
   wheelGeo.rotateX(Math.PI / 2);
   const hubGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.26, 12);
   hubGeo.rotateX(Math.PI / 2);
@@ -407,36 +407,47 @@ export function buildBeach(scene) {
   const parkedCar = (i) => {
     const g2 = new THREE.Group();
     const paint = new THREE.MeshStandardMaterial({ color: parkCols[i % parkCols.length], roughness: 0.38, metalness: 0.4 });
-    const add = (geo, material, x, y, z) => {
+    const add = (geo, material, x, y, z, rz = 0) => {
       const m = new THREE.Mesh(geo, material);
       m.position.set(x, y, z);
+      if (rz) m.rotation.z = rz;
       m.castShadow = true; m.receiveShadow = true;
       g2.add(m);
       return m;
     };
-    add(new THREE.BoxGeometry(4.15, 0.55, 1.80), paint, 0, 0.62, 0);      // جسم
-    add(new THREE.BoxGeometry(3.95, 0.20, 1.74), paint, 0, 0.36, 0);      // عتبة
-    add(new THREE.BoxGeometry(2.05, 0.46, 1.66), paint, -0.10, 1.10, 0);  // كابينة
-    add(new THREE.BoxGeometry(1.95, 0.07, 1.60), paint, -0.10, 1.36, 0);  // سقف
-    add(new THREE.BoxGeometry(1.90, 0.34, 0.03), carGlass, -0.10, 1.11, 0.83);
-    add(new THREE.BoxGeometry(1.90, 0.34, 0.03), carGlass, -0.10, 1.11, -0.83);
-    add(new THREE.BoxGeometry(0.05, 0.34, 1.52), carGlass, 0.94, 1.11, 0);
-    add(new THREE.BoxGeometry(0.05, 0.34, 1.52), carGlass, -1.14, 1.11, 0);
-    add(new THREE.BoxGeometry(0.10, 0.16, 0.42), lampMatF, 2.06, 0.72, 0.60);
-    add(new THREE.BoxGeometry(0.10, 0.16, 0.42), lampMatF, 2.06, 0.72, -0.60);
-    add(new THREE.BoxGeometry(0.09, 0.16, 0.40), lampMatR, -2.06, 0.72, 0.58);
-    add(new THREE.BoxGeometry(0.09, 0.16, 0.40), lampMatR, -2.06, 0.72, -0.58);
-    add(new THREE.BoxGeometry(4.20, 0.09, 0.10), hubMat, 0, 0.40, 0.90);
-    add(new THREE.BoxGeometry(4.20, 0.09, 0.10), hubMat, 0, 0.40, -0.90);
-    for (const [wx, wz] of [[1.32, 0.86], [-1.32, 0.86], [1.32, -0.86], [-1.32, -0.86]]) {
-      add(wheelGeo, tyreMat, wx, 0.32, wz);
-      add(hubGeo, hubMat, wx, 0.32, wz);
+    // جسم + كبوت مايل + شنطة مايلة
+    add(new THREE.BoxGeometry(4.30, 0.50, 1.80), paint, 0, 0.63, 0);
+    add(new THREE.BoxGeometry(1.40, 0.24, 1.74), paint, 1.40, 0.90, 0, -0.11);
+    add(new THREE.BoxGeometry(1.10, 0.28, 1.74), paint, -1.62, 0.92, 0, 0.09);
+    // كابينة وسقف
+    add(new THREE.BoxGeometry(2.00, 0.42, 1.66), paint, -0.10, 1.16, 0);
+    add(new THREE.BoxGeometry(1.72, 0.07, 1.58), paint, -0.12, 1.39, 0);
+    // إزاز أمامي وخلفي مايلين + جنب
+    add(new THREE.BoxGeometry(0.07, 0.54, 1.56), carGlass, 0.92, 1.18, 0, 0.58);
+    add(new THREE.BoxGeometry(0.07, 0.48, 1.54), carGlass, -1.12, 1.17, 0, -0.52);
+    add(new THREE.BoxGeometry(1.72, 0.32, 0.045), carGlass, -0.12, 1.18, 0.84);
+    add(new THREE.BoxGeometry(1.72, 0.32, 0.045), carGlass, -0.12, 1.18, -0.84);
+    // صدامين + فوانيس
+    add(new THREE.BoxGeometry(0.16, 0.26, 1.82), new THREE.MeshStandardMaterial({ color: 0x9aa0a5, roughness: 0.5, metalness: 0.4 }), 2.16, 0.55, 0);
+    add(new THREE.BoxGeometry(0.16, 0.26, 1.82), new THREE.MeshStandardMaterial({ color: 0x9aa0a5, roughness: 0.5, metalness: 0.4 }), -2.16, 0.55, 0);
+    add(new THREE.BoxGeometry(0.10, 0.17, 0.44), lampMatF, 2.16, 0.80, 0.58);
+    add(new THREE.BoxGeometry(0.10, 0.17, 0.44), lampMatF, 2.16, 0.80, -0.58);
+    add(new THREE.BoxGeometry(0.09, 0.16, 0.42), lampMatR, -2.16, 0.82, 0.56);
+    add(new THREE.BoxGeometry(0.09, 0.16, 0.42), lampMatR, -2.16, 0.82, -0.56);
+    // خطوط أبواب + مرايات
+    add(new THREE.BoxGeometry(0.03, 0.40, 0.03), new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.7 }), 0.40, 0.90, 0.90);
+    add(new THREE.BoxGeometry(0.03, 0.40, 0.03), new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.7 }), -0.85, 0.90, 0.90);
+    for (const mz of [0.95, -0.95]) add(new THREE.BoxGeometry(0.20, 0.10, 0.10), paint, 0.80, 1.24, mz);
+    // عجل جوّه جسم العربية وملامس للأرض
+    for (const [wx, wz] of [[1.34, 0.86], [-1.34, 0.86], [1.34, -0.86], [-1.34, -0.86]]) {
+      add(wheelGeo, tyreMat, wx, 0.34, wz);
+      add(hubGeo, hubMat, wx, 0.34, wz);
     }
     return g2;
   };
   for (let i = 0, px2 = -210; px2 <= 210; px2 += 44, i++) {
     const car2 = parkedCar(i);
-    car2.position.set(px2, 0, promZ1 + 2.6);
+    car2.position.set(px2, 0, promZ1 + 4.4);
     group.add(car2);
   }
 
