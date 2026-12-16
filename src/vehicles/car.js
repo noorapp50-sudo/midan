@@ -199,7 +199,7 @@ export class Car {
       } else if (/rezina|tire/.test(nm)) {
         m.roughness = 0.95;
         m.color = new THREE.Color(0x14151a);
-      } else if (/^body1|^body2|^primary/.test(nm)) {
+      } else if (/^body1|^body2|^primary|cuzov|kuzov|basecolor/.test(nm)) {
         m.color = new THREE.Color(0xf2efe6);
         m.roughness = 0.34;
         m.metalness = 0.12;
