@@ -87,9 +87,10 @@ function faceTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  // الوشّ بيترى من ضهر القرص، فبنلفّه ١٨٠° عشان الأرقام تطلع معدولة للسواق
-  t.center.set(0.5, 0.5);
-  t.rotation = Math.PI;
+  // محور القرص في الموديل مقلوب رأسياً، فبنعكس الوشّ رأسياً بس
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.y = -1;
+  t.offset.y = 1;
   return t;
 }
 
