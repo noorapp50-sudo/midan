@@ -29949,7 +29949,8 @@ void main() {
     p.push([halfL - 0.13, 0.88]);
     p.push([1.02, 0.965]);
     if (kind === "van") {
-      p.push([1.02, 1.6]);
+      p.push([2, 0.99]);
+      p.push([2.03, 1.58]);
       p.push([-halfL + 0.16, 1.6]);
       p.push([-halfL + 0.02, 1.44]);
       p.push([-halfL + 0.01, 0.7]);
@@ -30112,7 +30113,7 @@ void main() {
       pillar((cab[1][0] + cab[2][0]) / 2, cab[1][1], (cab[1][0] + cab[2][0]) / 2, cab[2][1], 0.07);
       pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);
     } else {
-      box(0.04, 0.5, D.width - 0.34, M.glass, 1.005, 1.31, 0, "windscreen");
+      box(D.width - 0.36, 0.5, 0.04, M.glass, 0, 1.3, 2.045, "windscreen");
       for (const sx of [-1, 1]) {
         box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 6e-3), 1.3, 0.3, "van-window-f");
         box(0.02, 0.48, 1.52, M.glass, sx * (halfW + 6e-3), 1.3, -1.14, "van-window-r");
