@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LAYOUT, roadW, nearIntersection } from './roads.js';
-import { palmFrondTexture, palmTrunkTexture } from './textures.js';
+import { palmFrondTexture, palmTrunkTexture, lightPoolTexture } from './textures.js';
 
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[(Math.random() * a.length) | 0]; }
@@ -194,7 +194,8 @@ export function buildProps(scene, blocks, intersections) {
   const poolGeo = new THREE.CircleGeometry(4.6, 12);
   poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({
-    color: 0xffd9a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+    map: lightPoolTexture(), color: 0xffd9a0, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, lightMats.length);
   const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.04, 0);

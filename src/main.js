@@ -134,7 +134,7 @@ async function main() {
     const night = engine.setTimeOfDay(t);
     for (const m of winMats) m.emissiveIntensity = 1.9 * night;
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
-    if (poolMat) poolMat.opacity = 0.85 * night;
+    if (poolMat) poolMat.opacity = 0.62 * night;
     return night;
   };
   applyTime(dayT);

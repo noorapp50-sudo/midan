@@ -382,6 +382,20 @@ export function grimeTexture() {
 }
 
 
+export function lightPoolTexture() {
+  const S = 128;
+  const c = cv(S, S), x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,226,180,0.95)');
+  g.addColorStop(0.45, 'rgba(255,214,150,0.45)');
+  g.addColorStop(1, 'rgba(255,200,130,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export function palmFrondTexture() {
   const W = 256, H = 96;
   const c = cv(W, H), x = c.getContext('2d');
