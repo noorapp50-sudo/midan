@@ -184,15 +184,13 @@ export function buildPed(rng, look) {
 
   // ===== الدراعات: بتنزل بره الجسم (فرجة عند الإبط) والعضد باين
   for (const sx of [-1, 1]) {
-    const jointX = sx * 0.150 * b;            // جوّه الكتف
+    const jointX = sx * 0.140 * b;            // جوّه الكتف
     const elbowX = sx * 0.205 * b;
     const wristX = sx * 0.216 * b;
-    // كتف كورة من القماش — بتغطي المفصل فمفيش جلد على الكتف
-    body.push(ball(0.076, sx * 0.170 * b, SHOULDER - 0.015, 0, cloth, 1.0, 0.92, 1.0));
     // كم القماش: من فوق الكتف لحد نص الساعد
     body.push(tube([
-      { y: SHOULDER + 0.030, x: jointX, rx: 0.070, rz: 0.072 },
-      { y: SHOULDER - 0.040, x: sx * 0.178 * b, rx: 0.062, rz: 0.064 },
+      { y: SHOULDER + 0.015, x: sx * 0.140 * b, rx: 0.078, rz: 0.078 },   // جوّه الكتف
+      { y: SHOULDER - 0.045, x: sx * 0.175 * b, rx: 0.064, rz: 0.066 },
       { y: SHOULDER - 0.120, x: elbowX * 0.92, rx: 0.055, rz: 0.057 },
       { y: SHOULDER - 0.300, x: elbowX, rx: 0.047, rz: 0.049 },       // مرفق (١٫١٤)
       { y: SHOULDER - 0.430, x: elbowX + sx * 0.006, z: 0.008, rx: 0.043, rz: 0.045 }, // نص الساعد
