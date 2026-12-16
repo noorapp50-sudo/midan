@@ -10,6 +10,7 @@ import { createPlayer } from './vehicles/player.js';
 import { buildTraffic } from './world/traffic.js';
 import { buildPedestrians } from './world/pedestrians.js';
 import { createSignals } from './world/signals.js';
+import { createTaxiMission, arabicNum } from './world/missions.js';
 import { BUILD } from './build-info.js';
 const MODEL_V = String(BUILD);
 
@@ -140,6 +141,17 @@ async function main() {
   const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
   const tiltBtn = document.getElementById('btn-tilt');
   const exitBtn = document.getElementById('btn-exit');
+  const moneyEl = $('#money');
+
+  // تاكسي إسكندرية: مهام توصيل بعربية الأجرة
+  let taxi = null;
+  if (!TEST) {
+    try {
+      taxi = createTaxiMission(engine.scene);
+      taxi.onMessage = (t) => { missionEl.textContent = t; missionEl.classList.remove('fade'); };
+      taxi.start(car.pos);
+    } catch (e) { console.warn('taxi failed', e); taxi = null; }
+  }
 
   // ---------- عدّاد دائري (سرعة + آر بي إم) وخريطة مصغّرة ----------
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -329,6 +341,7 @@ async function main() {
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
     if (signals) signals.update(dt);
+    if (taxi) { try { taxi.update(dt, car.pos, car.speedKmh); } catch (e) { console.warn('taxi update', e); taxi = null; } }
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(onFoot && player ? player.pos : car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
@@ -420,6 +433,7 @@ async function main() {
     if (uiAcc > 0.08) {
       uiAcc = 0;
       drawDial(car.speedKmh, car.rpm);
+      if (moneyEl && taxi) moneyEl.textContent = arabicNum(taxi.money) + ' ج.م';
       const yawNow = walking ? player.yaw : car.yaw;
       fwd.set(-Math.sin(yawNow), 0, -Math.cos(yawNow));
       drawMini(car.pos.x, car.pos.z, fwd.x, fwd.z);
@@ -439,7 +453,7 @@ async function main() {
   engine.start();
 
   // expose for debugging from the console / automated checks
-  window.__midan = { engine, car, city, cityMs, traffic, peds, get signals() { return signals; }, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
+  window.__midan = { engine, car, city, cityMs, traffic, peds, get signals() { return signals; }, get taxi() { return taxi; }, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
   missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
   setTimeout(() => missionEl.classList.add('fade'), 3500);
 }
