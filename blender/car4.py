@@ -473,6 +473,12 @@ shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
 # --------------------------------------------------------------- export
+# flip the model 180 deg so its nose points at Blender -Y == glTF +Z (the game's forward)
+Rz = Matrix.Rotation(math.pi, 4, 'Z')
+for ob in list(bpy.data.objects):
+    if ob.parent is None and ob.name not in ('cam', 'sun', 'fill', 'GroundPlane'):
+        ob.matrix_world = Rz @ ob.matrix_world
+
 bpy.ops.object.select_all(action='SELECT')
 for ob in list(bpy.data.objects):
     if ob.name in ('cam', 'sun', 'fill', 'GroundPlane'):
