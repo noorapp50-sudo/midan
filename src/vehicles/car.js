@@ -214,7 +214,7 @@ export class Car {
       if (/dashboard|cluster|gauge|dials|instrument/i.test(nm)) {
         m.color.multiplyScalar(0.34);
         m.emissive = new THREE.Color(0x24405c);
-        m.emissiveIntensity = 0.5;
+        m.emissiveIntensity = 0.26;
         m.roughness = Math.max(m.roughness || 0.6, 0.55);
       } else if (/pillar|headliner|roof|trim|interior|fabric/i.test(nm)) {
         m.color.multiplyScalar(0.72);
