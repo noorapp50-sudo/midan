@@ -307,6 +307,13 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       p.fixed = bestSt + (Math.random() < 0.5 ? 1 : -1) * (roadW(bestSt) / 2 + inset);
       p.t = c.x + (Math.random() - 0.5) * 130;
     }
+    // never spawn inside a crossing
+    for (let k = 0; k < 12; k++) {
+      const sx = p.alongX ? p.t : p.fixed;
+      const sz = p.alongX ? p.fixed : p.t;
+      if (!nearIntersection(sx, sz, 2)) break;
+      p.t += (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 20);
+    }
   }
 
   function update(dt, player) {
@@ -321,8 +328,14 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       let z = p.alongX ? p.fixed : p.t;
       // المشاة على الرصيف بس: ممنوع يدخلوا تقاطع أو نص الشارع
       if (nearIntersection(x, z, 1.5)) {
-        p.t = prevT;
         p.dir = -p.dir;
+        // step clear of the crossing instead of jittering on its edge
+        for (let k = 0; k < 40; k++) {
+          p.t += p.dir * 2.5;
+          const tx = p.alongX ? p.t : p.fixed;
+          const tz = p.alongX ? p.fixed : p.t;
+          if (!nearIntersection(tx, tz, 1.5)) break;
+        }
         x = p.alongX ? p.t : p.fixed;
         z = p.alongX ? p.fixed : p.t;
       }
