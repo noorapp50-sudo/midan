@@ -390,7 +390,7 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(-0.40, 1.35, -0.56);
+      const localOff = new THREE.Vector3(-0.40, 1.32, -0.26);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.14, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
@@ -398,7 +398,7 @@ export class Car {
       const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
       targetQuat.setFromRotationMatrix(m);
       camera.quaternion.slerp(targetQuat, 1 - Math.pow(0.00002, dt));
-      camera.fov = lerp(camera.fov, 72, 0.1);
+      camera.fov = lerp(camera.fov, 78, 0.1);
       camera.updateProjectionMatrix();
       return;
     }
