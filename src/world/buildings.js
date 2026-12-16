@@ -6,6 +6,10 @@ import {
 } from './textures.js';
 import { buildShops } from './shops.js';
 
+function wallTexIdx() {
+  const r = Math.random();
+  return r < 0.72 ? 0 : r < 0.9 ? 1 : 2; // محارة مصبوغة ٧٢٪ · خرسانة ١٨٪ · طوب ١٠٪
+}
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 function chance(p) { return Math.random() < p; }
@@ -225,7 +229,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   if (blocks && blocks.single) {
     // مبنى واحد بس لوضع الاختبار ?test=1
     buildOne(col, 0, 0, 12, 10, 0, {
-      floors: 5, color: 0xd8c6a8, window: 'std', balcony: 'concrete', texIdx: 2, ground: 'wide', grime: true,
+      floors: 5, color: 0xd8c6a8, window: 'std', balcony: 'concrete', texIdx: 0, ground: 'wide', grime: true,
     });
   } else
   for (const b of blocks) {
@@ -276,7 +280,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
           floors: Math.max(2, floors),
           color: pick(blockPalette),
           window: pick(WINDOW_TYPES),
-          balcony: pick(BALCONY_TYPES), texIdx: (Math.random() * 3) | 0,
+          balcony: pick(BALCONY_TYPES), texIdx: wallTexIdx(),
           ground: pick(GROUND_TYPES),
           grime: chance(0.55),
         });
@@ -293,7 +297,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
         floors: Math.max(2, (rnd(3, 8) | 0)),
         color: pick(blockPalette),
         window: pick(WINDOW_TYPES),
-        balcony: pick(BALCONY_TYPES), texIdx: (Math.random() * 3) | 0,
+        balcony: pick(BALCONY_TYPES), texIdx: wallTexIdx(),
         ground: 'residential',
         grime: chance(0.6),
       });
@@ -366,12 +370,14 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const balconyGeo = (kind) => {
     const parts = [];
     if (kind === 'concrete') {
-      const slab = new THREE.BoxGeometry(2.4, 0.14, 1.05); parts.push(slab);
-      const par = new THREE.BoxGeometry(2.4, 0.95, 0.09); par.translate(0, 0.52, 0.5); parts.push(par);
-      const sl = new THREE.BoxGeometry(0.09, 0.95, 1.05); sl.translate(-1.17, 0.52, 0); parts.push(sl);
-      const sr = new THREE.BoxGeometry(0.09, 0.95, 1.05); sr.translate(1.17, 0.52, 0); parts.push(sr);
+      const slab = new THREE.BoxGeometry(2.4, 0.16, 1.05); slab.translate(0, -0.05, 0); parts.push(slab);
+      const par = new THREE.BoxGeometry(2.4, 0.9, 0.1); par.translate(0, 0.5, 0.48); parts.push(par);
+      const sl = new THREE.BoxGeometry(0.1, 0.9, 1.05); sl.translate(-1.15, 0.5, 0); parts.push(sl);
+      const sr = new THREE.BoxGeometry(0.1, 0.9, 1.05); sr.translate(1.15, 0.5, 0); parts.push(sr);
+      const ceil = new THREE.BoxGeometry(2.44, 0.12, 1.1); ceil.translate(0, 1.52, 0.02); parts.push(ceil);
     } else if (kind === 'iron') {
-      const slab = new THREE.BoxGeometry(2.4, 0.12, 1.0); parts.push(slab);
+      const slab = new THREE.BoxGeometry(2.4, 0.14, 1.0); slab.translate(0, -0.05, 0); parts.push(slab);
+      const ceil = new THREE.BoxGeometry(2.42, 0.1, 1.02); ceil.translate(0, 1.5, 0.01); parts.push(ceil);
       const front = new THREE.PlaneGeometry(2.4, 0.95); front.translate(0, 0.52, 0.5); parts.push(front);
       const sl = new THREE.PlaneGeometry(1.0, 0.95); sl.rotateY(Math.PI / 2); sl.translate(-1.2, 0.52, 0); parts.push(sl);
       const sr = new THREE.PlaneGeometry(1.0, 0.95); sr.rotateY(Math.PI / 2); sr.translate(1.2, 0.52, 0); parts.push(sr);

@@ -73,7 +73,7 @@ function oneShop(w, type, parts, lights, pools, glassParts, frames) {
     const n = Math.max(4, Math.floor(W / 0.45));
     for (let i = 0; i < n; i++) {
       const gx = -W / 2 + 0.45 + i * ((W - 0.9) / Math.max(1, n - 1));
-      pushBox(parts, 0.32, rnd(0.7, 1.0), 0.06, gx, 1.5, 0.5, pick(T.goods));
+      pushBox(parts, rnd(0.22, 0.4), rnd(0.7, 1.0), rnd(0.12, 0.2), gx, 1.5, 0.5, pick(T.goods), rnd(-0.1, 0.1));
     }
     pushBox(parts, Math.min(1.4, W * 0.5), 0.92, 0.42, W * 0.15, 0.46, D - 0.45, 0x8a6a4a);
   } else if (type === 'cafe') {
@@ -93,12 +93,26 @@ function oneShop(w, type, parts, lights, pools, glassParts, frames) {
     for (let r = 0; r < rows; r++) {
       const y = 0.75 + r * 0.62;
       pushBox(parts, W - 0.5, 0.05, 0.34, 0, y, 0.25, T.shelf);
-      const n = Math.max(3, Math.floor((W - 0.7) / 0.32));
+      const n = Math.max(4, Math.floor((W - 0.6) / 0.26));
       for (let i = 0; i < n; i++) {
-        if (Math.random() < 0.18) continue;
-        const gx = -W / 2 + 0.4 + i * ((W - 0.8) / Math.max(1, n - 1));
-        const gh = rnd(0.22, 0.4);
-        pushBox(parts, 0.2, gh, 0.22, gx, y + 0.03 + gh / 2, 0.25, pick(T.goods));
+        if (Math.random() < 0.16) continue;
+        const gx = -W / 2 + 0.35 + i * ((W - 0.7) / Math.max(1, n - 1)) + rnd(-0.03, 0.03);
+        const gz = 0.22 + rnd(-0.03, 0.05);
+        const gcol = pick(T.goods);
+        const r = Math.random();
+        if (r < 0.5) {
+          // علبة: عرض وعمق وارتفاع مختلف لكل واحدة
+          const gw = rnd(0.13, 0.24), gd = rnd(0.16, 0.26), gh = rnd(0.16, 0.34);
+          pushBox(parts, gw, gh, gd, gx, y + 0.03 + gh / 2, gz, gcol, rnd(-0.14, 0.14));
+        } else if (r < 0.8) {
+          // علبة صفيح
+          const gh = rnd(0.18, 0.3);
+          pushCyl(parts, rnd(0.045, 0.07), gh, gx, y + 0.03 + gh / 2, gz, gcol, 8);
+        } else {
+          // إزازة
+          const gh = rnd(0.26, 0.42);
+          pushCyl(parts, rnd(0.03, 0.045), gh, gx, y + 0.03 + gh / 2, gz, gcol, 6);
+        }
       }
     }
     // counter near the glass

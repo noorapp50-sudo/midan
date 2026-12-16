@@ -43,7 +43,7 @@ async function main() {
   let wallTexes = [];
   try {
     const tl = new THREE.TextureLoader();
-    wallTexes = await Promise.all(['wall-plaster', 'wall-concrete', 'wall-brick'].map(async (n) => {
+    wallTexes = await Promise.all(['wall-painted', 'wall-concrete', 'wall-brick'].map(async (n) => {
       const t = await tl.loadAsync(`assets/tex/${n}.jpg?v=1`);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.colorSpace = THREE.SRGBColorSpace;
