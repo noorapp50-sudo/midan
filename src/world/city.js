@@ -3,6 +3,7 @@ import { buildRoads, LAYOUT } from './roads.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
 import { buildServices } from './services.js';
+import { buildCheckpoint } from './checkpoint.js';
 import { buildBeach } from './beach.js';
 
 const SEA_VERT = `
@@ -106,6 +107,7 @@ export function buildCity(scene, engine, wallTexes = []) {
   const buildings = buildBuildings(scene, roads.blocks, wallTexes);
   buildProps(scene, roads.blocks, roads.intersections);
   const services = buildServices(scene, roads.blocks);
+  const checkpoint = buildCheckpoint(scene, LAYOUT.aveX[3] + 3.0, -128);
 
   // beach
   const L = LAYOUT;
@@ -134,9 +136,11 @@ export function buildCity(scene, engine, wallTexes = []) {
   const colliders = buildings.colliders.slice();
   for (const b of roads.blocks) colliders.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, curb: true });
   for (const m of roads.medians || []) colliders.push({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1, curb: true });
+  for (const c of checkpoint.colliders || []) colliders.push(c);
   return {
     colliders,
     services: services.services,
+    checkpoint: { x: checkpoint.x, z: checkpoint.z },
     counts: buildings.counts,
     spawn: { x: 5.6, z: -160, yaw: Math.PI },
     seaMat,
