@@ -123,26 +123,26 @@ async function main() {
   // ---------- عدّاد دائري (سرعة + آر بي إم) وخريطة مصغّرة ----------
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const dialEl = $('#dial'), dctx = dialEl.getContext('2d');
-  dialEl.width = 118 * DPR; dialEl.height = 118 * DPR; dctx.scale(DPR, DPR);
+  dialEl.width = 104 * DPR; dialEl.height = 104 * DPR; dctx.scale(DPR, DPR);
   const miniEl = $('#minimap'), mctx = miniEl.getContext('2d');
-  miniEl.width = 92 * DPR; miniEl.height = 92 * DPR; mctx.scale(DPR, DPR);
+  miniEl.width = 84 * DPR; miniEl.height = 84 * DPR; mctx.scale(DPR, DPR);
   const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
   function drawDial(kmh, rpm) {
-    const c = dctx, S = 118, cx = S / 2, cy = S / 2;
+    const c = dctx, S = 104, cx = S / 2, cy = S / 2;
     c.clearRect(0, 0, S, S);
-    c.beginPath(); c.arc(cx, cy, 55, 0, Math.PI * 2);
+    c.beginPath(); c.arc(cx, cy, 48, 0, Math.PI * 2);
     c.fillStyle = '#0b1722cc'; c.fill();
     c.lineWidth = 1; c.strokeStyle = '#ffffff24'; c.stroke();
     // قوس الآر بي إم جوه
-    c.beginPath(); c.arc(cx, cy, 46, A0, A0 + (A1 - A0) * Math.max(0.02, Math.min(1, rpm)));
+    c.beginPath(); c.arc(cx, cy, 41, A0, A0 + (A1 - A0) * Math.max(0.02, Math.min(1, rpm)));
     c.lineWidth = 5; c.lineCap = 'round';
     c.strokeStyle = rpm > 0.82 ? '#ef4444' : rpm > 0.6 ? '#f59e0b' : '#38bdf8';
     c.stroke();
-    c.beginPath(); c.arc(cx, cy, 46, A0, A1); c.lineWidth = 5; c.strokeStyle = '#ffffff12'; c.stroke();
+    c.beginPath(); c.arc(cx, cy, 41, A0, A1); c.lineWidth = 5; c.strokeStyle = '#ffffff12'; c.stroke();
     // علامات السرعة
     for (let v = 0; v <= 240; v += 20) {
       const a = A0 + (A1 - A0) * (v / 240), big = v % 40 === 0;
-      const r1 = 38, r2 = big ? 32 : 35;
+      const r1 = 34, r2 = big ? 28 : 31;
       c.beginPath();
       c.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
@@ -150,19 +150,19 @@ async function main() {
       if (big) {
         c.font = '600 7px Cairo, sans-serif'; c.fillStyle = '#cfe0ec';
         c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(String(v), cx + Math.cos(a) * 26, cy + Math.sin(a) * 26);
+        c.fillText(String(v), cx + Math.cos(a) * 22, cy + Math.sin(a) * 22);
       }
     }
     // المؤشر
     const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, kmh / 240));
     c.beginPath();
     c.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
-    c.lineTo(cx + Math.cos(a) * 36, cy + Math.sin(a) * 36);
+    c.lineTo(cx + Math.cos(a) * 32, cy + Math.sin(a) * 32);
     c.lineWidth = 2.4; c.lineCap = 'round'; c.strokeStyle = '#ff6b4a'; c.stroke();
     c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.fillStyle = '#ff6b4a'; c.fill();
   }
 
-  const MAP_R = 130, MS = 92;
+  const MAP_R = 130, MS = 84;
   function drawMini(x, z, dx, dz) {
     const c = mctx, cx = MS / 2, cy = MS / 2, r = MS / 2 - 1, sc = r / MAP_R;
     c.clearRect(0, 0, MS, MS);
