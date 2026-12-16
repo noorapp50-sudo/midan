@@ -238,18 +238,21 @@ export class Car {
         const pos = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal;
         const bb = new THREE.Box3().setFromBufferAttribute(pos);
         const bsize = bb.getSize(new THREE.Vector3());
-        const xIn = bb.max.x - bsize.x * 0.30;
-        const zFront = bb.min.z + bsize.z * 0.735;
-        const zBack = bb.min.z + bsize.z * 0.455;
-        const yLo = bb.min.y + bsize.y * 0.14;
-        const yHi = bb.min.y + bsize.y * 0.70;
+        const xIn = bb.max.x - bsize.x * 0.22;
+        const zFront = bb.min.z + bsize.z * 0.700;
+        const zBack = bb.min.z + bsize.z * 0.460;
+        const yLo = bb.min.y + bsize.y * 0.18;
+        const yHi = bb.min.y + bsize.y * 0.62;
         const keep = [], cut = [];
+        const pad = 0.05;
         for (let t = 0; t < pos.count; t += 3) {
-          const sx2 = (pos.getX(t) + pos.getX(t + 1) + pos.getX(t + 2)) / 3;
-          const sy2 = (pos.getY(t) + pos.getY(t + 1) + pos.getY(t + 2)) / 3;
-          const sz2 = (pos.getZ(t) + pos.getZ(t + 1) + pos.getZ(t + 2)) / 3;
-          const isDoor = sx2 > xIn && sz2 > zBack && sz2 < zFront && sy2 > yLo && sy2 < yHi;
-          const dst = isDoor ? cut : keep;
+          let inside = true;
+          for (let k = 0; k < 3 && inside; k++) {
+            const vx = pos.getX(t + k), vy = pos.getY(t + k), vz = pos.getZ(t + k);
+            if (!(vx > xIn - pad && vz > zBack - pad && vz < zFront + pad && vy > yLo - pad && vy < yHi + pad)) inside = false;
+          }
+          // مفيش مثلث بيتقطع: الباب بياخد بس المثلث اللي كل رؤوسه جوّه حدوده
+          const dst = inside ? cut : keep;
           dst.push(t, t + 1, t + 2);
         }
         if (cut.length > 12 && keep.length > 12) {
