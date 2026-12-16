@@ -276,7 +276,9 @@ export function buildServices(scene, blocks) {
       for (let k = 0; k < balls; k++) {
         const r = (0.95 + rnd2() * 0.7) * s;
         const lf = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 5), leafMats[k % leafMats.length]);
-        lf.position.set((rnd2() - 0.5) * 1.6 * s, (rnd2() - 0.25) * 1.0 * s, (rnd2() - 0.5) * 1.6 * s);
+        // تاج مسطّح وممدود أفقي مش كورة كاملة
+        lf.scale.set(1.15 + rnd2() * 0.3, 0.55 + rnd2() * 0.2, 1.15 + rnd2() * 0.3);
+        lf.position.set((rnd2() - 0.5) * 1.9 * s, (rnd2() - 0.25) * 0.85 * s, (rnd2() - 0.5) * 1.9 * s);
         lf.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
         lf.castShadow = true;
         crown.add(lf);

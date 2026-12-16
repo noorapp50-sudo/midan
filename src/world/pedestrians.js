@@ -207,8 +207,9 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       if (!o.material) return;
       const mat = o.material.clone();
       // gentle tint only: the source texture carries skin + cloth detail
+      // كان التلوين ٦٪ بس فكل المشاة طلعوا بيض — رفعناه عشان اللبس يبان بألوان مختلفة
       const base = new THREE.Color(clothColor);
-      mat.color = new THREE.Color(0xffffff).lerp(base, 0.06);
+      mat.color = new THREE.Color(0xffffff).lerp(base, 0.62);
       mat.roughness = 0.85;
       mat.metalness = 0.02;
 
