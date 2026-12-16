@@ -80,7 +80,7 @@ export class Engine {
   }
 
   _setupLights() {
-    const hemi = new THREE.HemisphereLight(0xffdcb4, 0x6e6050, 1.25);
+    const hemi = new THREE.HemisphereLight(0xffe2c0, 0x7a6a56, 1.6);
     this.scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xffcf94, 2.6);
