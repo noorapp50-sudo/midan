@@ -55,9 +55,11 @@ export function buildPed(rng, look) {
   const waist = 0.135 * build;
 
   // حوض + صدر + أكتاف
-  body.push(box(waist * 2.1, 0.20, 0.20 * build, 0, hipY, 0, cloth));
-  body.push(cyl(sw, waist, shoulderY - hipY, 10, 0, (hipY + shoulderY) / 2, 0, cloth));
-  body.push(box(sw * 2.06, 0.10, 0.20 * build, 0, shoulderY + 0.03, 0, cloth));
+  body.push(box(waist * 2.0, 0.19, 0.19 * build, 0, hipY, 0, cloth));
+  // صدر مستدير بيتوسّع ناحية الأكتاف
+  body.push(cyl(sw, waist * 1.02, shoulderY - hipY, 12, 0, (hipY + shoulderY) / 2, 0, cloth));
+  // كتفين مستديرين بدل بلوك
+  for (const sx of [-1, 1]) body.push(sph(sw * 0.52, sx * (sw - sw * 0.34), shoulderY + 0.02, 0, cloth, 0.85, 10));
   // رقبة
   body.push(cyl(0.05, 0.058, 0.09, 8, 0, shoulderY + 0.10, 0, skin));
 
@@ -94,9 +96,9 @@ export function buildPed(rng, look) {
   // دراعات: بتنزل طبيعي مع كوع بسيط + إيد
   for (const sx of [-1, 1]) {
     const ax = sx * (sw + 0.035);
-    body.push(cyl(0.052, 0.046, 0.30, 8, ax, shoulderY - 0.14, 0, cloth, [0, 0, sx * -0.10]));
-    body.push(cyl(0.045, 0.040, 0.28, 8, ax + sx * 0.03, shoulderY - 0.42, 0.02, cloth, [0.14, 0, sx * -0.05]));
-    body.push(sph(0.052, ax + sx * 0.045, shoulderY - 0.57, 0.03, skin, 1.1, 8));
+    body.push(cyl(0.055, 0.048, 0.32, 8, ax, shoulderY - 0.15, 0, cloth, [0, 0, sx * -0.09]));
+    body.push(cyl(0.047, 0.042, 0.30, 8, ax + sx * 0.028, shoulderY - 0.40, 0.03, cloth, [0.12, 0, sx * -0.05]));
+    body.push(sph(0.050, ax + sx * 0.042, shoulderY - 0.55, 0.04, skin, 1.15, 8));
   }
 
   const bodyGeo = mergeGeometries(body, false);
