@@ -9,6 +9,7 @@ import { createCabin2D } from './vehicles/cabin2d.js';
 import { createPlayer } from './vehicles/player.js';
 import { buildTraffic } from './world/traffic.js';
 import { buildPedestrians } from './world/pedestrians.js';
+import { createSignals } from './world/signals.js';
 import { BUILD } from './build-info.js';
 const MODEL_V = String(BUILD);
 
@@ -111,6 +112,9 @@ async function main() {
     car.updateCamera = (cam) => { cam.position.set(0, 1.75, 17.0); cam.lookAt(0, 5.6, 0); };
     car.updateCamera(engine.camera, 0.016);
   }
+
+  let signals = null;
+  if (!TEST) try { signals = createSignals(engine.scene); } catch (e) { console.warn('signals failed', e); }
 
   let traffic = null;
   if (!TEST) try {
@@ -324,6 +328,7 @@ async function main() {
     if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
+    if (signals) signals.update(dt);
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(onFoot && player ? player.pos : car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
@@ -373,7 +378,7 @@ async function main() {
       }
     }
     if (traffic) {
-      try { traffic.update(dt, car.pos); } catch (e) { console.warn('traffic update', e); traffic = null; }
+      try { traffic.update(dt, car.pos, signals); } catch (e) { console.warn('traffic update', e); traffic = null; }
       // bump into traffic: push the player out and kill most of the speed
       if (traffic && traffic.cars) {
         for (const c of traffic.cars) {
@@ -434,7 +439,7 @@ async function main() {
   engine.start();
 
   // expose for debugging from the console / automated checks
-  window.__midan = { engine, car, city, cityMs, traffic, peds, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
+  window.__midan = { engine, car, city, cityMs, traffic, peds, get signals() { return signals; }, get player() { return player; }, get onFoot() { return onFoot; }, toggleFoot: () => input.events.push('exit'), testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
   missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
   setTimeout(() => missionEl.classList.add('fade'), 3500);
 }

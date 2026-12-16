@@ -269,7 +269,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
   const LOD2 = LOD_DIST * LOD_DIST;
   const carMats = cars.map(() => new THREE.Matrix4());
 
-  function update(dt, focus) {
+  function update(dt, focus, signals) {
     for (let i = 0; i < cars.length; i++) {
       const car = cars[i];
       let blocked = false;
@@ -280,6 +280,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
         const ahead = car.axis === 'z' ? (other.z - car.z) * car.dir : (other.x - car.x) * car.dir;
         if (ahead > 0 && ahead < 13) { blocked = true; break; }
       }
+      if (!blocked && signals && signals.stopFor(car)) blocked = true;
       const target = blocked ? 0 : car.baseSpeed;
       car.speed += (target - car.speed) * Math.min(1, dt * 1.6);
       if (car.axis === 'z') {
