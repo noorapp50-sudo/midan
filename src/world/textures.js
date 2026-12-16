@@ -281,7 +281,10 @@ export function signAtlas() {
     }
     x.shadowColor = 'rgba(0,0,0,0.35)';
     x.shadowBlur = 6;
-    x.fillText(name, px + TW / 2, py + TH / 2 + 2);
+    // البلانات في المدينة بتعرض الخامة معكوسة أفقياً، فبنرسم النص معكوس هنا عشان يتقري صح
+    x.translate(px + TW / 2, py + TH / 2 + 2);
+    x.scale(-1, 1);
+    x.fillText(name, 0, 0);
     x.restore();
   });
   const t = new THREE.CanvasTexture(c);
