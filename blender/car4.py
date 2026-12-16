@@ -41,6 +41,8 @@ LIGHT = mat('headlight', (0.66, 0.68, 0.68), 0.16, 0.0, emit=(0.16, 0.16, 0.14))
 TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
 CLUSTER = mat('cluster', (0.03, 0.06, 0.10), 0.30, 0.0, emit=(0.20, 0.45, 0.70))
 PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
+VENT = mat('vent', (0.10, 0.105, 0.11), 0.72, 0.0)
+SCREEN = mat('screen', (0.04, 0.07, 0.09), 0.20, 0.0, emit=(0.10, 0.28, 0.34))
 
 
 def obj_from(name, verts, faces, materials, face_mat=None):
@@ -285,8 +287,18 @@ md.angle_limit = math.radians(26)
 # --------------------------------------------------------------- interior
 box('cabin_liner', (0, -0.42, 1.07), (1.16, 0.90, 0.22), INNER)
 box('cabin_floor', (0, -0.30, 0.99), (1.50, 1.10, 0.06), INNER)
-box('dashboard', (0, 0.24, 0.99), (1.34, 0.22, 0.12), INNER, 0.01)
-box('dash_top', (0, 0.20, 1.045), (1.28, 0.16, 0.04), INNER, 0.01)
+# تابلوه بخطوط ناعمة: جسم مدوّر + بادّة علوية رقيقة + فتحات تكييف + شاشة
+box('dashboard', (0, 0.24, 0.98), (1.34, 0.22, 0.11), INNER, 0.030)
+box('dash_top', (0, 0.19, 1.035), (1.26, 0.15, 0.028), INNER, 0.024)
+box('dash_lip', (0, 0.13, 1.012), (1.20, 0.05, 0.018), INNER, 0.008)
+# فتحات التكييف على وشّ التابلوه قصاد السواق والراكب
+for vx in (-0.52, 0.52):
+    box('vent_%s' % ('l' if vx < 0 else 'r'), (vx, 0.135, 1.00), (0.20, 0.02, 0.075), VENT, 0.006)
+    for k in range(3):
+        box('vent_slat_%s%d' % ('l' if vx < 0 else 'r', k), (vx, 0.126, 0.978 + k * 0.022), (0.185, 0.008, 0.007), DARK, 0.002)
+# شاشة صغيرة في النص
+box('screen', (0, 0.145, 1.005), (0.20, 0.012, 0.105), SCREEN, 0.006)
+box('screen_bezel', (0, 0.152, 1.005), (0.225, 0.010, 0.125), DARK, 0.005)
 
 # binnacle + two 9 cm gauges sitting right behind the wheel, 8 cm clear of its top rim
 box('binnacle', (0.36, 0.085, 1.11), (0.30, 0.07, 0.14), INNER, 0.012)
