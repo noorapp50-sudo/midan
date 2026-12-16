@@ -103,20 +103,24 @@ L = 4.55
 HW = 0.89          # widest half width  (1.78 m)
 WB = 2.70
 FY, RY = 1.35, -1.35          # axles
-WR, TW = 0.32, 0.21           # wheel radius, tyre width
-TRACK_HALF = 0.76             # 1.52 m track
+WR, TW = 0.355, 0.215           # wheel radius, tyre width
+TRACK_HALF = 0.745             # 1.52 m track
 BELT = 0.955
 ROOF = 1.44
 
 # --------------------------------------------------------------- body + cabin (one mesh)
 rings = []
-arch_r = 0.375
+arch_r = 0.398
 HW = 0.888
 
-BODY_K = [(0.00, 0.00), (0.60, 0.00), (0.90, 0.015), (0.975, 0.30), (1.00, 0.60),
-          (0.940, 0.855), (0.800, 1.00), (0.450, 1.00), (0.200, 1.00), (0.00, 1.00)]
-CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.972, 0.945, 0.889, 0.760, 0.000]
-CAB_Z = [None, None, None, 0.600, 0.950, 1.000, 1.150, 1.300, 1.400, 1.440]
+BODY_K = [(0.00, 0.00), (0.60, 0.00), (0.90, 0.015), (0.975, 0.30), (1.000, 0.60),
+          (0.990, 0.855), (0.975, 0.900), (0.955, 0.960), (0.930, 0.990), (0.880, 0.968),
+          (0.700, 0.966), (0.000, 0.966)]
+# cabin: one surface. x is a fraction of hw = 0.890, z absolute at roof 1.450.
+CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.997, 1.000, 0.966,
+         0.933, 0.876, 0.690, 0.000]
+CAB_Z = [None, None, None, 0.300, 0.600, 0.855, 0.900, 1.030,
+         1.150, 1.300, 1.395, 1.450]
 
 
 def prof_body(hw, zb, zt):
@@ -124,11 +128,11 @@ def prof_body(hw, zb, zt):
 
 
 def prof_cabin(hw, zb, zt):
-    k = (zt - 0.95) / 0.49
+    k = (zt - 0.90) / 0.55
     xs = hw / 0.890
     pts = [(0.000, zb), (0.600 * xs, zb), (0.900 * xs, zb + 0.02)]
-    for i in range(3, 10):
-        pts.append((CAB_X[i] * xs, 0.95 + (CAB_Z[i] - 0.95) * k))
+    for i in range(3, 12):
+        pts.append((CAB_X[i] * xs, 0.90 + (CAB_Z[i] - 0.90) * k))
     return pts
 
 
@@ -138,7 +142,7 @@ def ring_at(y, hw, zb, zt, t=0.0):
         k = a
     else:
         b = prof_cabin(hw, zb, zt)
-        k = [(a[i][0] + (b[i][0] - a[i][0]) * t, a[i][1] + (b[i][1] - a[i][1]) * t) for i in range(10)]
+        k = [(a[i][0] + (b[i][0] - a[i][0]) * t, a[i][1] + (b[i][1] - a[i][1]) * t) for i in range(len(a))]
     pts = list(k)
     pts += [(-x, z) for (x, z) in reversed(k[1:-1])]
     rings.append((y, pts, zt))
@@ -147,26 +151,26 @@ def ring_at(y, hw, zb, zt, t=0.0):
 def arch_zb(y, cy):
     d = abs(y - cy)
     if d >= arch_r:
-        return 0.315
-    return 0.32 + math.sqrt(max(0.0, arch_r * arch_r - d * d))
+        return 0.350
+    return 0.355 + math.sqrt(max(0.0, arch_r * arch_r - d * d))
 
 
 def add_arch(cy, top=None):
     for d in (0.375, 0.345, 0.300, 0.245, 0.185, 0.125, 0.070, 0.030, 0.0):
         for s in ((-1, 1) if d else (1,)):
             y = cy + s * d
-            zt, t = top(y) if top else (0.935, 0.0)
+            zt, t = top(y) if top else (0.930, 0.0)
             ring_at(y, HW, arch_zb(y, cy), zt, t)
 
 
 # front end (X = 2.275 - y)
 ring_at(2.275, 0.660, 0.340, 0.800)
 ring_at(2.200, 0.820, 0.280, 0.885)
-ring_at(2.125, 0.868, 0.250, 0.920)
-ring_at(1.920, 0.884, 0.245, 0.928)
+ring_at(2.125, 0.868, 0.250, 0.900)
+ring_at(1.920, 0.884, 0.245, 0.918)
 add_arch(FY)
 # hood: X 0.15 -> 1.35, z 0.92 -> 0.95
-ring_at(1.300, 0.888, 0.250, 0.938)
+ring_at(1.300, 0.888, 0.250, 0.935)
 ring_at(0.925, 0.890, 0.255, 0.950)
 # windshield: X 1.35 -> 2.05, z 0.95 -> 1.42 (34 deg from vertical)
 ring_at(0.750, 0.888, 0.255, 1.100, 0.45)
@@ -174,11 +178,11 @@ ring_at(0.560, 0.886, 0.255, 1.240, 0.80)
 ring_at(0.380, 0.884, 0.255, 1.355, 0.95)
 ring_at(0.225, 0.882, 0.255, 1.420, 1.00)
 # roof: X 2.05 -> 3.15 (1.10 m), 2 cm crown lengthwise
-ring_at(0.100, 0.880, 0.255, 1.432, 1.00)
+ring_at(0.155, 0.880, 0.255, 1.428, 1.00)
 ring_at(-0.325, 0.878, 0.255, 1.440, 1.00)
 ring_at(-0.420, 0.879, 0.255, 1.438, 1.00)
 ring_at(-0.500, 0.879, 0.255, 1.436, 1.00)
-ring_at(-0.735, 0.880, 0.255, 1.430, 1.00)
+ring_at(-0.805, 0.880, 0.255, 1.424, 1.00)
 ring_at(-0.875, 0.882, 0.255, 1.420, 1.00)
 
 
@@ -194,10 +198,10 @@ def rear_top(y):
 add_arch(RY, rear_top)
 # trunk: X 3.75 -> 4.40, z 1.00 -> 0.98
 ring_at(-1.500, 0.882, 0.245, 1.010)
-ring_at(-1.850, 0.884, 0.245, 1.000)
-ring_at(-2.125, 0.878, 0.250, 0.980)
-ring_at(-2.230, 0.850, 0.270, 0.900)
-ring_at(-2.275, 0.720, 0.320, 0.750)
+ring_at(-1.820, 0.884, 0.245, 1.000)
+ring_at(-2.150, 0.880, 0.250, 0.945)
+ring_at(-2.240, 0.868, 0.270, 0.820)
+ring_at(-2.275, 0.800, 0.310, 0.690)
 
 rings.sort(key=lambda r: -r[0])
 NV = len(rings[0][1])
@@ -220,15 +224,17 @@ def body_mat(f):
         return 0
     i, j = f // NV, f % NV
     ym = 0.5 * (rings[i][0] + rings[i + 1][0])
-    m = min(j, 17 - j)
+    m = min(j, NV - 1 - j)
     if m <= 1:
         return 2
+    fz = [verts[k][2] for k in faces[f]]
+    zmin, zmax = min(fz), max(fz)
     if 0.225 <= ym <= 0.925 and rings[i + 1][2] > 1.05:      # windshield
-        return 1 if m >= 6 else 0
-    if -1.475 <= ym <= -0.875 and rings[i + 1][2] > 1.05:    # backlight
-        return 1 if m >= 6 else 0
-    if 5 <= m <= 7:
-        if (-0.420 <= ym <= 0.100) or (-0.735 <= ym <= -0.500):
+        return 1 if (m >= 6 and zmin >= 0.945 and zmax <= 1.405) else 0
+    if -1.300 <= ym <= -0.875 and rings[i + 1][2] > 1.05:    # backlight
+        return 1 if (m >= 6 and zmin >= 0.945 and zmax <= 1.405) else 0
+    if 6 <= m <= 9:
+        if (-0.420 <= ym <= 0.155) or (-0.805 <= ym <= -0.500):
             return 1
     return 0
 
@@ -294,18 +300,18 @@ box('col', (0.36, 0.18, 1.08), (0.05, 0.22, 0.05), INNER).rotation_euler = (math
 box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
 
 # --------------------------------------------------------------- details
-box('bumper_f', (0, 2.26, 0.50), (1.72, 0.16, 0.26), DARK, 0.03)
-box('bumper_r', (0, -2.26, 0.50), (1.72, 0.16, 0.26), DARK, 0.03)
+box('bumper_f', (0, 2.26, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
+box('bumper_r', (0, -2.26, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
 box('grille', (0, 2.275, 0.74), (0.92, 0.06, 0.16), DARK, 0.01)
 box('grille_bar', (0, 2.30, 0.74), (0.96, 0.03, 0.05), CHROME, 0.005)
 for sx in (0.60, -0.60):
     box('headlight', (sx, 2.245, 0.815), (0.30, 0.10, 0.14), LIGHT, 0.02)
-    box('taillight', (sx, -2.245, 0.83), (0.28, 0.09, 0.16), TAIL, 0.02)
-    box('mirror_arm', (sx * 0.905, 0.40, 1.005), (0.055, 0.055, 0.035), DARK)
-    box('mirror', (sx * 0.960, 0.39, 1.025), (0.085, 0.150, 0.095), PAINT, 0.02)
-    box('mirror_glass', (sx * 0.960, 0.312, 1.025), (0.070, 0.014, 0.075), DARK)
+    box('taillight', (sx, -2.268, 0.745), (0.30, 0.06, 0.12), TAIL, 0.02)
+    box('mirror_arm', (sx * 0.900, 0.42, 0.985), (0.055, 0.055, 0.035), DARK)
+    box('mirror', (sx * 0.955, 0.41, 1.005), (0.085, 0.150, 0.095), PAINT, 0.02)
+    box('mirror_glass', (sx * 0.955, 0.334, 1.005), (0.070, 0.014, 0.075), DARK)
 box('plate_f', (0, 2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
-box('plate_r', (0, -2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
+box('plate_r', (0, -2.32, 0.60), (0.36, 0.02, 0.11), PLATE)
 box('trunk_line', (0, -1.28, 0.930), (1.50, 0.014, 0.016), DARK)
 box('trunk_lip', (0, -2.06, 0.905), (1.46, 0.020, 0.020), DARK)
 box('wiper', (0.30, 0.46, 0.972), (0.44, 0.02, 0.012), DARK).rotation_euler = (0, 0, math.radians(6))
@@ -359,7 +365,7 @@ for f in range((NR - 1) * NV):
         ym = 0.5 * (rings[i][0] + rings[i + 1][0])
         _rows.setdefault((min(j, 17 - j), round(ym, 2)), 0)
         _rows[(min(j, 17 - j), round(ym, 2))] += 1
-print('GLASSROWS', sorted(_rows.items())[:40])
+print('DBG NV', NV, 'NR', NR); print('DBG ring', [ (round(x,3),round(z,3)) for (x,z) in rings[len(rings)//2][1] ])
 print('RINGS', [(round(r[0],3), round(r[2],3)) for r in rings])
 print('PROFZ', [round(z, 2) for (x, z) in rings[20][1][:10]])
 c = Counter(pp.material_index for pp in body.data.polygons)
@@ -438,6 +444,8 @@ shoot('3q', (4.9, -6.6, 1.70), (0, -0.05, 0.72), lens=64)
 shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.66), lens=85)
 shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
 shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
+shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
+shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
 # --------------------------------------------------------------- export
