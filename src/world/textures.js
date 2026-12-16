@@ -124,23 +124,51 @@ export function wallTexture() {
 }
 
 export function sidewalkTexture() {
-  const S = 256;
+  // إنترلوك حقيقي: بلاطات ٢:١ متعرّجة (herringbone) مش مربعات
+  const S = 512;
   const c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#a9a29a';
+  x.fillStyle = '#8f8880';           // لون الفواصل (رمل + أسمنت)
   x.fillRect(0, 0, S, S);
-  const tile = S / 4;
-  for (let i = 0; i < 4; i++) {
-    for (let j = 0; j < 4; j++) {
-      const g = 160 + Math.random() * 22;
-      x.fillStyle = `rgb(${g},${g - 5},${g - 12})`;
-      x.fillRect(i * tile + 1.5, j * tile + 1.5, tile - 3, tile - 3);
+
+  const u = 64;                       // وحدة البلاطة = 64px، فالبلاطة 128×64
+  const gap = 3;
+  const cols = S / u, rows = S / u;
+  const used = new Array(cols * rows).fill(false);
+  const at = (i, j) => ((i % cols) + cols) % cols + (((j % rows) + rows) % rows) * cols;
+
+  const brick = (px, py, w, h, shade) => {
+    const g = 168 + shade * 26;
+    x.fillStyle = `rgb(${g},${g - 6},${g - 14})`;
+    x.fillRect(px + gap / 2, py + gap / 2, w - gap, h - gap);
+    // لمعة خفيفة على الحرف العلوي
+    x.fillStyle = 'rgba(255,255,255,0.10)';
+    x.fillRect(px + gap / 2, py + gap / 2, w - gap, 2);
+  };
+
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      if (used[at(i, j)]) continue;
+      const even = ((i + j) % 2) === 0;
+      const shade = ((i * 7 + j * 13) % 5) / 5 - 0.5;
+      if (even) {
+        // بلاطة أفقية بتاخد الخليتين (i,j) و (i+1,j)
+        brick(i * u, j * u, u * 2, u, shade);
+        used[at(i, j)] = true;
+        used[at(i + 1, j)] = true;
+      } else {
+        // بلاطة رأسية بتاخد (i,j) و (i,j+1)
+        brick(i * u, j * u, u, u * 2, shade);
+        used[at(i, j)] = true;
+        used[at(i, j + 1)] = true;
+      }
     }
   }
-  noise(x, S, S, 14);
+
+  noise(x, S, S, 10);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
