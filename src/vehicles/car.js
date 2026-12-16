@@ -398,14 +398,30 @@ export class Car {
     this.parts.wheels = out;
   }
 
+  /** hide the exterior shell while the camera sits inside the cabin */
+  setBodyHidden(hidden) {
+    if (this._bodyHidden === hidden) return;
+    this._bodyHidden = hidden;
+    if (this._bodyNodes === undefined) {
+      this._bodyNodes = [];
+      this.root.traverse((o) => {
+        if (o.isMesh && /^(Body|cabin_liner|door_|bonnet|boot_|roof)/i.test(o.name || '')) this._bodyNodes.push(o);
+      });
+    }
+    for (const o of this._bodyNodes) o.visible = !hidden;
+  }
+
   updateCamera(camera, dt, lookAtCar = true) {
     const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     let desired, look;
     if (this.camMode === 2) {
-      // driver
-      const localOff = new THREE.Vector3(-0.40, 1.32, -0.26);
+      // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
+      const still = Math.abs(this.speed) < 0.6;
+      const back = still ? -0.03 : -0.25;
+      const localOff = new THREE.Vector3(-0.36, still ? 1.10 : 1.15, 0.06 + back);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
-      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.14, 0));
+      look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
+      this.setBodyHidden(true);
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
       const targetQuat = new THREE.Quaternion();
       const m = new THREE.Matrix4().lookAt(camera.position, look, new THREE.Vector3(0, 1, 0));
@@ -415,6 +431,7 @@ export class Car {
       camera.updateProjectionMatrix();
       return;
     }
+    this.setBodyHidden(false);
     const dist = this.camMode === 1 ? 15 : 7.4;
     const height = this.camMode === 1 ? 5.4 : 2.55;
     desired = this.pos.clone()
