@@ -504,11 +504,11 @@ export class Car {
           if (px > b.x0 - 0.5 && px < b.x1 + 0.5 && pz > b.z0 - 0.5 && pz < b.z1 + 0.5) { blocked = true; break; }
         }
         if (!blocked) { tHit = s; break; }
-        tHit = 0.3;
+        tHit = 0.55;
       }
       if (tHit < 1) {
         desired = this.pos.clone().lerp(desired, tHit);
-        desired.y = Math.max(desired.y, this.pos.y + 1.6);
+        desired.y = Math.max(desired.y, this.pos.y + 1.9 + (1 - tHit) * 4.0);
       }
     }
     const k = 1 - Math.pow(0.0008, dt);
