@@ -31,6 +31,19 @@ const WINDOW_TYPES = ['std', 'std', 'std', 'small', 'wide', 'shutter', 'mash'];
 const SHOP_TYPES = ['grocery', 'grocery', 'grocery', 'pharmacy', 'juice', 'clothes', 'cafe', 'bakery'];
 const BALCONY_TYPES = ['concrete', 'concrete', 'iron', 'iron', 'enclosed', 'french', 'none', 'none'];
 const GROUND_TYPES = ['wide', 'wide', 'double', 'double', 'residential'];
+// اسم اللوحة لازم يطابق نوع المحل اللي جواه
+const SIGN_BY_TYPE = {
+  grocery: [1, 10, 15, 16, 18, 14, 9, 27, 5],
+  pharmacy: [2, 20, 6, 21],
+  juice: [11, 33, 22, 7],
+  clothes: [9, 13, 27, 28, 30],
+  cafe: [0, 4, 24, 25, 7, 34, 35, 23, 17],
+  bakery: [6, 32, 22, 33],
+};
+function signFor(type) {
+  const list = SIGN_BY_TYPE[type] || SIGN_BY_TYPE.grocery;
+  return list[(Math.random() * list.length) | 0];
+}
 
 class Collector {
   constructor() {
@@ -156,10 +169,11 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
         const [bx, bz] = local(cx, cz, ry, lx, d / 2 + (btype === 'french' ? 0.22 : 0.52));
         const bw = Math.min(winSpec.w + 1.0, colStep * 0.96) * rnd(0.82, 1.0);
         const yb = btype === 'french' ? y - 0.5 : y - 1.05;
-        if (btype === 'concrete') col.balconies.concrete.push(mat(bx, yb, bz, ry, bw / 2.4, 1, 1));
-        else if (btype === 'iron') col.balconies.iron.push(mat(bx, yb, bz, ry, bw / 2.4, 1, 1));
-        else if (btype === 'enclosed') col.balconies.enclosed.push(mat(bx, yb, bz, ry, bw / 2.4, 1, 1));
-        else col.balconies.french.push(mat(bx, yb, bz, ry, bw / 2.0, 1, 1));
+        const bd2 = rnd(0.82, 1.18);
+        if (btype === 'concrete') col.balconies.concrete.push(mat(bx, yb, bz, ry, bw / 2.4, 1, bd2));
+        else if (btype === 'iron') col.balconies.iron.push(mat(bx, yb, bz, ry, bw / 2.4, 1, bd2));
+        else if (btype === 'enclosed') col.balconies.enclosed.push(mat(bx, yb, bz, ry, bw / 2.4, 1, bd2));
+        else col.balconies.french.push(mat(bx, yb, bz, ry, bw / 2.0, 1, bd2));
       }
 
       // AC on a random subset, hanging under/beside the window
@@ -192,10 +206,11 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
   const g = opts.ground;
   if (g === 'wide') {
     const [sx, sz] = local(cx, cz, ry, 0, d / 2 + 0.02);
-    col.shops.push({ x: sx, z: sz, ry, w: Math.min(w - 0.8, 6.4), type: pick(SHOP_TYPES) });
+    const stype = pick(SHOP_TYPES);
+    col.shops.push({ x: sx, z: sz, ry, w: Math.min(w - 0.8, 6.4), type: stype });
     const signW = Math.min(w - 1.0, rnd(3.6, 6.5));
     const [gx, gz] = local(cx, cz, ry, rnd(-(w - signW) / 2, (w - signW) / 2), d / 2 + 0.13);
-    addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.15, ry, (Math.random() * SHOP_COUNT) | 0);
+    addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.15, ry, signFor(stype));
     if (chance(0.6)) {
       const [ax, az] = local(cx, cz, ry, 0, d / 2 + 1.3);
       col.awnings.push(mat(ax, groundH - 1.6, az, ry, Math.max(0.45, (w - 1.4) / 4.2), 1, 1));
@@ -204,10 +219,11 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
     const half = w / 2;
     for (const sgn of [-1, 1]) {
       const [sx, sz] = local(cx, cz, ry, sgn * half / 2, d / 2 + 0.02);
-      col.shops.push({ x: sx, z: sz, ry, w: Math.min(half - 0.9, 6.4), type: pick(SHOP_TYPES) });
+      const stype = pick(SHOP_TYPES);
+      col.shops.push({ x: sx, z: sz, ry, w: Math.min(half - 0.9, 6.4), type: stype });
       const signW = Math.min(half - 0.8, rnd(2.8, 4.6));
       const [gx, gz] = local(cx, cz, ry, sgn * half / 2, d / 2 + 0.13);
-      addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.0, ry, (Math.random() * SHOP_COUNT) | 0);
+      addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.0, ry, signFor(stype));
       if (chance(0.5)) {
         const [ax, az] = local(cx, cz, ry, sgn * half / 2, d / 2 + 1.3);
         col.awnings.push(mat(ax, groundH - 1.6, az, ry, Math.max(0.4, (half - 1.6) / 4.2), 1, 1));
@@ -356,19 +372,37 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     std: windowTexture(), small: windowSmallTexture(), wide: windowWideTexture(),
     shutter: windowShutterTexture(), mash: mashrabiyaTexture(),
   };
+  // نوافذ بأربع حالات إضاءة: مطفية، خافتة، ساطعة، أبيض بارد
+  const WIN_BUCKETS = [
+    { em: 0x000000, base: 0.0, tint: 0xffffff },
+    { em: 0xffb060, base: 0.55, tint: 0xf6e6cf },
+    { em: 0xffc878, base: 1.55, tint: 0xfff2dc },
+    { em: 0xbfd4ff, base: 1.25, tint: 0xe8f0ff },
+  ];
   const winMats = [];
   for (const key of Object.keys(winTextures)) {
     const list = col.windows[key];
     if (!list.length) continue;
-    const m = new THREE.MeshStandardMaterial({ map: winTextures[key], roughness: 0.4, metalness: 0.12 });
-    m.emissive = new THREE.Color(0xffcf8a);
-    m.emissiveMap = winTextures[key];
-    m.emissiveIntensity = 0;
-    winMats.push(m);
-    const im = new THREE.InstancedMesh(winGeo, m, list.length);
-    list.forEach((mm, i) => im.setMatrixAt(i, mm));
-    im.instanceMatrix.needsUpdate = true;
-    group.add(im);
+    const buckets = [[], [], [], []];
+    for (const mm of list) {
+      const r = Math.random();
+      const b = r < 0.36 ? 0 : r < 0.63 ? 1 : r < 0.9 ? 2 : 3;
+      buckets[b].push(mm);
+    }
+    buckets.forEach((arr, bi) => {
+      if (!arr.length) return;
+      const spec = WIN_BUCKETS[bi];
+      const m = new THREE.MeshStandardMaterial({ map: winTextures[key], roughness: 0.4, metalness: 0.12 });
+      m.emissive = new THREE.Color(spec.em);
+      m.emissiveMap = winTextures[key];
+      m.emissiveIntensity = 0;
+      m.color = new THREE.Color(spec.tint);
+      winMats.push({ mat: m, base: spec.base });
+      const im = new THREE.InstancedMesh(winGeo, m, arr.length);
+      arr.forEach((mm, i) => im.setMatrixAt(i, mm));
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+    });
   }
 
   // balconies

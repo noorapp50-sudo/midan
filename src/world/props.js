@@ -191,7 +191,7 @@ export function buildProps(scene, blocks, intersections) {
   lampMesh.instanceMatrix.needsUpdate = true;
   group.add(lampMesh);
 
-  const poolGeo = new THREE.CircleGeometry(4.6, 12);
+  const poolGeo = new THREE.CircleGeometry(5.6, 14);
   poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({
     map: lightPoolTexture(), color: 0xffd9a0, transparent: true, opacity: 0,

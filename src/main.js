@@ -132,9 +132,9 @@ async function main() {
   const poolMat = propsGroup && propsGroup.userData.poolMat;
   const applyTime = (t) => {
     const night = engine.setTimeOfDay(t);
-    for (const m of winMats) m.emissiveIntensity = 1.9 * night;
+    for (const w of winMats) w.mat.emissiveIntensity = w.base * night;
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
-    if (poolMat) poolMat.opacity = 0.62 * night;
+    if (poolMat) poolMat.opacity = 0.95 * night;
     return night;
   };
   applyTime(dayT);

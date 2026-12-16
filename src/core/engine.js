@@ -113,8 +113,8 @@ export class Engine {
       { t: 0.00, elev: 0.22, sun: 0xffb070, sunI: 1.7, hs: 0xffc9a0, hg: 0x5a4a3a, hi: 0.95, top: 0x1f4a7a, hor: 0xffb27a, fog: 0xe0b48a, exp: 1.00, night: 0.45 },
       { t: 0.25, elev: 0.85, sun: 0xfff2da, sunI: 2.3, hs: 0xcfe6f5, hg: 0x8a7a66, hi: 1.75, top: 0x2f6f9e, hor: 0xd9e6ec, fog: 0xcfdde6, exp: 1.02, night: 0.00 },
       { t: 0.50, elev: 0.30, sun: 0xffcf94, sunI: 2.6, hs: 0xffe2c0, hg: 0x7a6a56, hi: 1.60, top: 0x2d5f92, hor: 0xffd3a4, fog: 0xe8c9a6, exp: 1.02, night: 0.05 },
-      { t: 0.70, elev: 0.12, sun: 0xb07a9a, sunI: 0.90, hs: 0x5a5a82, hg: 0x363040, hi: 1.05, top: 0x141c33, hor: 0x6a4a5a, fog: 0x3a3448, exp: 1.10, night: 0.60 },
-      { t: 0.82, elev: 0.06, sun: 0x8a9fd0, sunI: 0.55, hs: 0x44507a, hg: 0x33333e, hi: 1.25, top: 0x05080f, hor: 0x131a2c, fog: 0x10161f, exp: 1.15, night: 1.00 },
+      { t: 0.70, elev: 0.14, sun: 0xc08aa8, sunI: 1.20, hs: 0x6a6a92, hg: 0x424050, hi: 1.45, top: 0x141c33, hor: 0x6a4a5a, fog: 0x3a3448, exp: 1.16, night: 0.60 },
+      { t: 0.82, elev: 0.16, sun: 0x9fb4e0, sunI: 1.05, hs: 0x5a6a9a, hg: 0x3e3e4c, hi: 2.0, top: 0x0a1224, hor: 0x1e2a44, fog: 0x1a2438, exp: 1.32, night: 1.00 },
       { t: 0.95, elev: 0.14, sun: 0x8a7fa0, sunI: 0.55, hs: 0x3a4260, hg: 0x1e1e26, hi: 0.60, top: 0x0d1526, hor: 0x2a3350, fog: 0x1c2434, exp: 1.12, night: 0.80 },
     ];
     const tt = ((t % 1) + 1) % 1;
