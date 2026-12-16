@@ -87,6 +87,9 @@ function faceTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  // الوشّ بيترى من ضهر القرص، فبنلفّه ١٨٠° عشان الأرقام تطلع معدولة للسواق
+  t.center.set(0.5, 0.5);
+  t.rotation = Math.PI;
   return t;
 }
 
@@ -128,7 +131,6 @@ export function attachGaugeFaces(model, parts, inner) {
     if (old && old.dispose) old.dispose();
     // القرص بيترى من ضهره، فبنعكس الچيومتري في محوره الأفقي: الأرقام تتقرا
     // صح والمؤشر بيلف في نفس اتجاه الأرقام من ناحية السواق
-    dial.scale.x = -1;
     dial.name = i === 0 ? 'gaugeSpeed' : 'gaugeRpm';
     faces.push(dial);
   });

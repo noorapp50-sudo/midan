@@ -377,7 +377,8 @@ export class Car {
     for (const n of this.parts.needles) {
       const isSpeed = n.name === 'arrowSpeed';
       const v = isSpeed ? clamp(this.speedKmh / 240, 0, 1) : this.rpm;
-      n.rotation.z = -(v * Math.PI * 1.45) + Math.PI * 0.72;
+      // الوشّ ملفوف ١٨٠° فالمؤشر بيبدأ من الناحية المقابلة
+      n.rotation.z = -(v * Math.PI * 1.45) + Math.PI * 0.72 + Math.PI;
     }
   }
 
