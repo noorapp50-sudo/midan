@@ -123,16 +123,24 @@ box('head_l', (-0.58, -2.12, 0.86), (0.34, 0.06, 0.13), LIGHT, 0.02)
 box('head_r', (0.58, -2.12, 0.86), (0.34, 0.06, 0.13), LIGHT, 0.02)
 box('tail_l', (-0.60, 2.19, 0.90), (0.36, 0.07, 0.16), TAIL, 0.02)
 box('tail_r', (0.60, 2.19, 0.90), (0.36, 0.07, 0.16), TAIL, 0.02)
-box('mirror_l', (-0.94, -0.80, 1.10), (0.24, 0.10, 0.11), PAINT2, 0.02)
-box('mirror_r', (0.94, -0.80, 1.10), (0.24, 0.10, 0.11), PAINT2, 0.02)
+box('mirror_l', (-0.96, -0.72, 0.96), (0.20, 0.09, 0.10), PAINT2, 0.02)
+box('mirror_r', (0.96, -0.72, 0.96), (0.20, 0.09, 0.10), PAINT2, 0.02)
 box('door_line_l', (-0.90, 0.10, 0.72), (0.03, 0.02, 0.62), PAINT2, 0.0)
 box('door_line_r', (0.90, 0.10, 0.72), (0.03, 0.02, 0.62), PAINT2, 0.0)
 
-# wheels: rubber tyre + rim
+# wheels: عجلة = Empty باسم Wheel_F_L وابنها الإطار والجنط (اللعبة بتلف الأب)
 for sx in (-1, 1):
-    for sy, name in ((-1.42, 'f'), (1.42, 'r')):
-        cyl('tyre_%s%s' % (name, 'l' if sx < 0 else 'r'), (sx * 0.84, sy, 0.35), 0.35, 0.24, RUBBER, 'X', 18)
-        cyl('rim_%s%s' % (name, 'l' if sx < 0 else 'r'), (sx * 0.86, sy, 0.35), 0.21, 0.26, CHROME, 'X', 12)
+    for sy, name, fb in ((-1.42, 'f', 'F'), (1.42, 'r', 'B')):
+        side = 'L' if sx < 0 else 'R'
+        emp = bpy.data.objects.new('Wheel_%s_%s' % (fb, side), None)
+        emp.empty_display_size = 0.2
+        emp.location = (sx * 0.84, sy, 0.35)
+        col.objects.link(emp)
+        t = cyl('tyre_%s%s' % (name, side), (sx * 0.84, sy, 0.35), 0.35, 0.24, RUBBER, 'X', 18)
+        r = cyl('rim_%s%s' % (name, side), (sx * 0.86, sy, 0.35), 0.21, 0.26, CHROME, 'X', 12)
+        for ob in (t, r):
+            ob.parent = emp
+            ob.matrix_parent_inverse = emp.matrix_world.inverted()
 
 # ---------------- interior (driver at -X) ----------------
 box('dash', (0, -0.58, 0.96), (1.42, 0.22, 0.16), INNER, 0.03)
