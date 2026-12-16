@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAYOUT } from './roads.js';
 
 // لوحة لافتة بنص عربي مرسوم على كانفس (النص مقروء عادي، من غير قلب)
 function signTexture(text, bg, fg) {
@@ -223,20 +224,21 @@ export function buildServices(scene, blocks) {
     const cz = b.z1 - 5 - yardD / 2;
 
     // نجيلة في باقي البلوك بدل الأرض الإنترلوك الفاضية
+    const BASE = LAYOUT.curbH;
     const lawn = new THREE.Mesh(new THREE.PlaneGeometry(bw - 3, bd - 3), grassMat);
     lawn.rotation.x = -Math.PI / 2;
-    lawn.position.set(cx, 0.035, (b.z0 + b.z1) / 2);
+    lawn.position.set(cx, BASE + 0.008, (b.z0 + b.z1) / 2);
     lawn.receiveShadow = true;
     group.add(lawn);
 
     // أرضية الحوش
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(yardW, 0.14, yardD), new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.95 }));
-    slab.position.set(cx, 0.07, cz);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(yardW, 0.16, yardD), new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.95 }));
+    slab.position.set(cx, BASE + 0.08, cz);
     slab.receiveShadow = true;
     group.add(slab);
 
     const g = new THREE.Group();
-    g.position.set(cx, 0.14, cz);
+    g.position.set(cx, BASE + 0.16, cz);
     group.add(g);
 
     // سور منخفض + بوّابة قدام
