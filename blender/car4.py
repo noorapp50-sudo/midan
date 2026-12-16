@@ -473,11 +473,24 @@ shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
 # --------------------------------------------------------------- export
-# flip the model 180 deg so its nose points at Blender -Y == glTF +Z (the game's forward)
-Rz = Matrix.Rotation(math.pi, 4, 'Z')
+# flip the model 180 deg so its nose points at Blender -Y == glTF +Z (the game's forward).
+# Baked into geometry + conjugated local frames: no node rotations left for the runtime code to overwrite.
+R3 = Matrix.Rotation(math.pi, 3, 'Z')
+Rq = R3.to_quaternion()
 for ob in list(bpy.data.objects):
-    if ob.parent is None and ob.name not in ('cam', 'sun', 'fill', 'GroundPlane'):
-        ob.matrix_world = Rz @ ob.matrix_world
+    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane'):
+        continue
+    if ob.type == 'MESH':
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=R3)
+        bm.to_mesh(ob.data)
+        ob.data.update()
+        bm.free()
+    q = ob.matrix_basis.to_quaternion()
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = Rq @ q @ Rq.inverted()
+    ob.location = R3 @ ob.location
 
 bpy.ops.object.select_all(action='SELECT')
 for ob in list(bpy.data.objects):
