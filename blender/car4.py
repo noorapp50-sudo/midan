@@ -287,21 +287,29 @@ md.angle_limit = math.radians(26)
 # --------------------------------------------------------------- interior
 box('cabin_liner', (0, -0.42, 1.07), (1.16, 0.90, 0.22), INNER)
 box('cabin_floor', (0, -0.30, 0.99), (1.50, 1.10, 0.06), INNER)
-# تابلوه بخطوط ناعمة: جسم مدوّر + بادّة علوية رقيقة + فتحات تكييف + شاشة
-box('dashboard', (0, 0.24, 0.98), (1.34, 0.22, 0.11), INNER, 0.030)
-box('dash_top', (0, 0.19, 1.035), (1.26, 0.15, 0.028), INNER, 0.024)
-box('dash_lip', (0, 0.13, 1.012), (1.20, 0.05, 0.018), INNER, 0.008)
-# فتحات التكييف على وشّ التابلوه قصاد السواق والراكب
-for vx in (-0.52, 0.52):
-    box('vent_%s' % ('l' if vx < 0 else 'r'), (vx, 0.135, 1.00), (0.20, 0.02, 0.075), VENT, 0.006)
+# تابلوه بخطوط ناعمة: جسم مدوّر + بادّة مايلة + فتحات تكييف + شاشة مايلة للسواق
+box('dashboard', (0, 0.24, 0.975), (1.34, 0.22, 0.105), INNER, 0.032)
+pad = box('dash_top', (0, 0.20, 1.028), (1.24, 0.16, 0.030), INNER, 0.020)
+pad.rotation_euler = (math.radians(-11), 0, 0)
+# شريط كروم رفيع على الحرف = خط ناعم بيلمع
+lip = box('dash_lip', (0, 0.122, 1.006), (1.22, 0.016, 0.010), CHROME, 0.004)
+lip.rotation_euler = (math.radians(-11), 0, 0)
+# فتحة التهوية الطويلة تحت الزجاج
+box('dash_demist', (0, 0.285, 1.020), (1.10, 0.030, 0.008), DARK, 0.003)
+# شبكة سماعة على يمين التابلوه
+box('dash_grille', (-0.50, 0.20, 1.042), (0.34, 0.13, 0.006), VENT, 0.003)
+# فتحات التكييف: مدوّرة وغاطسة في الوشّ المايل
+for vx, tag in ((0.50, 'l'), (-0.50, 'r')):
+    v = box('vent_%s' % tag, (vx, 0.148, 1.000), (0.19, 0.026, 0.072), VENT, 0.010)
+    v.rotation_euler = (math.radians(-11), 0, 0)
     for k in range(3):
-        box('vent_slat_%s%d' % ('l' if vx < 0 else 'r', k), (vx, 0.126, 0.978 + k * 0.022), (0.185, 0.008, 0.007), DARK, 0.002)
-# شاشة صغيرة في النص
-box('screen', (0, 0.145, 1.005), (0.20, 0.012, 0.105), SCREEN, 0.006)
-box('screen_bezel', (0, 0.152, 1.005), (0.225, 0.010, 0.125), DARK, 0.005)
-
-# binnacle + two 9 cm gauges sitting right behind the wheel, 8 cm clear of its top rim
-box('binnacle', (0.36, 0.085, 1.11), (0.30, 0.07, 0.14), INNER, 0.012)
+        sl = box('vent_slat_%s%d' % (tag, k), (vx, 0.138, 0.976 + k * 0.023), (0.175, 0.010, 0.006), CHROME, 0.002)
+        sl.rotation_euler = (math.radians(-11), 0, 0)
+# شاشة صغيرة مايلة ناحية السواق
+bez = box('screen_bezel', (0, 0.150, 1.030), (0.225, 0.012, 0.130), DARK, 0.006)
+bez.rotation_euler = (math.radians(-20), 0, 0)
+scr = box('screen', (0, 0.142, 1.030), (0.200, 0.012, 0.108), SCREEN, 0.004)
+scr.rotation_euler = (math.radians(-20), 0, 0)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
