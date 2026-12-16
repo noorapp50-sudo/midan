@@ -140,7 +140,7 @@ export function buildRoads(scene) {
     }
   }
 
-  const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTexture(), color: 0xe4e4e4, roughness: 0.96, metalness: 0 });
+  const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTexture(), color: 0xf2ece2, roughness: 0.9, metalness: 0.02 });
   const walkMat = new THREE.MeshStandardMaterial({ map: sidewalkTexture(), color: 0xffffff, roughness: 0.92 });
   const curbMat = new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: 0.9 });
   const markMat = new THREE.MeshStandardMaterial({ color: 0xf3f0e4, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

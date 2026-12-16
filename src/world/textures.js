@@ -20,30 +20,70 @@ function noise(ctx, w, h, amount, alpha) {
 export function asphaltTexture() {
   const S = 512;
   const c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#575652';
+  x.fillStyle = '#6b6963';
   x.fillRect(0, 0, S, S);
-  // big soft tonal patches: old/new asphalt, oil, repairs
-  for (let i = 0; i < 22; i++) {
-    const cx = Math.random() * S, cy = Math.random() * S, r = 60 + Math.random() * 130;
+  // بقع كبيرة: أسفلت جديد/قديم، زيت، ترقيعات
+  for (let i = 0; i < 26; i++) {
+    const cx = Math.random() * S, cy = Math.random() * S, r = 50 + Math.random() * 140;
     const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
     const dark = Math.random() < 0.55;
-    const col = dark ? '70,68,64' : '104,102,96';
-    g.addColorStop(0, `rgba(${col},${0.14 + Math.random() * 0.16})`);
+    const col = dark ? '78,76,71' : '124,121,113';
+    g.addColorStop(0, `rgba(${col},${0.16 + Math.random() * 0.18})`);
     g.addColorStop(1, `rgba(${col},0)`);
     x.fillStyle = g;
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
   }
-  // medium aggregate: soft, low contrast, no pixel-level static
-  for (let i = 0; i < 2000; i++) {
-    const r = 2.2 + Math.random() * 3.6;
-    const g = 62 + Math.random() * 40;
-    x.fillStyle = `rgba(${g},${g - 2},${g - 5},${0.09 + Math.random() * 0.14})`;
+  // ترقيعات: مستطيلات بحواف خشنة ودرجة مختلفة
+  for (let i = 0; i < 7; i++) {
+    const w = 50 + Math.random() * 130, h = 40 + Math.random() * 110;
+    const px = Math.random() * (S - w), py = Math.random() * (S - h);
+    x.save();
+    x.beginPath();
+    x.moveTo(px, py);
+    for (let k = 0; k <= 8; k++) x.lineTo(px + (w * k) / 8, py + (Math.random() - 0.5) * 6);
+    for (let k = 0; k <= 8; k++) x.lineTo(px + w + (Math.random() - 0.5) * 6, py + (h * k) / 8);
+    for (let k = 8; k >= 0; k--) x.lineTo(px + (w * k) / 8, py + h + (Math.random() - 0.5) * 6);
+    for (let k = 8; k >= 0; k--) x.lineTo(px + (Math.random() - 0.5) * 6, py + (h * k) / 8);
+    x.closePath();
+    const tone = Math.random() < 0.5 ? '96,93,87' : '82,80,75';
+    x.fillStyle = `rgba(${tone},${0.5 + Math.random() * 0.3})`;
+    x.fill();
+    x.strokeStyle = 'rgba(52,50,47,0.5)';
+    x.lineWidth = 1.6;
+    x.stroke();
+    x.restore();
+  }
+  // حصى ناعم
+  for (let i = 0; i < 2600; i++) {
+    const r = 1.4 + Math.random() * 2.8;
+    const g = 78 + Math.random() * 52;
+    x.fillStyle = `rgba(${g},${g - 2},${g - 6},${0.10 + Math.random() * 0.16})`;
     x.beginPath(); x.arc(Math.random() * S, Math.random() * S, r, 0, 7); x.fill();
   }
-  // a few faint cracks
-  for (let i = 0; i < 9; i++) {
-    x.strokeStyle = `rgba(48,46,44,${0.10 + Math.random() * 0.1})`;
-    x.lineWidth = 1.2 + Math.random() * 1.3;
+  // حبيبات دقيقة
+  for (let i = 0; i < 5000; i++) {
+    const g = 70 + Math.random() * 70;
+    x.fillStyle = `rgba(${g},${g - 2},${g - 5},0.35)`;
+    x.fillRect(Math.random() * S, Math.random() * S, 1, 1);
+  }
+  // خطوط قار (seams) وخدوش
+  for (let i = 0; i < 6; i++) {
+    const y0 = Math.random() * S;
+    x.strokeStyle = 'rgba(44,42,40,0.55)';
+    x.lineWidth = 2.2 + Math.random() * 1.6;
+    x.beginPath(); x.moveTo(0, y0);
+    for (let px = 0; px <= S; px += 32) x.lineTo(px, y0 + (Math.random() - 0.5) * 10);
+    x.stroke();
+    x.strokeStyle = 'rgba(150,146,138,0.16)';
+    x.lineWidth = 1;
+    x.beginPath(); x.moveTo(0, y0 + 2.4);
+    for (let px = 0; px <= S; px += 32) x.lineTo(px, y0 + 2.4 + (Math.random() - 0.5) * 10);
+    x.stroke();
+  }
+  // شقوق
+  for (let i = 0; i < 12; i++) {
+    x.strokeStyle = `rgba(42,40,38,${0.14 + Math.random() * 0.12})`;
+    x.lineWidth = 1.1 + Math.random() * 1.4;
     let px = Math.random() * S, py = Math.random() * S;
     x.beginPath(); x.moveTo(px, py);
     for (let k = 0; k < 6; k++) {

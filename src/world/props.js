@@ -50,22 +50,43 @@ function palmGeo() {
   const top = seg * H;
 
   const frondParts = [];
-  const N = 11;
+  const N = 14;
   for (let f = 0; f < N; f++) {
-    const a = (f / N) * Math.PI * 2 + Math.random() * 0.25;
-    const len = 3.0 + Math.random() * 0.9;
-    const g = new THREE.PlaneGeometry(len, 0.95, 6, 1);
+    const a = (f / N) * Math.PI * 2 + rnd(-0.12, 0.12);
+    const len = 2.6 + Math.random() * 1.3;
+    const g = new THREE.PlaneGeometry(len, 1.15, 8, 1);
     const pos = g.attributes.position;
+    const droop = 1.1 + Math.random() * 1.5;
+    const twist = rnd(-0.3, 0.3);
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;
-      pos.setY(i, pos.getY(i) - u * u * 1.15);
-      pos.setZ(i, Math.sin(u * Math.PI) * 0.12);
+      pos.setY(i, pos.getY(i) - u * u * droop);
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.16 + u * twist);
     }
     g.computeVertexNormals();
     g.translate(len / 2, 0, 0);
-    g.rotateZ(-0.35 - Math.random() * 0.35);
+    // زوايا مختلفة: بعضها لفوق وبعضها بيتدلى
+    g.rotateZ(0.42 - Math.random() * 1.5);
     g.rotateY(a);
     g.translate(Math.sin(seg * 0.42) * 0.11, top + 0.1, Math.cos(seg * 0.42) * 0.05);
+    frondParts.push(g);
+  }
+  // حلقة تانية أقصر ومتدلية أكتر
+  for (let f = 0; f < 7; f++) {
+    const a = (f / 7) * Math.PI * 2 + 0.3 + rnd(-0.15, 0.15);
+    const len = 1.7 + Math.random() * 0.7;
+    const g = new THREE.PlaneGeometry(len, 0.9, 6, 1);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const u = (pos.getX(i) + len / 2) / len;
+      pos.setY(i, pos.getY(i) - u * u * (1.8 + Math.random() * 0.7));
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.1);
+    }
+    g.computeVertexNormals();
+    g.translate(len / 2, 0, 0);
+    g.rotateZ(-0.5 - Math.random() * 0.7);
+    g.rotateY(a);
+    g.translate(Math.sin(seg * 0.42) * 0.11, top - 0.15, Math.cos(seg * 0.42) * 0.05);
     frondParts.push(g);
   }
   const nutParts = [];

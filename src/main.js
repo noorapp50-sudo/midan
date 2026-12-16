@@ -98,14 +98,14 @@ async function main() {
 
   let traffic = null;
   if (!TEST) try {
-    traffic = await buildTraffic(engine.scene, 20, undefined, city.spawn);
+    traffic = await buildTraffic(engine.scene, 30, undefined, city.spawn);
   } catch (e) {
     console.warn('traffic failed', e);
   }
 
   let peds = null;
   if (!TEST) try {
-    peds = await buildPedestrians(engine.scene, 32, city.spawn);
+    peds = await buildPedestrians(engine.scene, 44, city.spawn);
   } catch (e) {
     console.warn('pedestrians failed', e);
   }

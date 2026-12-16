@@ -197,6 +197,19 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
     });
   }
 
+  // عربيات مضمونة قريبة من اللاعب عشان الكادر فيه حياة من أول ٥٠ متر
+  {
+    const nearAve = L.aveX.reduce((best, v) => (Math.abs(v - origin.x) < Math.abs(best - origin.x) ? v : best), L.aveX[0]);
+    const nNear = Math.min(7, cars.length);
+    for (let i = 0; i < nNear; i++) {
+      const dir = i % 2 === 0 ? -1 : 1;
+      cars[i].axis = 'z';
+      cars[i].dir = dir;
+      cars[i].x = nearAve + (dir > 0 ? -2.9 : 2.9);
+      cars[i].z = origin.z + dir * (14 + i * 11);
+    }
+  }
+
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
