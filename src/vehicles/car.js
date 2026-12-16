@@ -286,8 +286,8 @@ export class Car {
 
           // عتب + أرضية بلون العربية يقفلوا فتحة الباب من تحت
           const sillMat = body.material;
-          const sill = new THREE.Mesh(new THREE.BoxGeometry(bsize.x * 0.26, 0.06, zLen * 1.02), sillMat);
-          sill.position.set(bb.max.x - bsize.x * 0.13, yLo + 0.015, zMid);
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(bsize.x * 0.26, 0.10, zLen * 1.02), sillMat);
+          sill.position.set(bb.max.x - bsize.x * 0.13, yLo + 0.085, zMid);
           sill.name = 'door_sill';
           model.add(sill);
           const floor = new THREE.Mesh(new THREE.BoxGeometry(bsize.x * 0.30, 0.05, zLen * 1.02),
@@ -310,7 +310,7 @@ export class Car {
           // بطانة داخلية للباب بنفس لون التابلوه، بتقفل الوش الداخلي
           const card = new THREE.Mesh(
             new THREE.BoxGeometry(0.035, yLen * 0.96, zLen * 0.96),
-            new THREE.MeshStandardMaterial({ color: 0x3e3e40, roughness: 0.88 }));
+            new THREE.MeshStandardMaterial({ color: 0x6a6c70, roughness: 0.82 }));
           card.name = 'door_card';
           card.position.set(xIn - hinge.x + 0.04, yMid - hinge.y, zMid - hinge.z);
           skin.add(card);
@@ -330,6 +330,12 @@ export class Car {
           handle.name = 'door_handle';
           handle.position.set(0.006, 0, 0);
           hPivot.add(handle);
+
+          // لمبة داخلية خفيفة عشان الباب المفتوح ما يبقاش أسود
+          const cabinBulb = new THREE.PointLight(0xffe9c6, 0.55, 3.4, 2);
+          cabinBulb.position.set(bsize.x * 0.10, yMid + yLen * 0.42, zMid - zLen * 0.1);
+          cabinBulb.name = 'cabin_bulb';
+          model.add(cabinBulb);
 
           parts.door = { pivot, skin, hPivot, open: 0, target: 0 };
         }
