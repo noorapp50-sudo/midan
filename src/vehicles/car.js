@@ -211,6 +211,9 @@ export class Car {
         m.emissive = new THREE.Color(0x000000);
         m.roughness = 0.25;
       }
+      if (m.metalness !== undefined && m.metalness > 0.18) m.metalness = 0.15;
+      if (m.roughness !== undefined && m.roughness < 0.12) m.roughness = 0.16;
+      m.envMapIntensity = 0.35;
     });
 
     const root = new THREE.Group();
@@ -349,7 +352,7 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(0.36, 1.10, 0.18);
+      const localOff = new THREE.Vector3(-0.36, 1.13, 0.10);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.15, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
