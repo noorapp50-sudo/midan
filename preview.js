@@ -30176,51 +30176,38 @@ void main() {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-  var W = 1620;
   var H = 640;
-  var panel = W / 3;
   var views = [
-    { name: "\u062C\u0646\u0628", pos: [9, 0.75, 0], up: [0, 1, 0], half: 1.85, look: [0, 0.75, 0] },
-    { name: "\u0642\u062F\u0627\u0645", pos: [0, 0.8, 9], up: [0, 1, 0], half: 1.45, look: [0, 0.8, 0] },
-    { name: "\u0663/\u0664 \u0642\u062F\u0627\u0645", pos: [5.4, 2.2, 6.4], up: [0, 1, 0], half: 2, look: [0, 0.7, 0.5] }
+    { pos: [9, 0.75, 0], look: [0, 0.75, 0], hHalf: 2.45, w: 700 },
+    { pos: [0, 0.8, 9], look: [0, 0.8, 0], hHalf: 1.28, w: 400 },
+    { pos: [5.6, 2.3, 6.6], look: [0, 0.62, 0.4], hHalf: 1.75, w: 520 }
   ];
   var cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-  for (let i = 0; i < views.length; i++) {
+  function draw(i) {
     const v = views[i];
-    const x = i * panel;
-    renderer.setViewport(x, 0, panel, H);
-    renderer.setScissor(x, 0, panel, H);
-    const aspect2 = panel / H;
-    cam.left = -v.half * aspect2;
-    cam.right = v.half * aspect2;
-    cam.top = v.half;
-    cam.bottom = -v.half;
+    const x = views.slice(0, i).reduce((a, b) => a + b.w, 0);
+    const aspect2 = v.w / H;
+    const vHalf = v.hHalf / aspect2;
+    renderer.setViewport(x, 0, v.w, H);
+    renderer.setScissor(x, 0, v.w, H);
+    cam.left = -v.hHalf;
+    cam.right = v.hHalf;
+    cam.top = vHalf;
+    cam.bottom = -vHalf;
     cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
-    cam.up.set(v.up[0], v.up[1], v.up[2]);
+    cam.up.set(0, 1, 0);
     cam.lookAt(v.look[0], v.look[1], v.look[2]);
     cam.updateProjectionMatrix();
     renderer.render(scene, cam);
   }
+  function drawAll() {
+    for (let i = 0; i < views.length; i++) draw(i);
+  }
+  drawAll();
   document.body.setAttribute("data-ready", "1");
   document.body.setAttribute("data-dim", JSON.stringify(CAR_DIM));
   window.__preview = {
-    render: () => {
-      for (let i = 0; i < views.length; i++) {
-        const v = views[i];
-        const x = i * panel;
-        renderer.setViewport(x, 0, panel, H);
-        renderer.setScissor(x, 0, panel, H);
-        const aspect2 = panel / H;
-        cam.left = -v.half * aspect2;
-        cam.right = v.half * aspect2;
-        cam.top = v.half;
-        cam.bottom = -v.half;
-        cam.position.set(v.pos[0], v.pos[1], v.pos[2]);
-        cam.lookAt(v.look[0], v.look[1], v.look[2]);
-        cam.updateProjectionMatrix();
-        renderer.render(scene, cam);
-      }
-    },
+    render: drawAll,
     dataURL: () => {
       window.__preview.render();
       return canvas.toDataURL("image/jpeg", 0.85);
