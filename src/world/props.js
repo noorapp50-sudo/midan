@@ -196,16 +196,36 @@ export function buildProps(scene, blocks, intersections) {
   const poolMat = new THREE.MeshBasicMaterial({
     map: lightPoolTexture(), color: 0xffe0b0, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8,
   });
   const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, lightMats.length);
-  const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.07, 0);
+  const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.11, 0);
   lightMats.forEach((m, i) => poolMesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, poolTmp)));
   poolMesh.instanceMatrix.needsUpdate = true;
   poolMesh.frustumCulled = false;
   poolMesh.renderOrder = 3;
   group.add(poolMesh);
+  // هالة النور حوالين رأس العمود (أفقي + قايم على الطريق)
+  const glowParts = [];
+  const gh = new THREE.PlaneGeometry(3.8, 3.8); gh.rotateX(-Math.PI / 2); gh.translate(1.85, 6.94, 0);
+  glowParts.push(gh);
+  const gv = new THREE.PlaneGeometry(3.4, 3.4); gv.rotateY(Math.PI / 2); gv.translate(1.85, 6.9, 0);
+  glowParts.push(gv);
+  const glowMat = new THREE.MeshBasicMaterial({
+    map: lightPoolTexture(), color: 0xffd7a0, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
+  });
+  const glowMesh = new THREE.InstancedMesh(mergeGeometries(glowParts, false), glowMat, lightMats.length);
+  lightMats.forEach((m, i) => glowMesh.setMatrixAt(i, m));
+  glowMesh.instanceMatrix.needsUpdate = true;
+  glowMesh.frustumCulled = false;
+  glowMesh.renderOrder = 4;
+  group.add(glowMesh);
+
   group.userData.lampMat = lampMat;
   group.userData.poolMat = poolMat;
+  group.userData.glowMat = glowMat;
+  group.userData.lampPositions = lightMats.map((m) => new THREE.Vector3(1.85, 0.11, 0).applyMatrix4(m));
 
   // ---- palms: medians + corniche promenade
   const palmMats = [];

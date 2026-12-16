@@ -380,6 +380,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     { em: 0xbfd4ff, base: 1.25, tint: 0xe8f0ff },
   ];
   const winMats = [];
+  const signMats = [];
   for (const key of Object.keys(winTextures)) {
     const list = col.windows[key];
     if (!list.length) continue;
@@ -537,11 +538,17 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   // shop signs atlas
   if (col.signGeos.length) {
     const signGeo = mergeGeometries(col.signGeos, false);
-    const signs = new THREE.Mesh(signGeo, new THREE.MeshStandardMaterial({ map: signAtlas(), roughness: 0.55, metalness: 0.05 }));
+    const signMat = new THREE.MeshStandardMaterial({
+      map: signAtlas(), roughness: 0.55, metalness: 0.05,
+      emissiveMap: signAtlas(), emissive: 0xffffff, emissiveIntensity: 0,
+    });
+    signMats.push(signMat);
+    const signs = new THREE.Mesh(signGeo, signMat);
     group.add(signs);
   }
 
   group.userData.windowMats = winMats;
+  group.userData.signMats = signMats;
   buildShops(scene, col.shops);
   scene.add(group);
   return {

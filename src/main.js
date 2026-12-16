@@ -134,18 +134,55 @@ async function main() {
   const propsGroup = engine.scene.getObjectByName('props');
   const lampMat = propsGroup && propsGroup.userData.lampMat;
   const poolMat = propsGroup && propsGroup.userData.poolMat;
+  const glowMat = propsGroup && propsGroup.userData.glowMat;
+  const lampPositions = (propsGroup && propsGroup.userData.lampPositions) || [];
+  const signMats = (engine.scene.getObjectByName('buildings') || {}).userData?.signMats || [];
+
+  const poleLights = [];
+  for (let i = 0; i < 6; i++) {
+    const pl = new THREE.PointLight(0xffb264, 0, 26, 2);
+    pl.castShadow = false;
+    engine.scene.add(pl);
+    poleLights.push(pl);
+  }
+  let lastNight = 0, poleTick = 0;
+  const updatePoles = () => {
+    if (!lampPositions.length) return;
+    const px = car.pos.x, pz = car.pos.z;
+    const cand = [];
+    for (let i = 0; i < lampPositions.length; i++) {
+      const p = lampPositions[i];
+      const dx = p.x - px, dz = p.z - pz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < 6400) cand.push([d2, i]);
+    }
+    cand.sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < poleLights.length; k++) {
+      const pl = poleLights[k];
+      if (!cand[k]) { pl.intensity = 0; continue; }
+      const p = lampPositions[cand[k][1]];
+      pl.position.set(p.x, 6.5, p.z);
+      pl.intensity = 9 * lastNight;
+    }
+  };
+
   const applyTime = (t) => {
     const night = engine.setTimeOfDay(t);
+    lastNight = night;
     for (const w of winMats) w.mat.emissiveIntensity = w.base * night;
+    for (const m of signMats) m.emissiveIntensity = 1.5 * night;
     for (const m of carMats) m.emissive.setRGB(0.022 * night, 0.026 * night, 0.034 * night);
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
-    if (poolMat) poolMat.opacity = 0.9 * night;
+    if (poolMat) poolMat.opacity = 0.85 * night;
+    if (glowMat) glowMat.opacity = 0.75 * night;
     return night;
   };
   applyTime(dayT);
   engine.onUpdate((dt) => {
     dayT = (dayT + dt / DAY_LEN) % 1;
     applyTime(dayT);
+    poleTick += dt;
+    if (poleTick > 0.35) { poleTick = 0; updatePoles(); }
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
