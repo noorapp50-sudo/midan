@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0d1b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ميدان — مدينة مفتوحة</title>
-<link rel="stylesheet" href="style.css?v=1797429868">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1797430038">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -24,6 +27,7 @@
   <div class="top">
     <div class="pill" id="money">٠ ج.م</div>
     <div class="pill" id="mission">مفيش مهمة</div>
+    <button class="pill install hidden" id="btn-install">ثبّت اللعبة</button>
     <button class="icon-btn" id="btn-cam" title="كاميرا">C</button>
   </div>
 
@@ -50,6 +54,33 @@
 
 <script>window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b && e) b.textContent = 'ERR: ' + (e.message || '') + ' @' + String(e.filename || '').slice(-26) + ':' + (e.lineno || 0); });
 window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); var r = e && e.reason; if (b) b.textContent = 'REJ: ' + String((r && (r.message || r)) || '').slice(0, 100) + ' | ' + String((r && r.stack) || '').split('\n').slice(0,3).join(' / ').slice(0, 140); });</script>
-<script src="game.js?v=1797429868"></script>
+<script>
+// ---- تثبيت اللعبة كتطبيق (PWA) ----
+(function () {
+  var btn = document.getElementById('btn-install');
+  var prompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    prompt = e;
+    if (btn) btn.classList.remove('hidden');
+  });
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (!prompt) return;
+      prompt.prompt();
+      prompt.userChoice.then(function () { prompt = null; btn.classList.add('hidden'); });
+    });
+  }
+  window.addEventListener('appinstalled', function () {
+    if (btn) btn.classList.add('hidden');
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+<script src="game.js?v=1797430038"></script>
 </body>
 </html>

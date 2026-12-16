@@ -47,3 +47,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   .tbtn{width:60px;height:60px;font-size:15px;opacity:.55}
   .cams{bottom:90px}
 }
+
+.pill.install{pointer-events:auto;background:#1d7a4b;border-color:#39d98a55;color:#eafff2;font-weight:700;cursor:pointer}
+.pill.install:active{transform:scale(.97)}
+.pill.install.hidden{display:none}
