@@ -531,6 +531,7 @@ export class Car {
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
       this.setCabinHidden(true);
+      this.root.visible = false;
       // snap: a lerped camera trails the moving car and ends up outside the cabin
       camera.position.copy(desired);
       const targetQuat = new THREE.Quaternion();
@@ -541,6 +542,7 @@ export class Car {
       camera.updateProjectionMatrix();
       return;
     }
+    this.root.visible = true;
     this.setBodyHidden(false);
     this.setCabinHidden(false);
     const dist = this.camMode === 1 ? 15 : 7.4;
