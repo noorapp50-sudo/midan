@@ -154,7 +154,7 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
       // balcony per building style
       if (btype !== 'none') {
         const [bx, bz] = local(cx, cz, ry, lx, d / 2 + (btype === 'french' ? 0.22 : 0.52));
-        const bw = Math.min(winSpec.w + 1.0, colStep * 0.96);
+        const bw = Math.min(winSpec.w + 1.0, colStep * 0.96) * rnd(0.82, 1.0);
         const yb = btype === 'french' ? y - 0.5 : y - 1.05;
         if (btype === 'concrete') col.balconies.concrete.push(mat(bx, yb, bz, ry, bw / 2.4, 1, 1));
         else if (btype === 'iron') col.balconies.iron.push(mat(bx, yb, bz, ry, bw / 2.4, 1, 1));
@@ -371,13 +371,12 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     const parts = [];
     if (kind === 'concrete') {
       const slab = new THREE.BoxGeometry(2.4, 0.16, 1.05); slab.translate(0, -0.05, 0); parts.push(slab);
-      const par = new THREE.BoxGeometry(2.4, 0.9, 0.1); par.translate(0, 0.5, 0.48); parts.push(par);
-      const sl = new THREE.BoxGeometry(0.1, 0.9, 1.05); sl.translate(-1.15, 0.5, 0); parts.push(sl);
-      const sr = new THREE.BoxGeometry(0.1, 0.9, 1.05); sr.translate(1.15, 0.5, 0); parts.push(sr);
-      const ceil = new THREE.BoxGeometry(2.44, 0.12, 1.1); ceil.translate(0, 1.52, 0.02); parts.push(ceil);
+      const par = new THREE.BoxGeometry(2.4, 0.62, 0.1); par.translate(0, 0.31, 0.48); parts.push(par);
+      const rail = new THREE.BoxGeometry(2.44, 0.06, 0.14); rail.translate(0, 0.65, 0.48); parts.push(rail);
+      const sl = new THREE.BoxGeometry(0.1, 0.62, 1.05); sl.translate(-1.15, 0.31, 0); parts.push(sl);
+      const sr = new THREE.BoxGeometry(0.1, 0.62, 1.05); sr.translate(1.15, 0.31, 0); parts.push(sr);
     } else if (kind === 'iron') {
       const slab = new THREE.BoxGeometry(2.4, 0.14, 1.0); slab.translate(0, -0.05, 0); parts.push(slab);
-      const ceil = new THREE.BoxGeometry(2.42, 0.1, 1.02); ceil.translate(0, 1.5, 0.01); parts.push(ceil);
       const front = new THREE.PlaneGeometry(2.4, 0.95); front.translate(0, 0.52, 0.5); parts.push(front);
       const sl = new THREE.PlaneGeometry(1.0, 0.95); sl.rotateY(Math.PI / 2); sl.translate(-1.2, 0.52, 0); parts.push(sl);
       const sr = new THREE.PlaneGeometry(1.0, 0.95); sr.rotateY(Math.PI / 2); sr.translate(1.2, 0.52, 0); parts.push(sr);
