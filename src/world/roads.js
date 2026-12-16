@@ -119,6 +119,18 @@ export function buildRoads(scene) {
     }
   }
 
+  // الكورنيش عريض: خطوط حارات زيادة + خطوط حد الطريق
+  const czl = L.cornicheZ;
+  for (const dz of [-9.6, -4.8, 4.8, 9.6]) {
+    for (let x = X0; x < X1; x += 9) {
+      if (nearIntersection(x, czl + dz, 13)) continue;
+      dash(x, czl + dz, 2.4 + Math.random() * 1.4, 'x');
+    }
+  }
+  for (const dz of [-14.1, 14.1]) {
+    marks.push(quad(X1 - X0, 0.16, (X0 + X1) / 2, czl + dz, 0.016, 1000));
+  }
+
   // crosswalks + stop lines at every intersection
   for (const x of L.aveX) {
     for (const z of L.stZ) {

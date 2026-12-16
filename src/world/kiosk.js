@@ -163,12 +163,12 @@ export function buildTeaKiosk() {
   // طاولة وكرسيين على جنب، بمسافات صح وظل تلامس
   const table = new THREE.Group();
   table.position.set(-2.35, 0, 1.35);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.06, 16), WOOD);
-  top.position.y = 0.74;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.07, 18), WOOD);
+  top.position.y = 0.75;
   top.castShadow = true;
   table.add(top);
-  cyl(table, 0.06, 0.07, 0.72, 0, 0.37, 0, WOOD_D, 10);
-  cyl(table, 0.26, 0.26, 0.04, 0, 0.02, 0, WOOD_D, 12);
+  cyl(table, 0.07, 0.08, 0.72, 0, 0.36, 0, WOOD_D, 10);
+  cyl(table, 0.30, 0.30, 0.05, 0, 0.025, 0, WOOD_D, 14);
   const tsh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
   tsh.rotation.x = -Math.PI / 2;
   tsh.position.y = 0.012;
@@ -179,14 +179,14 @@ export function buildTeaKiosk() {
     const s = new THREE.Group();
     s.position.set(sx, 0, sz);
     s.rotation.y = ry;
-    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 14), mat(0xb8452f, 0.75));
-    seat.position.y = 0.45;
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), mat(0xb8452f, 0.75));
+    seat.position.y = 0.46;
     seat.castShadow = true;
     s.add(seat);
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 + 0.4;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.45, 6), mat(0x8f3a28, 0.8));
-      leg.position.set(Math.cos(a) * 0.12, 0.225, Math.sin(a) * 0.12);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.46, 6), mat(0x8f3a28, 0.8));
+      leg.position.set(Math.cos(a) * 0.14, 0.23, Math.sin(a) * 0.14);
       leg.castShadow = true;
       s.add(leg);
     }

@@ -30,15 +30,31 @@ function instanced(geo, material, mats, cast = true) {
 
 function umbrellaGeo() {
   const parts = [];
-  const pole = new THREE.CylinderGeometry(0.05, 0.05, 2.35, 6);
+  const pole = new THREE.CylinderGeometry(0.045, 0.055, 2.35, 8);
   pole.translate(0, 1.17, 0);
   parts.push(pole);
-  const canopy = new THREE.ConeGeometry(1.45, 0.5, 10, 1, true);
-  canopy.translate(0, 2.45, 0);
-  parts.push(canopy);
-  const rim = new THREE.CylinderGeometry(1.45, 1.45, 0.06, 10, 1, true);
-  rim.translate(0, 2.2, 0);
-  parts.push(rim);
+  // قبة مشدودة مش مثلث مسطح
+  const dome = new THREE.SphereGeometry(1.55, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.47);
+  dome.scale(1, 0.66, 1);
+  dome.translate(0, 1.98, 0);
+  parts.push(dome);
+  // ضلوع من القمة للحافة
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const rib = new THREE.CylinderGeometry(0.02, 0.02, 1.52, 4);
+    rib.rotateZ(Math.PI / 2 - 0.30);
+    rib.translate(0.74, 0, 0);
+    rib.rotateY(a);
+    rib.translate(0, 2.02, 0);
+    parts.push(rib);
+  }
+  // حافة متدلية + رأس
+  const skirt = new THREE.CylinderGeometry(1.55, 1.63, 0.13, 18, 1, true);
+  skirt.translate(0, 1.94, 0);
+  parts.push(skirt);
+  const tip = new THREE.SphereGeometry(0.085, 8, 6);
+  tip.translate(0, 2.66, 0);
+  parts.push(tip);
   return mergeGeometries(parts, false);
 }
 

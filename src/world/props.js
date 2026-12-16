@@ -41,27 +41,32 @@ function palmGeo() {
   const seg = 9;
   const H = 1.0;
   for (let i = 0; i < seg; i++) {
-    const r0 = 0.19 - i * 0.012;
-    const r1 = 0.19 - (i + 1) * 0.012;
-    const c = new THREE.CylinderGeometry(Math.max(0.1, r1), r0, H, 7);
+    const r0 = 0.31 - i * 0.021;
+    const r1 = 0.31 - (i + 1) * 0.021;
+    const c = new THREE.CylinderGeometry(Math.max(0.11, r1), r0, H, 9);
     c.translate(Math.sin(i * 0.42) * 0.11, H * 0.5 + i * H, Math.cos(i * 0.42) * 0.05);
     trunkParts.push(c);
   }
+  // قاعدة عريضة متدرجة عند الأرض
+  const fl = new THREE.CylinderGeometry(0.31, 0.46, 0.85, 10);
+  fl.translate(0, 0.42, 0);
+  trunkParts.push(fl);
   const top = seg * H;
 
   const frondParts = [];
-  const N = 14;
+  const N = 18;
   for (let f = 0; f < N; f++) {
     const a = (f / N) * Math.PI * 2 + rnd(-0.12, 0.12);
     const len = 2.2 + Math.random() * 0.7;
-    const g = new THREE.PlaneGeometry(len, 0.58, 8, 1);
+    const g = new THREE.PlaneGeometry(len, 0.46, 9, 2);
     const pos = g.attributes.position;
     const droop = 1.1 + Math.random() * 1.5;
     const twist = rnd(-0.3, 0.3);
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;
       pos.setY(i, pos.getY(i) - u * u * droop);
-      pos.setZ(i, Math.sin(u * Math.PI) * 0.1 + u * twist);
+      // ثنية على شكل V على طول عرق السعفة عشان تبقى سطح مش كارت مسطح
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.1 + u * twist + Math.abs(pos.getY(i)) * 0.85);
     }
     g.computeVertexNormals();
     g.translate(len / 2, 0, 0);
@@ -72,15 +77,15 @@ function palmGeo() {
     frondParts.push(g);
   }
   // حلقة تانية أقصر ومتدلية أكتر
-  for (let f = 0; f < 7; f++) {
-    const a = (f / 7) * Math.PI * 2 + 0.3 + rnd(-0.15, 0.15);
+  for (let f = 0; f < 11; f++) {
+    const a = (f / 11) * Math.PI * 2 + 0.3 + rnd(-0.15, 0.15);
     const len = 1.4 + Math.random() * 0.6;
-    const g = new THREE.PlaneGeometry(len, 0.46, 6, 1);
+    const g = new THREE.PlaneGeometry(len, 0.42, 7, 2);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;
       pos.setY(i, pos.getY(i) - u * u * (1.8 + Math.random() * 0.7));
-      pos.setZ(i, Math.sin(u * Math.PI) * 0.1);
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.1 + Math.abs(pos.getY(i)) * 0.85);
     }
     g.computeVertexNormals();
     g.translate(len / 2, 0, 0);
@@ -106,7 +111,10 @@ function palmGeo() {
 /* ---------------- traffic light ---------------- */
 function trafficLightGeo() {
   const parts = [];
-  const pole = new THREE.CylinderGeometry(0.11, 0.14, 5.6, 6); pole.translate(0, 2.8, 0); parts.push(pole);
+  // قاعدة خرسانية تحت العمود عشان ما يبقاش عايم
+  const pad = new THREE.CylinderGeometry(0.46, 0.52, 0.22, 12); pad.translate(0, 0.11, 0); parts.push(pad);
+  const plinth = new THREE.BoxGeometry(0.66, 0.30, 0.66); plinth.translate(0, 0.15, 0); parts.push(plinth);
+  const pole = new THREE.CylinderGeometry(0.11, 0.16, 5.6, 8); pole.translate(0, 2.8, 0); parts.push(pole);
   const box = new THREE.BoxGeometry(0.42, 1.15, 0.34); box.translate(0, 5.0, 0.2); parts.push(box);
   const arm = new THREE.CylinderGeometry(0.06, 0.06, 3.2, 5); arm.rotateX(Math.PI / 2); arm.translate(0, 5.5, 1.6); parts.push(arm);
   const head2 = new THREE.BoxGeometry(0.34, 1.0, 0.42); head2.translate(0, 5.0, 3.1); parts.push(head2);
@@ -336,7 +344,7 @@ export function buildProps(scene, blocks, intersections) {
   const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd6db, roughness: 0.45, metalness: 0.12 });
   const railLen = (L.aveX[L.aveX.length - 1] - L.aveX[0]) + 160;
   const rail = new THREE.Mesh(railingGeo(railLen), railMat);
-  rail.position.set((L.aveX[0] + L.aveX[L.aveX.length - 1]) / 2, L.curbH, L.cornicheZ - L.cornicheW / 2 - 1.2);
+  rail.position.set((L.aveX[0] + L.aveX[L.aveX.length - 1]) / 2, L.curbH, L.cornicheZ - L.cornicheW / 2 - 12.3);
   group.add(rail);
 
   // ---- trash bins

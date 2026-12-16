@@ -51,6 +51,34 @@ function officer(g, x, z, ry) {
   return o;
 }
 
+
+function cylPost(parent) {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.95, 10), M(0xb9bfc4, 0.55));
+  p.position.set(0, 0.48, 0);
+  p.castShadow = true;
+  parent.add(p);
+  return p;
+}
+
+// حاجز خرساني بمقطع الجيرسي الحقيقي (قاعدة عريضة ووش مايل) بدل البوكس
+function jerseyGeo(len) {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.32, 0);
+  sh.lineTo(0.32, 0);
+  sh.lineTo(0.32, 0.09);
+  sh.lineTo(0.17, 0.30);
+  sh.lineTo(0.13, 0.80);
+  sh.lineTo(-0.13, 0.80);
+  sh.lineTo(-0.17, 0.30);
+  sh.lineTo(-0.32, 0.09);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, curveSegments: 2 });
+  g.translate(0, 0, -len / 2);
+  g.rotateY(Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function buildCheckpoint(scene, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -72,13 +100,33 @@ export function buildCheckpoint(scene, x, z) {
     [-1.6, 2.4, -0.04], [1.2, 2.0, 0.05], [3.6, 1.5, -0.03],
   ];
   const solid = [];
+  const jGeo = jerseyGeo(2.3);
+  const jMat = M(0xd9d6cd, 0.95);
   for (const [jx, jz, jr] of jerseys) {
-    const b = box(g, 2.4, 0.85, 0.62, jx, 0.42, jz, 0xd8d5cc);
+    const b = new THREE.Mesh(jGeo, jMat);
+    b.position.set(jx, 0, jz);
     b.rotation.y = jr;
-    const stripe = box(g, 2.42, 0.22, 0.64, jx, 0.72, jz, 0xd8342a, 0.8);
-    stripe.rotation.y = jr;
+    b.castShadow = true;
+    b.receiveShadow = true;
+    g.add(b);
     solid.push({ x0: x + jx - 1.3, x1: x + jx + 1.3, z0: z + jz - 0.45, z1: z + jz + 0.45 });
   }
+
+  // حاجز بوّابة أحمر/أبيض على مدخل الحارة (عمود + دراع مخطط + ثقل)
+  const boom = new THREE.Group();
+  boom.position.set(-3.6, 0, -1.9);
+  box(boom, 0.34, 0.22, 0.34, 0, 0.11, 0, 0x8d949a, 0.7);
+  cylPost(boom);
+  box(boom, 0.30, 0.52, 0.30, 0, 0.55, 0, 0xd8d5cc, 0.8);
+  box(boom, 0.34, 0.10, 0.34, 0, 0.86, 0, 0x9aa3a8, 0.6);
+  const segN = 6;
+  for (let i = 0; i < segN; i++) {
+    const col = i % 2 === 0 ? 0xd8342a : 0xf4f2ec;
+    const seg = box(boom, 0.10, 0.11, 0.62, 0, 0.92, 0.42 + i * 0.62, col, 0.75);
+    seg.rotation.x = 0;
+  }
+  box(boom, 0.26, 0.30, 0.20, 0, 0.92, -0.16, 0x4a5560, 0.8);
+  g.add(boom);
 
   // أكياس رمل
   for (let i = 0; i < 6; i++) {
