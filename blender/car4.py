@@ -289,11 +289,11 @@ box('dashboard', (0, 0.24, 0.99), (1.34, 0.22, 0.12), INNER, 0.01)
 box('dash_top', (0, 0.20, 1.045), (1.28, 0.16, 0.04), INNER, 0.01)
 
 # binnacle + two 9 cm gauges sitting right behind the wheel, 8 cm clear of its top rim
-box('binnacle', (0.36, 0.11, 1.12), (0.32, 0.10, 0.17), INNER, 0.012)
+box('binnacle', (0.36, 0.085, 1.11), (0.30, 0.07, 0.14), INNER, 0.012)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (0.36, 0.155, 1.172)
+cl.location = (0.36, 0.132, 1.172)
 cl.rotation_euler = (math.radians(90), 0, 0)
 
 def gauge(tag, dx):

@@ -418,7 +418,7 @@ export class Car {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
       // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
-      const localOff = new THREE.Vector3(-0.36, still ? 1.16 : 1.22, still ? -0.22 : -0.42);
+      const localOff = new THREE.Vector3(-0.36, still ? 1.17 : 1.22, still ? -0.34 : -0.42);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);
