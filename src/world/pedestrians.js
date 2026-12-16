@@ -16,8 +16,16 @@ const GREY = [0x9a9a96, 0xb8b4ac, 0xd0ccc4];
 const CAPS = [0x2f4a6a, 0x8a2f2f, 0x3a3a3a, 0xd8d2c0, 0x2f6a4a];
 const SKIN = [0xc79a6b, 0xb07b52, 0x8d5a3a, 0xe0b48a, 0x6b4326, 0xa87850];
 
-// مفيش أي موديل خارجي: الشخصيات كلها مبنية في blender/chars.py (char-*.glb)
-const MODELS = [];
+// الشخصيات كلها مبنية في blender/chars2.py: ٦ أشكال، هيكل واحد ٧ عظام، ٤ كليبات،
+// ميش واحد ومادة واحدة لكل شخصية (ألوان vertex colours).
+const MODELS = [
+  { url: 'assets/models/char-m1.glb?v=2', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-m2.glb?v=2', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-m3.glb?v=2', clip: /^walk$/, gender: 'm' },
+  { url: 'assets/models/char-f1.glb?v=2', clip: /^walk$/, gender: 'f' },
+  { url: 'assets/models/char-f2.glb?v=2', clip: /^walk$/, gender: 'f' },
+  { url: 'assets/models/char-f3.glb?v=2', clip: /^walk$/, gender: 'f' },
+];
 
 /* silhouette for far pedestrians: 2 triangles instead of 11k */
 let _billTex = null;
@@ -199,8 +207,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       const mat = o.material.clone();
       // gentle tint only: the source texture carries skin + cloth detail
       const base = new THREE.Color(clothColor);
-      const long = clothing === 'thobe' || clothing === 'abaya';
-      mat.color = new THREE.Color(0xffffff).lerp(base, clothing === 'suit' ? 0.1 : long ? 0.42 : 0.26);
+      mat.color = new THREE.Color(0xffffff).lerp(base, 0.06);
       mat.roughness = 0.85;
       mat.metalness = 0.02;
       if (mat.map) {
@@ -222,26 +229,14 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     holder.scale.setScalar(1 / (norm * heightScale));
     m.add(holder);
 
-    if (clothing === 'thobe' || clothing === 'abaya' || clothing === 'dress') {
-      holder.add(longGarment(clothColor, clothing === 'dress' ? 1.3 : 1.32));
-    } else if (clothing === 'tshirt' || clothing === 'shirt' || clothing === 'suit' || clothing === 'hijabplain') {
-      holder.add(torsoShell(clothColor));
-    }
+    // (الشخصيات بقت بلبسها من الموديل نفسه — مفيش ملابس مضافة بالكود)
 
     // --- head: headwear + optional beard, glued to the head bone
     m.updateMatrixWorld(true);
     const head = findHeadBone(m);
     if (head) {
-      const ws = new THREE.Vector3();
-      head.getWorldScale(ws);
-      const inv = 1 / (ws.x || 1);
-      const hw = headwear(headKind, headColor);
-      if (chance(0.28) && !female) hw.add(beard(pick(HAIR)));
-      hw.scale.setScalar(inv);
-      hw.position.y = 0.085 * inv;
-      head.add(hw);
-      // small head-size variation for face variety
-      const hs = 0.94 + Math.random() * 0.14;
+      // small head-size variation for variety only (no extra meshes)
+      const hs = 0.94 + Math.random() * 0.12;
       head.scale.multiplyScalar(hs);
     }
 
@@ -285,14 +280,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     };
     group.add(m);
 
-    // بيلبورد بسيط للبعيد
-    const billCol = new THREE.Color(pick(clothing === 'thobe' || clothing === 'abaya' ? [0xe8e4d8, 0x2b2b33, 0x4a4a52, 0xd8d2c4] : TSHIRT));
-    const bill = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.76),
-      new THREE.MeshBasicMaterial({ map: billboardTexture(), color: billCol, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, depthWrite: true }));
-    bill.position.set(0, 0.16 + 0.88, 0);
-    bill.visible = false;
-    group.add(bill);
-    ped.bill = bill;
+    ped.bill = null;   // مفيش بيلبوردات مسطحة — كل المشاة موديلات 3D
 
     peds.push(ped);
   }
@@ -356,18 +344,9 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
         p.d2 = dx * dx + dz * dz;
         if (p.bill) p.bill.position.set(p.obj.position.x, 0.16 + 0.88, p.obj.position.z);
       }
-      const sorted = peds.slice().sort((a, b) => a.d2 - b.d2);
-      for (let i = 0; i < sorted.length; i++) {
-        const p = sorted[i];
-        const full = hasModel && i < 8 && p.d2 < 34 * 34;
-        if (p.obj.visible !== full) p.obj.visible = full;
-        if (p.bill) {
-          const showBill = !full && p.d2 < 80 * 80;
-          if (p.bill.visible !== showBill) p.bill.visible = showBill;
-          if (showBill) {
-            p.bill.rotation.y = Math.atan2(player.x - p.obj.position.x, player.z - p.obj.position.z);
-          }
-        }
+      for (const p of peds) {
+        const vis = p.d2 < 85 * 85;
+        if (p.obj.visible !== vis) p.obj.visible = vis;
       }
     }
   }
