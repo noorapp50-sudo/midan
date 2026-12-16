@@ -183,7 +183,11 @@ export class Car {
       if (!m) return;
       if (Array.isArray(m)) return;
       const nm = (m.name || '').toLowerCase();
-      if (/glass|steclo|window/.test(nm)) {
+      if (/^paint$/.test(nm)) {
+        m.color = new THREE.Color(0xf2f3ef);
+        m.roughness = 0.38;
+        m.metalness = 0.05;
+      } else if (/glass|steclo|window/.test(nm)) {
         m.transparent = true;
         m.opacity = 0.46;
         m.roughness = 0.05;

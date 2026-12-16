@@ -1,0 +1,450 @@
+import bpy, bmesh, math, os
+from mathutils import Vector, Matrix
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'models', 'car-player.glb')
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+col = bpy.context.collection
+
+
+def mat(name, color, rough=0.45, metal=0.0, emit=None, alpha=1.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes.get('Principled BSDF')
+    b.inputs['Base Color'].default_value = (color[0], color[1], color[2], 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if emit:
+        for key in ('Emission Color', 'Emission'):
+            if key in b.inputs:
+                b.inputs[key].default_value = (emit[0], emit[1], emit[2], 1)
+                break
+        if 'Emission Strength' in b.inputs:
+            b.inputs['Emission Strength'].default_value = 1.1
+    if alpha < 1.0:
+        b.inputs['Alpha'].default_value = alpha
+        m.blend_method = 'BLEND'
+    return m
+
+
+PAINT = mat('paint', (0.50, 0.52, 0.55), 0.45, 0.03)
+GLASS = mat('glass', (0.14, 0.24, 0.32), 0.06, 0.0, alpha=0.58)
+RUBBER = mat('rubber', (0.035, 0.035, 0.04), 0.95, 0.0)
+RIM = mat('rim', (0.62, 0.64, 0.66), 0.32, 0.10)
+CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
+DARK = mat('dark', (0.05, 0.05, 0.055), 0.62, 0.0)
+INNER = mat('interior', (0.075, 0.075, 0.08), 0.80, 0.0)
+SEAT = mat('seat', (0.15, 0.14, 0.13), 0.86, 0.0)
+LIGHT = mat('headlight', (0.94, 0.94, 0.90), 0.12, 0.0, emit=(1.0, 0.96, 0.86))
+TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
+CLUSTER = mat('cluster', (0.03, 0.06, 0.10), 0.30, 0.0, emit=(0.20, 0.45, 0.70))
+PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
+
+
+def obj_from(name, verts, faces, materials, face_mat=None):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    ob = bpy.data.objects.new(name, me)
+    col.objects.link(ob)
+    for m in materials:
+        me.materials.append(m)
+    if face_mat:
+        for i, p in enumerate(me.polygons):
+            p.material_index = face_mat(i)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    return ob
+
+
+def box(name, c, s, material, bevel=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=c)
+    ob = bpy.context.object
+    ob.name = name
+    ob.scale = (s[0], s[1], s[2])
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    ob.data.materials.append(material)
+    if bevel > 0:
+        md = ob.modifiers.new('bev', 'BEVEL')
+        md.width = bevel
+        md.segments = 2
+        md.limit_method = 'ANGLE'
+        md.angle_limit = math.radians(40)
+    return ob
+
+
+def lathe(name, profile, material, seg=16, axis='X'):
+    """profile: list of (axial, radius); revolved about axis."""
+    verts, faces = [], []
+    n = len(profile)
+    for i in range(seg):
+        a = 2 * math.pi * i / seg
+        ca, sa = math.cos(a), math.sin(a)
+        for (ax, r) in profile:
+            if axis == 'X':
+                verts.append((ax, r * ca, r * sa))
+            else:
+                verts.append((r * ca, r * sa, ax))
+    for i in range(seg):
+        i2 = (i + 1) % seg
+        for j in range(n - 1):
+            faces.append((i * n + j, i2 * n + j, i2 * n + j + 1, i * n + j + 1))
+    ob = obj_from(name, verts, faces, [material])
+    return ob
+
+
+# --------------------------------------------------------------- proportions
+L = 4.55
+HW = 0.89          # widest half width  (1.78 m)
+WB = 2.70
+FY, RY = 1.35, -1.35          # axles
+WR, TW = 0.32, 0.21           # wheel radius, tyre width
+TRACK_HALF = 0.76             # 1.52 m track
+BELT = 0.955
+ROOF = 1.44
+
+# --------------------------------------------------------------- body + cabin (one mesh)
+rings = []
+arch_r = 0.375
+HW = 0.888
+
+BODY_K = [(0.00, 0.00), (0.60, 0.00), (0.90, 0.015), (0.975, 0.30), (1.00, 0.60),
+          (0.940, 0.855), (0.800, 1.00), (0.450, 1.00), (0.200, 1.00), (0.00, 1.00)]
+CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.972, 0.945, 0.889, 0.760, 0.000]
+CAB_Z = [None, None, None, 0.600, 0.950, 1.000, 1.150, 1.300, 1.400, 1.440]
+
+
+def prof_body(hw, zb, zt):
+    return [(fx * hw, zb + fz * (zt - zb)) for fx, fz in BODY_K]
+
+
+def prof_cabin(hw, zb, zt):
+    k = (zt - 0.95) / 0.49
+    xs = hw / 0.890
+    pts = [(0.000, zb), (0.600 * xs, zb), (0.900 * xs, zb + 0.02)]
+    for i in range(3, 10):
+        pts.append((CAB_X[i] * xs, 0.95 + (CAB_Z[i] - 0.95) * k))
+    return pts
+
+
+def ring_at(y, hw, zb, zt, t=0.0):
+    a = prof_body(hw, zb, zt)
+    if t <= 0.0:
+        k = a
+    else:
+        b = prof_cabin(hw, zb, zt)
+        k = [(a[i][0] + (b[i][0] - a[i][0]) * t, a[i][1] + (b[i][1] - a[i][1]) * t) for i in range(10)]
+    pts = list(k)
+    pts += [(-x, z) for (x, z) in reversed(k[1:-1])]
+    rings.append((y, pts, zt))
+
+
+def arch_zb(y, cy):
+    d = abs(y - cy)
+    if d >= arch_r:
+        return 0.315
+    return 0.32 + math.sqrt(max(0.0, arch_r * arch_r - d * d))
+
+
+def add_arch(cy, top=None):
+    for d in (0.375, 0.345, 0.300, 0.245, 0.185, 0.125, 0.070, 0.030, 0.0):
+        for s in ((-1, 1) if d else (1,)):
+            y = cy + s * d
+            zt, t = top(y) if top else (0.935, 0.0)
+            ring_at(y, HW, arch_zb(y, cy), zt, t)
+
+
+# front end (X = 2.275 - y)
+ring_at(2.275, 0.660, 0.340, 0.800)
+ring_at(2.200, 0.820, 0.280, 0.885)
+ring_at(2.125, 0.868, 0.250, 0.920)
+ring_at(1.920, 0.884, 0.245, 0.928)
+add_arch(FY)
+# hood: X 0.15 -> 1.35, z 0.92 -> 0.95
+ring_at(1.300, 0.888, 0.250, 0.938)
+ring_at(0.925, 0.890, 0.255, 0.950)
+# windshield: X 1.35 -> 2.05, z 0.95 -> 1.42 (34 deg from vertical)
+ring_at(0.750, 0.888, 0.255, 1.100, 0.45)
+ring_at(0.560, 0.886, 0.255, 1.240, 0.80)
+ring_at(0.380, 0.884, 0.255, 1.355, 0.95)
+ring_at(0.225, 0.882, 0.255, 1.420, 1.00)
+# roof: X 2.05 -> 3.15 (1.10 m), 2 cm crown lengthwise
+ring_at(0.100, 0.880, 0.255, 1.432, 1.00)
+ring_at(-0.325, 0.878, 0.255, 1.440, 1.00)
+ring_at(-0.420, 0.879, 0.255, 1.438, 1.00)
+ring_at(-0.500, 0.879, 0.255, 1.436, 1.00)
+ring_at(-0.735, 0.880, 0.255, 1.430, 1.00)
+ring_at(-0.875, 0.882, 0.255, 1.420, 1.00)
+
+
+def rear_top(y):
+    if y >= -0.875:
+        return (1.420 + 0.020 * (1.0 - ((y + 0.325) / 0.550) ** 2), 1.0)
+    if y >= -1.475:
+        f = (y + 0.875) / (-0.600)
+        return (1.420 + (1.020 - 1.420) * (f ** 1.5), 1.0)
+    return (1.000, 0.0)
+
+
+add_arch(RY, rear_top)
+# trunk: X 3.75 -> 4.40, z 1.00 -> 0.98
+ring_at(-1.500, 0.882, 0.245, 1.010)
+ring_at(-1.850, 0.884, 0.245, 1.000)
+ring_at(-2.125, 0.878, 0.250, 0.980)
+ring_at(-2.230, 0.850, 0.270, 0.900)
+ring_at(-2.275, 0.720, 0.320, 0.750)
+
+rings.sort(key=lambda r: -r[0])
+NV = len(rings[0][1])
+NR = len(rings)
+verts = []
+for (y, pts, zt) in rings:
+    for (x, z) in pts:
+        verts.append((x, y, z))
+faces = []
+for i in range(NR - 1):
+    for j in range(NV):
+        j2 = (j + 1) % NV
+        faces.append((i * NV + j, i * NV + j2, (i + 1) * NV + j2, (i + 1) * NV + j))
+faces.append(tuple(range(NV - 1, -1, -1)))
+faces.append(tuple((NR - 1) * NV + j for j in range(NV)))
+
+
+def body_mat(f):
+    if f >= (NR - 1) * NV:
+        return 0
+    i, j = f // NV, f % NV
+    ym = 0.5 * (rings[i][0] + rings[i + 1][0])
+    m = min(j, 17 - j)
+    if m <= 1:
+        return 2
+    if 0.225 <= ym <= 0.925 and rings[i + 1][2] > 1.05:      # windshield
+        return 1 if m >= 6 else 0
+    if -1.475 <= ym <= -0.875 and rings[i + 1][2] > 1.05:    # backlight
+        return 1 if m >= 6 else 0
+    if 5 <= m <= 7:
+        if (-0.420 <= ym <= 0.100) or (-0.735 <= ym <= -0.500):
+            return 1
+    return 0
+
+
+body = obj_from('Body', verts, faces, [PAINT, GLASS, DARK], body_mat)
+me = body.data
+for pp in me.polygons:
+    pp.use_smooth = True
+me.use_auto_smooth = True
+me.auto_smooth_angle = math.radians(30)
+me.update()
+for p in me.polygons:
+    if p.normal.z < -0.30:
+        p.material_index = 2
+md = body.modifiers.new('bev', 'BEVEL')
+md.width = 0.013
+md.segments = 2
+md.limit_method = 'ANGLE'
+md.angle_limit = math.radians(26)
+
+# trim: drip rail + belt trim along the side glass
+
+
+# --------------------------------------------------------------- interior
+box('cabin_liner', (0, -0.42, 1.07), (1.16, 0.90, 0.22), INNER)
+box('cabin_floor', (0, -0.30, 0.99), (1.50, 1.10, 0.06), INNER)
+box('dashboard', (0, 0.24, 0.99), (1.34, 0.22, 0.12), INNER, 0.01)
+box('dash_top', (0, 0.20, 1.045), (1.28, 0.16, 0.04), INNER, 0.01)
+
+cl = bpy.data.objects.new('Dashboard', None)
+col.objects.link(cl)
+cl.location = (0.34, 0.15, 1.015)
+cl.rotation_euler = (math.radians(90), 0, 0)
+for nm, off, ln, m in (('arrowSpeed', 0.0, 0.085, CHROME), ('arrowTahom', 0.0, 0.075, CHROME)):
+    pass
+dial = lathe('dial', [(-0.004, 0.0), (-0.004, 0.088), (0.006, 0.088), (0.006, 0.0)], CLUSTER, seg=20, axis='Z')
+dial.location = (0, 0, 0)
+dial.parent = cl
+for nm, r, ln, col_off in (('arrowSpeed', 0.0, 0.082, 0.0), ('arrowTahom', 0.0, 0.070, 0.0)):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    nd = bpy.context.object
+    nd.name = nm
+    nd.scale = (0.008, ln, 0.006)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    nd.location = (0, 0, 0.012)
+    nd.data.materials.append(CHROME)
+    nd.parent = cl
+
+# seats
+for sx in (0.36, -0.36):
+    box('seat_base', (sx, -0.16, 1.02), (0.44, 0.46, 0.10), SEAT, 0.02)
+    box('seat_back', (sx, -0.40, 1.12), (0.44, 0.10, 0.32), SEAT, 0.02)
+box('bench', (0, -0.42, 1.10), (1.18, 0.10, 0.30), SEAT, 0.02)
+
+# steering wheel
+bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.021, major_segments=20, minor_segments=8)
+sw = bpy.context.object
+sw.name = 'SteeringWheel'
+sw.rotation_euler = (math.radians(64), 0, 0)
+sw.location = (0.36, 0.06, 1.12)
+sw.data.materials.append(INNER)
+box('col', (0.36, 0.18, 1.08), (0.05, 0.22, 0.05), INNER).rotation_euler = (math.radians(34), 0, 0)
+box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
+
+# --------------------------------------------------------------- details
+box('bumper_f', (0, 2.26, 0.50), (1.72, 0.16, 0.26), DARK, 0.03)
+box('bumper_r', (0, -2.26, 0.50), (1.72, 0.16, 0.26), DARK, 0.03)
+box('grille', (0, 2.275, 0.74), (0.92, 0.06, 0.16), DARK, 0.01)
+box('grille_bar', (0, 2.30, 0.74), (0.96, 0.03, 0.05), CHROME, 0.005)
+for sx in (0.60, -0.60):
+    box('headlight', (sx, 2.245, 0.815), (0.30, 0.10, 0.14), LIGHT, 0.02)
+    box('taillight', (sx, -2.245, 0.83), (0.28, 0.09, 0.16), TAIL, 0.02)
+    box('mirror_arm', (sx * 0.905, 0.40, 1.005), (0.055, 0.055, 0.035), DARK)
+    box('mirror', (sx * 0.960, 0.39, 1.025), (0.085, 0.150, 0.095), PAINT, 0.02)
+    box('mirror_glass', (sx * 0.960, 0.312, 1.025), (0.070, 0.014, 0.075), DARK)
+box('plate_f', (0, 2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
+box('plate_r', (0, -2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
+box('trunk_line', (0, -1.28, 0.930), (1.50, 0.014, 0.016), DARK)
+box('trunk_lip', (0, -2.06, 0.905), (1.46, 0.020, 0.020), DARK)
+box('wiper', (0.30, 0.46, 0.972), (0.44, 0.02, 0.012), DARK).rotation_euler = (0, 0, math.radians(6))
+
+# door seams
+for sx in (1, -1):
+    box('seam_a', (sx * 0.879, 0.44, 0.72), (0.012, 0.010, 0.30), DARK)
+    box('seam_b', (sx * 0.879, -0.34, 0.72), (0.012, 0.010, 0.30), DARK)
+    box('handle', (sx * 0.895, 0.10, 0.86), (0.020, 0.13, 0.035), CHROME)
+
+# --------------------------------------------------------------- wheels
+def wheel(name, x, y):
+    grp = bpy.data.objects.new(name, None)
+    col.objects.link(grp)
+    grp.location = (x, y, WR)
+    grp.empty_display_size = 0.1
+    prof = [(-TW / 2, 0.215), (-TW / 2, 0.285), (-TW / 2 + 0.022, WR),
+            (TW / 2 - 0.022, WR), (TW / 2, 0.285), (TW / 2, 0.215)]
+    ty = lathe('tyre', prof, RUBBER, seg=18)
+    ty.parent = grp
+    disc = lathe('rim', [(TW / 2 - 0.03, 0.05), (TW / 2 - 0.03, 0.208),
+                         (TW / 2 - 0.005, 0.208), (TW / 2 - 0.005, 0.05)], RIM, seg=18)
+    disc.parent = grp
+    for i in range(5):
+        a = 2 * math.pi * i / 5
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        sp = bpy.context.object
+        sp.name = 'spoke'
+        sp.scale = (0.016, 0.032, 0.15)
+        sp.location = (TW / 2 - 0.012, math.sin(a) * 0.085, math.cos(a) * 0.085)
+        sp.rotation_euler = (-a, 0, 0)
+        sp.parent = grp
+        sp.data.materials.append(DARK)
+    hub = lathe('hub', [(TW / 2 - 0.012, 0.0), (TW / 2 - 0.012, 0.055),
+                        (TW / 2 + 0.012, 0.045), (TW / 2 + 0.012, 0.0)], CHROME, seg=14)
+    hub.parent = grp
+    for c in grp.children:
+        c.location = Vector(c.location)
+    return grp
+
+
+for nm, x, y in (('Wheel_P_P', TRACK_HALF, FY), ('Wheel_P_Z', TRACK_HALF, RY),
+                 ('Wheel_L_P', -TRACK_HALF, FY), ('Wheel_L_Z', -TRACK_HALF, RY)):
+    wheel(nm, x, y)
+
+from collections import Counter
+_rows = {}
+for f in range((NR - 1) * NV):
+    if body_mat(f) == 1:
+        i, j = f // NV, f % NV
+        ym = 0.5 * (rings[i][0] + rings[i + 1][0])
+        _rows.setdefault((min(j, 17 - j), round(ym, 2)), 0)
+        _rows[(min(j, 17 - j), round(ym, 2))] += 1
+print('GLASSROWS', sorted(_rows.items())[:40])
+print('RINGS', [(round(r[0],3), round(r[2],3)) for r in rings])
+print('PROFZ', [round(z, 2) for (x, z) in rings[20][1][:10]])
+c = Counter(pp.material_index for pp in body.data.polygons)
+print('MATCOUNT', dict(c))
+gl = [pp for pp in body.data.polygons if pp.material_index == 1]
+if gl:
+    print('GLASS y', round(min(pp.center.y for pp in gl), 2), round(max(pp.center.y for pp in gl), 2),
+          'z', round(min(pp.center.z for pp in gl), 2), round(max(pp.center.z for pp in gl), 2))
+import os as _os
+if _os.environ.get('NORENDER') == '1':
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUT), export_format='GLB', use_selection=False, export_apply=True)
+    print('EXPORTED', os.path.abspath(OUT))
+    raise SystemExit(0)
+
+# --------------------------------------------------------------- render
+scene.render.engine = 'BLENDER_EEVEE'
+scene.render.resolution_x = 900
+scene.render.resolution_y = 520
+scene.eevee.taa_render_samples = 16
+scene.eevee.use_ssr = True
+try:
+    scene.eevee.use_gtao = True
+    scene.eevee.gtao_distance = 0.35
+    scene.eevee.gtao_factor = 1.4
+    scene.eevee.use_soft_shadows = True
+except Exception as e:
+    print('eevee opts', e)
+world = bpy.data.worlds.new('w')
+scene.world = world
+world.use_nodes = True
+world.node_tree.nodes['Background'].inputs[0].default_value = (0.30, 0.36, 0.44, 1)
+world.node_tree.nodes['Background'].inputs[1].default_value = 0.85
+
+sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+sun.data.energy = 4.2
+sun.data.angle = math.radians(3)
+sun.rotation_euler = (math.radians(56), math.radians(6), math.radians(42))
+col.objects.link(sun)
+
+fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'AREA'))
+fill.data.energy = 260
+fill.data.size = 6
+fill.location = (-5, -4, 4)
+fill.rotation_euler = (Vector((0, 0, 0.7)) - Vector((-5, -4, 4))).to_track_quat('-Z', 'Y').to_euler()
+col.objects.link(fill)
+
+cam_data = bpy.data.cameras.new('cam')
+cam_data.type = 'ORTHO'
+cam = bpy.data.objects.new('cam', cam_data)
+col.objects.link(cam)
+scene.camera = cam
+
+bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
+gp = bpy.context.object
+gp.name = 'GroundPlane'
+gp.data.materials.append(mat('ground', (0.22, 0.23, 0.25), 0.9, 0.0))
+
+
+def shoot(tag, loc, tgt, osc=None, lens=None):
+    if osc:
+        cam_data.type = 'ORTHO'
+        cam_data.ortho_scale = osc
+    else:
+        cam_data.type = 'PERSP'
+        cam_data.lens = lens
+    cam.location = loc
+    cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    scene.render.filepath = '/tmp/car4-%s.png' % tag
+    bpy.ops.render.render(write_still=True)
+
+
+shoot('side', (9.0, 0.0, 0.73), (0, 0.0, 0.73), 5.0)
+shoot('front', (0, 9.0, 0.73), (0, 0, 0.73), 2.3)
+shoot('rear', (0, -9.0, 0.73), (0, 0, 0.73), 2.3)
+shoot('3q', (4.9, -6.6, 1.70), (0, -0.05, 0.72), lens=64)
+shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.66), lens=85)
+shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
+shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
+
+
+# --------------------------------------------------------------- export
+bpy.ops.object.select_all(action='SELECT')
+for ob in list(bpy.data.objects):
+    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane'):
+        ob.select_set(False)
+bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUT), export_format='GLB',
+                          use_selection=True, export_apply=True)
+print('EXPORTED', os.path.abspath(OUT))
