@@ -50,10 +50,13 @@ void main(){
 
   // ---- نجوم بالليل ----
   if (night > 0.04 && h > 0.02) {
-    vec2 sp = floor(d.xz / max(h, 0.18) * 26.0);
-    float st = hash(sp);
-    float tw = smoothstep(0.985, 1.0, st) * smoothstep(0.02, 0.22, h);
-    col += vec3(1.0, 0.98, 0.92) * tw * night * 3.2;
+    vec2 sp = d.xz / max(h, 0.18) * 30.0;
+    vec2 cell = floor(sp);
+    vec2 f = fract(sp) - 0.5;
+    float r = length(f);
+    float st = hash(cell);
+    float dot_ = smoothstep(0.30, 0.02, r) * step(0.982, st);
+    col += vec3(1.0, 0.98, 0.92) * dot_ * smoothstep(0.02, 0.20, h) * night * 2.2;
   }
 
   float s = max(dot(d, normalize(sunDir)), 0.0);
