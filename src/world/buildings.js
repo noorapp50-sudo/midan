@@ -440,9 +440,6 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     if (kind === 'concrete') {
       const slab = new THREE.BoxGeometry(2.4, 0.16, 1.05); slab.translate(0, -0.05, 0); parts.push(slab);
       const par = new THREE.BoxGeometry(2.4, 0.62, 0.1); par.translate(0, 0.31, 0.48); parts.push(par);
-      const rail = new THREE.BoxGeometry(2.44, 0.06, 0.14); rail.translate(0, 0.65, 0.48); parts.push(rail);
-      const sl = new THREE.BoxGeometry(0.1, 0.62, 1.05); sl.translate(-1.15, 0.31, 0); parts.push(sl);
-      const sr = new THREE.BoxGeometry(0.1, 0.62, 1.05); sr.translate(1.15, 0.31, 0); parts.push(sr);
     } else if (kind === 'iron') {
       const slab = new THREE.BoxGeometry(2.4, 0.14, 1.0); slab.translate(0, -0.05, 0); parts.push(slab);
       const front = new THREE.PlaneGeometry(2.4, 0.95); front.translate(0, 0.52, 0.5); parts.push(front);
@@ -451,8 +448,6 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     } else if (kind === 'enclosed') {
       const slab = new THREE.BoxGeometry(2.4, 0.14, 1.15); parts.push(slab);
       const glass = new THREE.BoxGeometry(2.3, 1.5, 0.06); glass.translate(0, 0.85, 0.55); parts.push(glass);
-      const g2 = new THREE.BoxGeometry(0.06, 1.5, 1.1); g2.translate(-1.12, 0.85, 0); parts.push(g2);
-      const g3 = new THREE.BoxGeometry(0.06, 1.5, 1.1); g3.translate(1.12, 0.85, 0); parts.push(g3);
       const roof = new THREE.BoxGeometry(2.5, 0.1, 1.2); roof.translate(0, 1.6, 0); parts.push(roof);
     } else {
       // french: railing only
@@ -480,7 +475,6 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
 
   // ACs
   const acParts = [new THREE.BoxGeometry(0.78, 0.56, 0.44)];
-  const acGrill = new THREE.BoxGeometry(0.66, 0.44, 0.02); acGrill.translate(0, 0, 0.23); acParts.push(acGrill);
   const acs = new THREE.InstancedMesh(mergeGeometries(acParts, false),
     new THREE.MeshStandardMaterial({ color: 0xdedbd2, roughness: 0.7, metalness: 0.1 }), Math.max(1, col.acs.length));
   acs.count = col.acs.length;
@@ -490,7 +484,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   group.add(acs);
 
   // water tanks
-  const tanks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1.25, 10),
+  const tanks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1.25, 8),
     new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.75 }), Math.max(1, col.tanks.length));
   tanks.count = col.tanks.length;
   tanks.userData.lod = 'detail';
