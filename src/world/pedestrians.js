@@ -211,11 +211,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       mat.color = new THREE.Color(0xffffff).lerp(base, 0.06);
       mat.roughness = 0.85;
       mat.metalness = 0.02;
-      if (mat.map) {
-        mat.emissive = new THREE.Color(0xffffff);
-        mat.emissiveMap = mat.map;
-        mat.emissiveIntensity = 0.4;
-      }
+
       o.material = mat;
     });
 
