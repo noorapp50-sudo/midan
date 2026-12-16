@@ -68,7 +68,8 @@ export function createSignals(scene) {
       list.forEach((mm, i) => im.setMatrixAt(i, mm));
       im.instanceMatrix.needsUpdate = true;
       im.frustumCulled = false;
-      im.userData.lod = 'detail';
+      // مش جزء من LOD التفاصيل: الميش الواحد بيغطي كل التقاطعات، فمركزه في نص المدينة
+      // وكان بيختفي كله لما العربية تبعد ٢٥ متر عن نص المدينة (يعني الإشارات كلها تطفى)
       meshes[axis + st] = im;
       group.add(im);
     }
