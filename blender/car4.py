@@ -479,6 +479,25 @@ shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
 shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
+# split the glazing off the body so the game can hide the shell but keep the windshield
+_body = bpy.data.objects.get('Body')
+if _body and _body.type == 'MESH':
+    bpy.ops.object.select_all(action='DESELECT')
+    _body.select_set(True)
+    bpy.context.view_layer.objects.active = _body
+    _gi = [i for i, m in enumerate(_body.data.materials) if m and m.name.startswith('glass')]
+    if _gi:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for _p in _body.data.polygons:
+            _p.select = _p.material_index in _gi
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.separate(type='SELECTED')
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for _o in bpy.data.objects:
+            if _o.name.startswith('Body.') and _o.type == 'MESH':
+                _o.name = 'glass_shell'
+        print('SPLIT glass into glass_shell')
+
 # --------------------------------------------------------------- export
 # flip the model 180 deg so its nose points at Blender -Y == glTF +Z (the game's forward).
 # Baked into geometry + conjugated local frames: no node rotations left for the runtime code to overwrite.
