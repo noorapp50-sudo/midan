@@ -185,9 +185,9 @@ export class Car {
       const nm = (m.name || '').toLowerCase();
       if (/glass|steclo|window/.test(nm)) {
         m.transparent = true;
-        m.opacity = 0.14;
-        m.roughness = 0.04;
-        m.color = new THREE.Color(0xd2e2ec);
+        m.opacity = 0.46;
+        m.roughness = 0.05;
+        m.color = new THREE.Color(0x9fb6c4);
         m.metalness = 0.05;
         m.depthWrite = false;
         m.side = THREE.DoubleSide;
