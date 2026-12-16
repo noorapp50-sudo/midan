@@ -286,6 +286,28 @@ export function buildBeach(scene) {
     }
     group.add(b);
   };
+  // شجيرة من أوراق حقيقية (مش كور)
+  const shrubMatA = new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.95, side: THREE.DoubleSide });
+  const shrubMatB = new THREE.MeshStandardMaterial({ color: 0x54803c, roughness: 0.95, side: THREE.DoubleSide });
+  const bushGeo = (() => {
+    const a = [], b = [];
+    for (let i = 0; i < 30; i++) {
+      const leaf = new THREE.PlaneGeometry(0.14, 0.66, 1, 3);
+      const pos = leaf.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        const t = (pos.getY(k) + 0.33) / 0.66;
+        pos.setZ(k, -t * t * 0.20);
+        pos.setX(k, pos.getX(k) * (1 - t * 0.8));
+      }
+      leaf.computeVertexNormals();
+      leaf.translate(0, 0.33, 0);
+      leaf.rotateX(-0.5 - Math.random() * 0.55);
+      leaf.rotateY(Math.random() * Math.PI * 2);
+      leaf.translate((Math.random() - 0.5) * 0.22, 0.42 + Math.random() * 0.26, (Math.random() - 0.5) * 0.22);
+      (i % 2 ? b : a).push(leaf);
+    }
+    return { a: mergeGeometries(a, false), b: mergeGeometries(b, false) };
+  })();
   const planter = (px2, pz2) => {
     const pl = new THREE.Group();
     pl.position.set(px2, L.curbH + 0.02, pz2);
@@ -294,12 +316,10 @@ export function buildBeach(scene) {
     pot.castShadow = true; pot.receiveShadow = true; pl.add(pot);
     const soil = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 1.3), new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 1 }));
     soil.position.y = 0.56; pl.add(soil);
-    for (let i = 0; i < 4; i++) {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.34 + Math.random() * 0.16, 7, 5), shrubMat);
-      sh.position.set((Math.random() - 0.5) * 0.7, 0.85 + Math.random() * 0.3, (Math.random() - 0.5) * 0.7);
-      sh.scale.y = 0.8;
-      sh.castShadow = true; pl.add(sh);
-    }
+    const bA = new THREE.Mesh(bushGeo.a, shrubMatA);
+    bA.castShadow = true; bA.receiveShadow = true; pl.add(bA);
+    const bB = new THREE.Mesh(bushGeo.b, shrubMatB);
+    bB.rotation.y = 1.9; bB.castShadow = true; pl.add(bB);
     group.add(pl);
   };
   const bin = (bx, bz) => {
@@ -315,6 +335,12 @@ export function buildBeach(scene) {
     bench(bx, promZ1 - 2.4);
     planter(bx + 14.5, promZ1 - 2.2);
     bin(bx + 7.2, promZ1 - 1.6);
+  }
+  // دكة وحوض جنب كل كشك عشان المشهد يبان مسكون
+  for (const kx of [-18, 42, -78, 102]) {
+    bench(kx + 4.1, promZ1 - 2.4);
+    planter(kx - 4.8, promZ1 - 2.2);
+    bin(kx + 6.8, promZ1 - 1.6);
   }
 
   // ---- عربيات واقفة على حد الكورنيش

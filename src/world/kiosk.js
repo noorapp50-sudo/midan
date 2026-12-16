@@ -162,42 +162,70 @@ export function buildTeaKiosk() {
 
   // طاولة وكرسيين على جنب، بمسافات صح وظل تلامس
   const table = new THREE.Group();
-  table.position.set(-2.35, 0, 1.35);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.07, 18), WOOD);
+  table.position.set(-2.45, 0, 1.30);
+  // سطح الطربيزة: سمك ٦ سم وحرف أغمق حواليه
+  const top = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.06, 0.86), WOOD);
   top.position.y = 0.75;
   top.castShadow = true;
+  top.receiveShadow = true;
   table.add(top);
-  cyl(table, 0.07, 0.08, 0.72, 0, 0.36, 0, WOOD_D, 10);
-  cyl(table, 0.30, 0.30, 0.05, 0, 0.025, 0, WOOD_D, 14);
-  const tsh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.035, 0.90), WOOD_D);
+  edge.position.y = 0.715;
+  table.add(edge);
+  // صندوق تحت السطح + ٤ رجلين
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.10, 0.74), WOOD_D);
+  apron.position.y = 0.655;
+  table.add(apron);
+  for (const [lx, lz] of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.06), WOOD_D);
+    leg.position.set(lx, 0.36, lz);
+    leg.castShadow = true;
+    table.add(leg);
+  }
+  const tsh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
   tsh.rotation.x = -Math.PI / 2;
   tsh.position.y = 0.012;
   table.add(tsh);
   g.add(table);
 
-  const stool = (sx, sz, ry) => {
-    const s = new THREE.Group();
-    s.position.set(sx, 0, sz);
-    s.rotation.y = ry;
-    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), mat(0xb8452f, 0.75));
-    seat.position.y = 0.46;
+  // كرسي كافيتريا: مقعد + ظهر بشرايح + ٤ رجلين
+  const chair = (sx, sz, ry) => {
+    const c = new THREE.Group();
+    c.position.set(sx, 0, sz);
+    c.rotation.y = ry;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.42), WOOD);
+    seat.position.y = 0.45;
     seat.castShadow = true;
-    s.add(seat);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 0.4;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.46, 6), mat(0x8f3a28, 0.8));
-      leg.position.set(Math.cos(a) * 0.14, 0.23, Math.sin(a) * 0.14);
-      leg.castShadow = true;
-      s.add(leg);
+    seat.receiveShadow = true;
+    c.add(seat);
+    // ظهر: قائمتين + ٣ شرايح
+    for (const bx of [-0.19, 0.19]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.46, 0.045), WOOD_D);
+      post.position.set(bx, 0.68, -0.19);
+      post.castShadow = true;
+      c.add(post);
     }
-    const ss = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
-    ss.rotation.x = -Math.PI / 2;
-    ss.position.y = 0.011;
-    s.add(ss);
-    g.add(s);
+    for (let i = 0; i < 3; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.10, 0.03), WOOD);
+      slat.position.set(0, 0.58 + i * 0.13, -0.19);
+      slat.castShadow = true;
+      c.add(slat);
+    }
+    for (const [lx, lz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.04), WOOD_D);
+      leg.position.set(lx, 0.225, lz);
+      leg.castShadow = true;
+      c.add(leg);
+    }
+    const cs = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
+    cs.rotation.x = -Math.PI / 2;
+    cs.position.y = 0.011;
+    c.add(cs);
+    g.add(c);
   };
-  stool(-2.95, 1.95, 0.3);
-  stool(-1.85, 2.05, -0.4);
+  chair(-2.45, 2.15, Math.PI);
+  chair(-3.25, 1.30, Math.PI / 2);
+  chair(-2.45, 0.45, 0);
 
   // سلة زبالة
   cyl(g, 0.19, 0.16, 0.60, 2.10, 0.30, 1.35, mat(0x37504a, 0.85), 12);
