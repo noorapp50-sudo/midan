@@ -100,18 +100,18 @@ def mathutils_matrix(rx, ry, rz):
 # ---------------- body (nose towards -Y) ----------------
 box('body_lower', (0, 0.05, 0.62), (1.80, 4.30, 0.54), PAINT, 0.07, endtaper=(0.93, 0.95), seg=3)
 box('hood', (0, -1.42, 0.89), (1.68, 1.55, 0.15), PAINT, 0.06, endtaper=(0.95, 1.0), seg=3)
-box('trunk', (0, 1.72, 0.91), (1.66, 0.95, 0.15), PAINT, 0.06, endtaper=(1.0, 0.96), seg=3)
+box('trunk', (0, 1.86, 0.90), (1.64, 0.70, 0.14), PAINT, 0.06, endtaper=(1.0, 0.95), seg=3)
 box('skirt', (0, 0.05, 0.40), (1.84, 4.10, 0.16), PAINT2, 0.03)
 
 # greenhouse: glass shell + pillars + roof
-box('glass_house', (0, 0.20, 1.13), (1.52, 1.94, 0.44), GLASS, 0.03, taper=(0.86, 0.90), seg=2)
-box('roof', (0, 0.22, 1.34), (1.44, 1.84, 0.08), PAINT, 0.045, seg=2)
-box('pillar_a_l', (-0.70, -0.72, 1.06), (0.08, 0.09, 0.34), PAINT, 0.02, rot=(0.30, 0, 0))
-box('pillar_a_r', (0.70, -0.72, 1.06), (0.08, 0.09, 0.34), PAINT, 0.02, rot=(0.30, 0, 0))
+box('glass_house', (0, 0.34, 1.12), (1.52, 2.10, 0.42), GLASS, 0.03, taper=(0.86, 0.92), seg=2)
+box('roof', (0, 0.30, 1.33), (1.44, 1.92, 0.08), PAINT, 0.045, seg=2)
+box('pillar_a_l', (-0.70, -0.62, 1.02), (0.07, 0.08, 0.28), PAINT, 0.02, rot=(0.34, 0, 0))
+box('pillar_a_r', (0.70, -0.62, 1.02), (0.07, 0.08, 0.28), PAINT, 0.02, rot=(0.34, 0, 0))
 box('pillar_b_l', (-0.72, 0.22, 1.06), (0.07, 0.07, 0.36), PAINT, 0.02)
 box('pillar_b_r', (0.72, 0.22, 1.06), (0.07, 0.07, 0.36), PAINT, 0.02)
-box('pillar_c_l', (-0.68, 0.90, 1.06), (0.08, 0.10, 0.34), PAINT, 0.02, rot=(-0.26, 0, 0))
-box('pillar_c_r', (0.68, 0.90, 1.06), (0.08, 0.10, 0.34), PAINT, 0.02, rot=(-0.26, 0, 0))
+box('pillar_c_l', (-0.68, 1.12, 1.02), (0.07, 0.09, 0.28), PAINT, 0.02, rot=(-0.30, 0, 0))
+box('pillar_c_r', (0.68, 1.12, 1.02), (0.07, 0.09, 0.28), PAINT, 0.02, rot=(-0.30, 0, 0))
 
 # bumpers, grille, lights
 box('bumper_f', (0, -2.14, 0.56), (1.74, 0.24, 0.36), PAINT, 0.06, endtaper=(0.94, 1.0), seg=2)
@@ -130,8 +130,8 @@ box('door_line_r', (0.90, 0.10, 0.72), (0.03, 0.02, 0.62), PAINT2, 0.0)
 
 # wheels: عجلة = Empty باسم Wheel_F_L وابنها الإطار والجنط (اللعبة بتلف الأب)
 for sx in (-1, 1):
-    for sy, name, fb in ((-1.42, 'f', 'F'), (1.42, 'r', 'B')):
-        side = 'L' if sx < 0 else 'R'
+    for sy, name, fb in ((-1.42, 'f', 'P'), (1.42, 'r', 'T')):
+        side = 'L' if sx < 0 else 'P'
         emp = bpy.data.objects.new('Wheel_%s_%s' % (fb, side), None)
         emp.empty_display_size = 0.2
         emp.location = (sx * 0.84, sy, 0.35)
