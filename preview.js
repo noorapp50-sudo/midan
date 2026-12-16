@@ -30117,6 +30117,7 @@ void main() {
       for (const sx of [-1, 1]) {
         box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 6e-3), 1.3, 0.3, "van-window-f");
         box(0.02, 0.48, 1.52, M.glass, sx * (halfW + 6e-3), 1.3, -1.14, "van-window-r");
+        box(0.02, 0.42, 0.46, M.glass, sx * (halfW + 6e-3), 1.3, -2.16, "van-window-r2");
         box(0.035, 0.52, 0.2, M.body, sx * (halfW + 4e-3), 1.3, -0.34, "van-pillar-b");
       }
       for (const sx of [-1, 1]) {
@@ -30195,6 +30196,16 @@ void main() {
         w.add(hub);
         w.position.set(sx * (halfW - D.wheelW / 2 - 5e-3), wheelR, sz * axle);
         g.add(w);
+        if (sz === 1) {
+          const flare = new Mesh(
+            new TorusGeometry(wheelR + 0.055, 0.05, 6, 14, Math.PI * 1.05),
+            M.body
+          );
+          flare.position.set(sx * (halfW - D.wheelW / 2 - 5e-3), wheelR, sz * axle + D.wheelW / 2 + 0.015);
+          flare.rotation.z = -0.02;
+          flare.castShadow = true;
+          g.add(flare);
+        }
         wheels.push(w);
       }
     }

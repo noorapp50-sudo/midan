@@ -223,6 +223,8 @@ export function buildCarModel(opts = {}) {
       // الشباك على سطح البودي نفسه (كان مدفون جوّاه فمكانش بيبان)
       box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 0.006), 1.30, 0.30, 'van-window-f');
       box(0.02, 0.48, 1.52, M.glass, sx * (halfW + 0.006), 1.30, -1.14, 'van-window-r');
+      // شباك تالت صغير ورا عشان الجنب ما يخلصش بمساحة فاضية
+      box(0.02, 0.42, 0.46, M.glass, sx * (halfW + 0.006), 1.30, -2.16, 'van-window-r2');
       box(0.035, 0.52, 0.20, M.body, sx * (halfW + 0.004), 1.30, -0.34, 'van-pillar-b');
     }
     for (const sx of [-1, 1]) {
@@ -314,6 +316,16 @@ export function buildCarModel(opts = {}) {
 
       w.position.set(sx * (halfW - D.wheelW / 2 - 0.005), wheelR, sz * axle);
       g.add(w);
+
+      // رفرف قدامي بيبان من المنظر الأمامي: قوس فوق العجلة عند وشها
+      if (sz === 1) {
+        const flare = new THREE.Mesh(
+          new THREE.TorusGeometry(wheelR + 0.055, 0.05, 6, 14, Math.PI * 1.05), M.body);
+        flare.position.set(sx * (halfW - D.wheelW / 2 - 0.005), wheelR, sz * axle + D.wheelW / 2 + 0.015);
+        flare.rotation.z = -0.02;
+        flare.castShadow = true;
+        g.add(flare);
+      }
       wheels.push(w);
     }
   }
