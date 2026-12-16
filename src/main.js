@@ -57,7 +57,7 @@ async function main() {
   const t0 = performance.now();
   let city;
   if (TEST) {
-    buildBuildings(engine.scene, [{ x0: -44, x1: 44, z0: -16, z1: 16 }], wallTexes);
+    buildBuildings(engine.scene, { single: true }, wallTexes);
     city = { spawn: { x: 0, z: 0, yaw: 0 }, colliders: [], counts: {} };
   } else {
     city = buildCity(engine.scene, engine, wallTexes);
@@ -84,8 +84,8 @@ async function main() {
   engine.camera.position.set(city.spawn.x, 3, city.spawn.z - 9);
   if (TEST) {
     // كاميرا ثابتة على ٧.٥ متر من واجهة العمارة، على ارتفاع نظر اللاعب
-    car.reset(34, 0, 0);
-    car.updateCamera = (cam) => { cam.position.set(0, 1.8, -6.0); cam.lookAt(0, 3.1, -11.5); };
+    car.reset(22, 0, 14);
+    car.updateCamera = (cam) => { cam.position.set(0, 1.7, 11.0); cam.lookAt(0, 3.0, 0); };
     car.updateCamera(engine.camera, 0.016);
   }
 
@@ -124,7 +124,7 @@ async function main() {
       }
       if (ev === 'reset') car.reset(city.spawn.x, city.spawn.z, city.spawn.yaw);
     }
-    if (traffic) { try { traffic.update(dt); } catch (e) { console.warn('traffic update', e); traffic = null; } }
+    if (traffic) { try { traffic.update(dt, car.pos); } catch (e) { console.warn('traffic update', e); traffic = null; } }
     if (peds) { try { peds.update(dt, car.pos); } catch (e) { console.warn('peds update', e); peds = null; } }
     car.update(dt, input);
     car.updateCamera(engine.camera, dt);

@@ -222,6 +222,12 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const col = new Collector();
   const L = 4.5;
 
+  if (blocks && blocks.single) {
+    // مبنى واحد بس لوضع الاختبار ?test=1
+    buildOne(col, 0, 0, 12, 10, 0, {
+      floors: 5, color: 0xd8c6a8, window: 'std', balcony: 'concrete', texIdx: 2, ground: 'wide', grime: true,
+    });
+  } else
   for (const b of blocks) {
     const bx0 = b.x0 + L, bx1 = b.x1 - L, bz0 = b.z0 + L, bz1 = b.z1 - L;
     const bw = bx1 - bx0, bd = bz1 - bz0;

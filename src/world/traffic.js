@@ -15,6 +15,27 @@ function classify(name) {
   return 'trim';
 }
 
+// نسخة خفيفة جدًا (حوالي ٦٠ مثلث) بتتحط للعربيات البعيدة بدل الموديل الكامل
+function makeLowCarGeometry() {
+  const parts = [];
+  const body = new THREE.BoxGeometry(1.78, 0.72, 4.15);
+  body.translate(0, 0.72, 0);
+  parts.push(body);
+  const cabin = new THREE.BoxGeometry(1.58, 0.6, 1.95);
+  cabin.translate(0, 1.34, -0.15);
+  parts.push(cabin);
+  const wheel = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 6);
+  wheel.rotateZ(Math.PI / 2);
+  for (const [wx, wz] of [[-0.86, 1.32], [0.86, 1.32], [-0.86, -1.32], [0.86, -1.32]]) {
+    const w = wheel.clone();
+    w.translate(wx, 0.33, wz);
+    parts.push(w);
+  }
+  const g = mergeGeometries(parts, false);
+  g.computeVertexNormals();
+  return g;
+}
+
 export async function buildTraffic(scene, count = 12, url = 'assets/models/traffic.glb?v=1', origin = { x: 0, z: -160 }) {
   const gltf = await new GLTFLoader().loadAsync(url);
   const model = gltf.scene;
@@ -106,6 +127,19 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
     meshes.push(im);
     group.add(im);
   }
+  // ---- LOD: ميش خفيف للعربيات البعيدة ----
+  const lowMesh = new THREE.InstancedMesh(
+    makeLowCarGeometry(),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.05 }),
+    count + parked.length,
+  );
+  lowMesh.frustumCulled = false;
+  lowMesh.castShadow = false;
+  lowMesh.name = 'traffic-lod';
+  for (let i = 0; i < count + parked.length; i++) lowMesh.setColorAt(i, new THREE.Color(COLORS[(i * 5 + 3) % COLORS.length]));
+  lowMesh.instanceColor.needsUpdate = true;
+  group.add(lowMesh);
+
   // park them once
   {
     const pm = new THREE.Matrix4();
@@ -113,11 +147,13 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
     const pe = new THREE.Euler();
     const pv = new THREE.Vector3();
     const ps = new THREE.Vector3(1, 1, 1);
+    const parkedMats = [];
     parked.forEach((p, k) => {
       pe.set(0, p.ry, 0);
       pq.setFromEuler(pe);
       pv.set(p.x, 0, p.z);
       pm.compose(pv, pq, ps);
+      parkedMats.push(pm.clone());
       for (const im of meshes) im.setMatrixAt(count + k, pm);
     });
     for (const im of meshes) im.instanceMatrix.needsUpdate = true;
@@ -167,7 +203,13 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
   const v = new THREE.Vector3();
   const s1 = new THREE.Vector3(1, 1, 1);
 
-  function update(dt) {
+  const LOD_DIST = 46;
+  const LOD2 = LOD_DIST * LOD_DIST;
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const carMats = cars.map(() => new THREE.Matrix4());
+  const total = count + parked.length;
+
+  function update(dt, focus) {
     for (let i = 0; i < cars.length; i++) {
       const car = cars[i];
       // slow down for the car ahead in the same lane
@@ -198,12 +240,30 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
       e.set(0, yaw, 0);
       q.setFromEuler(e);
       v.set(car.x, 0, car.z);
-      m4.compose(v, q, s1);
-      for (const im of meshes) im.setMatrixAt(i, m4);
+      carMats[i].compose(v, q, s1);
     }
+
+    const fx = focus ? focus.x : 0;
+    const fz = focus ? focus.z : 0;
+    let lo = 0;
+    for (let i = 0; i < total; i++) {
+      const isCar = i < count;
+      const px = isCar ? cars[i].x : parked[i - count].x;
+      const pz = isCar ? cars[i].z : parked[i - count].z;
+      const dx = px - fx, dz = pz - fz;
+      const m = isCar ? carMats[i] : parkedMats[i - count];
+      if (dx * dx + dz * dz > LOD2) {
+        lowMesh.setMatrixAt(lo++, m);
+        for (const im of meshes) im.setMatrixAt(i, hidden);
+      } else {
+        for (const im of meshes) im.setMatrixAt(i, m);
+      }
+    }
+    lowMesh.count = lo;
+    lowMesh.instanceMatrix.needsUpdate = true;
     for (const im of meshes) im.instanceMatrix.needsUpdate = true;
   }
 
   update(0.016);
-  return { group, cars, update };
+  return { group, cars, update, lowMesh, meshes };
 }
