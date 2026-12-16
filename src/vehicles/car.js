@@ -225,95 +225,6 @@ export class Car {
     parts.wheels = wheels;
     }
 
-    // ---- باب السواقة: نقطع الباب من جسم العربية ونعمله مفصلة على الحرف الأمامي ----
-    // ناحية +X هي ناحية السواقة اللي اللاعب بينزل منها (شمال العربية)
-    {
-      const body = byName['Body001'];
-      if (body && body.isMesh && body.geometry && body.geometry.attributes.position) {
-        model.updateMatrixWorld(true);
-        const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert();
-        const geo = body.geometry.clone().applyMatrix4(
-          new THREE.Matrix4().multiplyMatrices(toModel, body.matrixWorld));
-        const g = geo.index ? geo.toNonIndexed() : geo;
-        const pos = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal;
-        const bb = new THREE.Box3().setFromBufferAttribute(pos);
-        const bsize = bb.getSize(new THREE.Vector3());
-        const xIn = bb.max.x - bsize.x * 0.22;
-        const zFront = bb.min.z + bsize.z * 0.700;
-        const zBack = bb.min.z + bsize.z * 0.460;
-        const yLo = bb.min.y + bsize.y * 0.18;
-        const yHi = bb.min.y + bsize.y * 0.62;
-        const keep = [], cut = [];
-        const pad = 0.05;
-        for (let t = 0; t < pos.count; t += 3) {
-          let inside = true;
-          for (let k = 0; k < 3 && inside; k++) {
-            const vx = pos.getX(t + k), vy = pos.getY(t + k), vz = pos.getZ(t + k);
-            if (!(vx > xIn - pad && vz > zBack - pad && vz < zFront + pad && vy > yLo - pad && vy < yHi + pad)) inside = false;
-          }
-          // مفيش مثلث بيتقطع: الباب بياخد بس المثلث اللي كل رؤوسه جوّه حدوده
-          const dst = inside ? cut : keep;
-          dst.push(t, t + 1, t + 2);
-        }
-        if (cut.length > 12 && keep.length > 12) {
-          const build = (tris, name) => {
-            const ng = new THREE.BufferGeometry();
-            const P = new Float32Array(tris.length * 3), N = new Float32Array(tris.length * 3);
-            const U = uv ? new Float32Array(tris.length * 2) : null;
-            for (let i = 0; i < tris.length; i++) {
-              const s = tris[i];
-              P[i * 3] = pos.getX(s); P[i * 3 + 1] = pos.getY(s); P[i * 3 + 2] = pos.getZ(s);
-              if (nor) { N[i * 3] = nor.getX(s); N[i * 3 + 1] = nor.getY(s); N[i * 3 + 2] = nor.getZ(s); }
-              if (U) { U[i * 2] = uv.getX(s); U[i * 2 + 1] = uv.getY(s); }
-            }
-            ng.setAttribute('position', new THREE.BufferAttribute(P, 3));
-            if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-            if (U) ng.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-            ng.computeBoundingSphere();
-            ng.name = name;
-            return ng;
-          };
-          const restGeo = build(keep, 'Body001');
-          const doorGeo = build(cut, 'door_skin');
-          const doorMat = body.material.clone();
-          doorMat.side = THREE.DoubleSide;
-          const rest = new THREE.Mesh(restGeo, body.material);
-          rest.name = 'Body001';
-          model.add(rest);
-          body.visible = false;
-
-          // المفصلة على الحرف الأمامي للباب، والباب بيلف عليها للخارج
-          const hinge = new THREE.Vector3(bb.max.x - bsize.x * 0.05, (yLo + yHi) / 2, zFront);
-          doorGeo.translate(-hinge.x, -hinge.y, -hinge.z);
-          const pivot = new THREE.Group();
-          pivot.name = 'door_pivot';
-          pivot.position.copy(hinge);
-          model.add(pivot);
-          const skin = new THREE.Mesh(doorGeo, doorMat);
-          skin.name = 'door_skin';
-          pivot.add(skin);
-
-          // المقبض: بيرتفع الأول وبعدين الباب بيفتح
-          const hPivot = new THREE.Group();
-          hPivot.name = 'door_handle_pivot';
-          hPivot.position.set(
-            bb.max.x + bsize.x * 0.012 - hinge.x,
-            yHi - (yHi - yLo) * 0.18 - hinge.y,
-            zBack + (zFront - zBack) * 0.20 - hinge.z,
-          );
-          skin.add(hPivot);
-          const handle = new THREE.Mesh(
-            new THREE.BoxGeometry(0.032, 0.040, 0.20),
-            new THREE.MeshPhongMaterial({ color: 0x26282c, shininess: 80, specular: 0x9aa0a8 }));
-          handle.name = 'door_handle';
-          handle.position.set(0.006, 0, 0);
-          hPivot.add(handle);
-
-          parts.door = { pivot, skin, hPivot, open: 0, target: 0 };
-        }
-      }
-    }
-
     // ---- materials: make glass & chrome nicer ----
     model.traverse((o) => {
       if (!o.isMesh) return;
@@ -454,25 +365,6 @@ export class Car {
 
   attach(scene) { scene.add(this.root); }
 
-  /** باب العربية: المقبض بيرتفع الأول، وبعدها الباب بيفتح للخارج */
-  openDoor(open) {
-    const d = this.parts && this.parts.door;
-    if (d) d.target = open ? 1 : 0;
-  }
-
-  updateDoor(dt) {
-    const d = this.parts && this.parts.door;
-    if (!d) return;
-    const step = dt / 0.55;
-    d.open += (d.target - d.open) * Math.min(1, step * 3.2);
-    if (Math.abs(d.target - d.open) < 0.004) d.open = d.target;
-    const handleUp = Math.min(1, d.open / 0.26);
-    const swing = Math.max(0, Math.min(1, (d.open - 0.20) / 0.80));
-    const ease = swing * swing * (3 - 2 * swing);
-    d.hPivot.rotation.z = 0.95 * handleUp;
-    d.pivot.rotation.y = -1.15 * ease;
-  }
-
   setColliders(grid) { this._colliders = grid; }
 
   reset(x, z, yaw) {
@@ -570,7 +462,6 @@ export class Car {
     const rpmNorm = this.speedKmh < 1 ? 0.08 : ((this.speedKmh % 26) / 26) * 0.82 + 0.12;
     this.rpm = lerp(this.rpm, rpmNorm, 1 - Math.pow(0.02, dt));
     if (this.interior) this.interior.update(this, dt);
-    this.updateDoor(dt);
     if (this.parts.hands) this.parts.hands.update(dt);
     for (const n of this.parts.needles) {
       const isSpeed = n.name === 'arrowSpeed';
