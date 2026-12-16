@@ -40,7 +40,7 @@ export class Engine {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(0xbfd2dd, 220, 1050);
+    this.scene.fog = new THREE.Fog(0xe8c9a6, 200, 980);
 
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.15, 3000);
     this.camera.position.set(0, 6, -14);
@@ -49,7 +49,7 @@ export class Engine {
     this.updaters = [];
     this._acc = 0;
 
-    this.sunDir = new THREE.Vector3(-0.42, 0.72, 0.55).normalize();
+    this.sunDir = new THREE.Vector3(-0.62, 0.34, 0.71).normalize(); // شمس منخفضة: ضوء دافي وظلال طويلة
     this._setupSky();
     this._setupLights();
     this.resize();
@@ -66,11 +66,11 @@ export class Engine {
       depthWrite: false,
       fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x2f6f9e) },
-        horizon: { value: new THREE.Color(0xd9e6ec) },
-        bottom: { value: new THREE.Color(0x8c9a94) },
+        top: { value: new THREE.Color(0x2d5f92) },
+        horizon: { value: new THREE.Color(0xffd3a4) },
+        bottom: { value: new THREE.Color(0xa88a70) },
         sunDir: { value: this.sunDir.clone() },
-        sunColor: { value: new THREE.Color(0xfff0cf) },
+        sunColor: { value: new THREE.Color(0xffcf94) },
       },
     });
     this.sky = new THREE.Mesh(geo, this.skyMat);
@@ -80,10 +80,10 @@ export class Engine {
   }
 
   _setupLights() {
-    const hemi = new THREE.HemisphereLight(0xd6e9f7, 0x8b8072, 1.75);
+    const hemi = new THREE.HemisphereLight(0xffdcb4, 0x6e6050, 1.25);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff2d8, 2.15);
+    const sun = new THREE.DirectionalLight(0xffcf94, 2.6);
     sun.position.copy(this.sunDir).multiplyScalar(120);
     sun.castShadow = true;
     const s = 42;
@@ -101,7 +101,7 @@ export class Engine {
     this.scene.add(sun.target);
 
     // bounce light from sand/ground
-    const bounce = new THREE.DirectionalLight(0xffd9a8, 0.35);
+    const bounce = new THREE.DirectionalLight(0xffb878, 0.42);
     bounce.position.set(0.5, -0.4, -0.6);
     this.scene.add(bounce);
   }
