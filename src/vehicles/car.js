@@ -124,6 +124,25 @@ export class Car {
     });
 
     parts.steeringWheel = byName['SteeringWheel'] || null;
+    // الطايرة لازم تلف حوالين مركزها: بنعمل محور في نص الطايرة ونعلّقها فيه
+    if (parts.steeringWheel && parts.steeringWheel.parent) {
+      const wm = parts.steeringWheel;
+      wm.updateWorldMatrix(true, true);
+      const wb = new THREE.Box3().setFromObject(wm);
+      const wc = wb.getCenter(new THREE.Vector3());
+      const par = wm.parent;
+      par.updateWorldMatrix(true, false);
+      const localC = par.worldToLocal(wc.clone());
+      const pivot = new THREE.Group();
+      pivot.name = 'SteeringPivot';
+      pivot.position.copy(localC);
+      par.add(pivot);
+      wm.position.sub(localC);
+      pivot.add(wm);
+      parts.wheelMesh = wm;
+      parts.wheelSpinAxis = new THREE.Vector3(0, 0, 1).applyQuaternion(wm.quaternion).normalize();
+      parts.steeringWheel = pivot;
+    }
     for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
     parts.dashboard = byName['Dashboard'] || null;
 
@@ -410,7 +429,9 @@ export class Car {
 
     // steering wheel + needles
     if (this.parts.steeringWheel) {
-      this.parts.steeringWheel.rotation.z = this.steer * 1.7;
+      const ax = this.parts.wheelSpinAxis;
+      if (ax) this.parts.steeringWheel.quaternion.setFromAxisAngle(ax, this.steer * 1.7);
+      else this.parts.steeringWheel.rotation.z = this.steer * 1.7;
     }
     this.speedKmh = Math.abs(this.speed) * 3.6;
     const gearIdx = this.speedKmh < 1 ? 0 : Math.min(5, Math.floor(this.speedKmh / 26) + 1);
@@ -468,7 +489,7 @@ export class Car {
       // driver: head at 1.15 m, 25 cm behind the wheel, 5 deg down; slides onto the wheel when stopped
       const still = Math.abs(this.speed) < 0.6;
       // eyes 1.15 m up, 25 cm behind the wheel; slide onto the wheel when stopped
-      const localOff = new THREE.Vector3(-0.37, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
+      const localOff = new THREE.Vector3(-0.10, still ? 1.26 : 1.30, still ? -0.66 : -0.74);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
       this.setBodyHidden(true);

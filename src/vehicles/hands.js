@@ -41,7 +41,7 @@ function makeHand(side, skinMat, sleeveMat) {
 }
 
 export function buildHands(car, inner, parts) {
-  const wheel = parts.steeringWheel;
+  const wheel = parts.wheelMesh || parts.steeringWheel;
   if (!wheel) return null;
 
   let gear = null;
