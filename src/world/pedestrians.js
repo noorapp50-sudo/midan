@@ -403,11 +403,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     }
   }
 
-  // بيانات الطرق للتشخيص: بنستخدمها في فحص إن المشاة على الرصيف فعلاً
-  if (typeof window !== 'undefined' && window.__midan) {
-    window.__midan.pedLayout = { aveX: LAYOUT.aveX.slice(), aveW: LAYOUT.aveW, stZ: LAYOUT.stZ.slice(), roadW };
-  }
-
   update(0.016);
-  return { group, peds, update };
+  // layout مكشوف عشان نتأكد إن كل المشاة على الرصيف فعلاً
+  return { group, peds, update, layout: { aveX: LAYOUT.aveX.slice(), aveW: LAYOUT.aveW, stZ: LAYOUT.stZ.slice(), roadW } };
 }
