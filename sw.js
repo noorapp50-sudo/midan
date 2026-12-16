@@ -1,7 +1,7 @@
 /* ميدان — service worker: بيخزّن كل حاجة عشان اللعبة تشتغل من غير نت.
    شبكة أولاً (عشان أي تحديث يوصل فوراً)، ولو مفيش نت بيرجّع النسخة المخزّنة. */
 
-const CACHE = 'midan-v2';
+const CACHE = 'midan-v3';
 const PREFIX = 'midan-';
 
 const CORE = [

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1797456042">
+<link rel="stylesheet" href="style.css?v=1797456362">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -20,6 +20,10 @@
     <div class="sub">مدينة مفتوحة</div>
     <div class="bar"><i id="bootbar"></i></div>
     <div class="status" id="bootstatus">بيتحمّل…</div>
+    <div class="boot-fail" id="bootfail" hidden>
+      <p>التحميل واقف أطول من المعتاد — يمكن النت فصل، أو المتصفح لسه ماسك نسخة قديمة من اللعبة.</p>
+      <button type="button" id="bootreload">إعادة تحميل</button>
+    </div>
   </div>
 </div>
 
@@ -88,6 +92,18 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
   }
 })();
 </script>
-<script src="game.js?v=1797456042"></script>
+<script>
+(function () {
+  var timer = setTimeout(function () {
+    var boot = document.getElementById('boot');
+    if (!boot || boot.classList.contains('gone')) return;
+    var fail = document.getElementById('bootfail');
+    if (fail) fail.hidden = false;
+  }, 25000);
+  var btn = document.getElementById('bootreload');
+  if (btn) btn.addEventListener('click', function () { clearTimeout(timer); location.reload(); });
+})();
+</script>
+<script src="game.js?v=1797456362"></script>
 </body>
 </html>
