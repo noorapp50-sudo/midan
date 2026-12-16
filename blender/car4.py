@@ -33,9 +33,11 @@ RUBBER = mat('rubber', (0.035, 0.035, 0.04), 0.95, 0.0)
 RIM = mat('rim', (0.62, 0.64, 0.66), 0.32, 0.10)
 CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
 DARK = mat('dark', (0.05, 0.05, 0.055), 0.62, 0.0)
+GREY = mat('bumper', (0.30, 0.305, 0.315), 0.55, 0.0)
+SHADE = mat('shade', (0.58, 0.585, 0.59), 0.62, 0.0)
 INNER = mat('interior', (0.075, 0.075, 0.08), 0.80, 0.0)
 SEAT = mat('seat', (0.15, 0.14, 0.13), 0.86, 0.0)
-LIGHT = mat('headlight', (0.94, 0.94, 0.90), 0.12, 0.0, emit=(1.0, 0.96, 0.86))
+LIGHT = mat('headlight', (0.66, 0.68, 0.68), 0.16, 0.0, emit=(0.16, 0.16, 0.14))
 TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
 CLUSTER = mat('cluster', (0.03, 0.06, 0.10), 0.30, 0.0, emit=(0.20, 0.45, 0.70))
 PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
@@ -104,7 +106,7 @@ HW = 0.89          # widest half width  (1.78 m)
 WB = 2.70
 FY, RY = 1.35, -1.35          # axles
 WR, TW = 0.355, 0.215           # wheel radius, tyre width
-TRACK_HALF = 0.745             # 1.52 m track
+TRACK_HALF = 0.725             # 1.52 m track
 BELT = 0.955
 ROOF = 1.44
 
@@ -118,7 +120,7 @@ BODY_K = [(0.00, 0.00), (0.60, 0.00), (0.90, 0.015), (0.975, 0.30), (1.000, 0.60
           (0.840, 0.966), (0.700, 0.966), (0.000, 0.966)]
 # cabin: one surface. x is a fraction of hw = 0.890, z absolute at roof 1.450.
 CAB_X = [0.000, 0.600, 0.900, 0.975, 1.000, 0.998, 1.000, 0.965,
-         0.910, 0.855, 0.840, 0.862, 0.000]
+         0.910, 0.855, 0.840, 0.840, 0.000]
 CAB_Z = [None, None, None, 0.300, 0.600, 0.790, 0.820, 0.960,
          1.100, 1.240, 1.330, 1.400, 1.420]
 CAB_BELT, CAB_H = 0.820, 0.600
@@ -157,7 +159,7 @@ def arch_zb(y, cy):
 
 
 def add_arch(cy, top=None):
-    for d in (0.375, 0.345, 0.300, 0.245, 0.185, 0.125, 0.070, 0.030, 0.0):
+    for d in (0.394, 0.384, 0.366, 0.340, 0.306, 0.266, 0.220, 0.172, 0.126, 0.084, 0.046, 0.0):
         for s in ((-1, 1) if d else (1,)):
             y = cy + s * d
             zt, t = top(y) if top else (0.930, 0.0)
@@ -171,7 +173,6 @@ ring_at(2.125, 0.868, 0.250, 0.900)
 ring_at(1.920, 0.884, 0.245, 0.918)
 add_arch(FY)
 # hood: X 0.15 -> 1.35, z 0.92 -> 0.95
-ring_at(1.300, 0.888, 0.250, 0.935)
 ring_at(0.925, 0.890, 0.255, 0.950)
 # windshield: X 1.35 -> 2.05, z 0.95 -> 1.42 (34 deg from vertical)
 ring_at(0.750, 0.888, 0.255, 1.075, 0.45)
@@ -198,11 +199,10 @@ def rear_top(y):
 
 add_arch(RY, rear_top)
 # trunk: X 3.75 -> 4.40, z 1.00 -> 0.98
-ring_at(-1.500, 0.882, 0.245, 1.010)
-ring_at(-1.720, 0.884, 0.245, 1.000)
-ring_at(-2.060, 0.880, 0.250, 0.945)
-ring_at(-2.150, 0.868, 0.270, 0.820)
-ring_at(-2.185, 0.800, 0.310, 0.690)
+ring_at(-1.640, 0.884, 0.245, 1.000)
+ring_at(-1.980, 0.880, 0.250, 0.945)
+ring_at(-2.070, 0.868, 0.270, 0.820)
+ring_at(-2.105, 0.800, 0.310, 0.690)
 
 rings.sort(key=lambda r: -r[0])
 NV = len(rings[0][1])
@@ -220,16 +220,33 @@ faces.append(tuple(range(NV - 1, -1, -1)))
 faces.append(tuple((NR - 1) * NV + j for j in range(NV)))
 
 
+def face_n(f):
+    vs = [verts[k] for k in faces[f]]
+    ax, ay, az = vs[1][0] - vs[0][0], vs[1][1] - vs[0][1], vs[1][2] - vs[0][2]
+    bx, by, bz = vs[2][0] - vs[0][0], vs[2][1] - vs[0][1], vs[2][2] - vs[0][2]
+    nx = ay * bz - az * by
+    ny = az * bx - ax * bz
+    nz = ax * by - ay * bx
+    L = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+    return nx / L, ny / L, nz / L
+
+
 def body_mat(f):
     if f >= (NR - 1) * NV:
         return 0
     i, j = f // NV, f % NV
     ym = 0.5 * (rings[i][0] + rings[i + 1][0])
     m = min(j, NV - 1 - j)
-    if m <= 1:
+    if m == 0:
         return 2
     fz = [verts[k][2] for k in faces[f]]
     zmin, zmax = min(fz), max(fz)
+    zc = sum(fz) / len(fz)
+    if zc < 0.275:
+        return 2
+    nx_ = face_n(f)[0]
+    if 0.30 < zc < 0.78 and 0.90 < abs(ym) < 1.80 and abs(nx_) < 0.80:
+        return 2
     if 0.260 <= ym <= 0.925 and rings[i + 1][2] > 1.05:      # windshield
         return 1 if (8 <= m <= 11 and zmin >= 0.900 and zmax <= 1.425) else 0
     if -1.420 <= ym <= -1.050 and rings[i + 1][2] > 1.05:    # backlight
@@ -240,16 +257,13 @@ def body_mat(f):
     return 0
 
 
-body = obj_from('Body', verts, faces, [PAINT, GLASS, DARK], body_mat)
+body = obj_from('Body', verts, faces, [PAINT, GLASS, DARK, SHADE], body_mat)
 me = body.data
 for pp in me.polygons:
     pp.use_smooth = True
 me.use_auto_smooth = True
 me.auto_smooth_angle = math.radians(30)
 me.update()
-for p in me.polygons:
-    if p.normal.z < -0.30:
-        p.material_index = 2
 DBGHIST = {}
 for f, p in enumerate(me.polygons):
     if f >= (NR - 1) * NV:
@@ -310,26 +324,26 @@ box('col', (0.36, 0.18, 1.08), (0.05, 0.22, 0.05), INNER).rotation_euler = (math
 box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
 
 # --------------------------------------------------------------- details
-box('bumper_f', (0, 2.26, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
-box('bumper_r', (0, -2.17, 0.52), (1.70, 0.13, 0.20), DARK, 0.03)
-box('grille', (0, 2.275, 0.74), (0.92, 0.06, 0.16), DARK, 0.01)
-box('grille_bar', (0, 2.30, 0.74), (0.96, 0.03, 0.05), CHROME, 0.005)
+box('bumper_f', (0, 2.252, 0.485), (1.60, 0.085, 0.14), GREY, 0.025)
+box('bumper_r', (0, -2.075, 0.50), (1.56, 0.08, 0.14), GREY, 0.025)
+box('grille', (0, 2.258, 0.74), (0.92, 0.05, 0.16), DARK, 0.01)
+box('grille_bar', (0, 2.283, 0.74), (0.96, 0.02, 0.05), CHROME, 0.005)
 for sx in (0.60, -0.60):
-    box('headlight', (sx, 2.245, 0.815), (0.30, 0.10, 0.14), LIGHT, 0.02)
-    box('taillight', (sx, -2.178, 0.745), (0.30, 0.06, 0.12), TAIL, 0.02)
+    box('headlight', (sx * 0.97, 2.232, 0.800), (0.24, 0.05, 0.105), LIGHT, 0.012)
+    box('taillight', (sx, -2.098, 0.745), (0.30, 0.06, 0.12), TAIL, 0.02)
     box('mirror_arm', (sx * 0.900, 0.42, 0.985), (0.055, 0.055, 0.035), DARK)
     box('mirror', (sx * 0.955, 0.41, 1.005), (0.085, 0.150, 0.095), PAINT, 0.02)
     box('mirror_glass', (sx * 0.955, 0.334, 1.005), (0.070, 0.014, 0.075), DARK)
-box('plate_f', (0, 2.33, 0.47), (0.36, 0.02, 0.11), PLATE)
-box('plate_r', (0, -2.23, 0.60), (0.36, 0.02, 0.11), PLATE)
+box('plate_f', (0, 2.288, 0.475), (0.36, 0.02, 0.10), PLATE)
+box('plate_r', (0, -2.15, 0.58), (0.36, 0.02, 0.11), PLATE)
 box('trunk_line', (0, -1.28, 0.930), (1.50, 0.014, 0.016), DARK)
-box('trunk_lip', (0, -2.06, 0.905), (1.46, 0.020, 0.020), DARK)
+
 box('wiper', (0.30, 0.46, 0.972), (0.44, 0.02, 0.012), DARK).rotation_euler = (0, 0, math.radians(6))
 
 # door seams
 for sx in (1, -1):
-    box('seam_a', (sx * 0.879, 0.44, 0.72), (0.012, 0.010, 0.30), DARK)
-    box('seam_b', (sx * 0.879, -0.34, 0.72), (0.012, 0.010, 0.30), DARK)
+
+
     box('handle', (sx * 0.895, 0.10, 0.86), (0.020, 0.13, 0.035), CHROME)
 
 # --------------------------------------------------------------- wheels
@@ -455,7 +469,7 @@ if not os.environ.get('FASTVIEW'): shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.6
 if not os.environ.get('FASTVIEW'): shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
 shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
 shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
-if not os.environ.get('FASTVIEW'): shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
+shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
 
 
 # --------------------------------------------------------------- export
