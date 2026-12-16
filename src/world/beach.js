@@ -231,7 +231,7 @@ export function buildBeach(scene) {
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     return t;
   })();
   const promGeo = new THREE.PlaneGeometry(2400, promW);
@@ -242,6 +242,22 @@ export function buildBeach(scene) {
   prom.position.set(0, L.curbH + 0.01, promC);
   prom.receiveShadow = true;
   group.add(prom);
+  // فواصل تمدد هندسية كل ٤ م: بتفضل باينة حتى في الزوايا المايلة (البلاط في الـmipmap بيسيح)
+  {
+    const joints = [];
+    for (let x = -1200; x < 1200; x += 4) {
+      joints.push(new THREE.BoxGeometry(0.055, 0.012, promW - 0.3).translate(x, 0, 0));
+    }
+    for (let z = -promW / 2 + 4; z < promW / 2; z += 4) {
+      joints.push(new THREE.BoxGeometry(2400, 0.012, 0.055).translate(0, 0, z));
+    }
+    const jg = mergeGeometries(joints, false);
+    const jm = new THREE.Mesh(jg, new THREE.MeshStandardMaterial({ color: 0x9e9077, roughness: 0.98 }));
+    jm.position.set(0, L.curbH + 0.016, promC);
+    jm.receiveShadow = true;
+    group.add(jm);
+  }
+
   // كرانيش الرصيف على الحدين
   const curbGeo = new THREE.BoxGeometry(2400, L.curbH + 0.02, 0.32);
   const curbMat2 = new THREE.MeshStandardMaterial({ color: 0xd8cfbe, roughness: 0.9 });
@@ -323,12 +339,12 @@ export function buildBeach(scene) {
     group.add(pl);
   };
   const bin = (bx, bz) => {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.82, 10), binMat);
-    b.position.set(bx, L.curbH + 0.43, bz);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.46, 10), binMat);
+    b.position.set(bx, L.curbH + 0.25, bz);
     b.castShadow = true; b.receiveShadow = true;
     group.add(b);
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.07, 10), new THREE.MeshStandardMaterial({ color: 0x2b3f3a, roughness: 0.8 }));
-    lid.position.set(bx, L.curbH + 0.87, bz);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 10), new THREE.MeshStandardMaterial({ color: 0x2b3f3a, roughness: 0.8 }));
+    lid.position.set(bx, L.curbH + 0.50, bz);
     group.add(lid);
   };
   for (let bx = -232; bx <= 232; bx += 29) {

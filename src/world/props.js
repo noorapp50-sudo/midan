@@ -394,8 +394,8 @@ export function buildProps(scene, blocks, intersections) {
 
   // ---- trash bins
   const binParts = [];
-  const binBody = new THREE.CylinderGeometry(0.34, 0.3, 0.86, 9); binBody.translate(0, 0.43, 0); binParts.push(binBody);
-  const binLid = new THREE.CylinderGeometry(0.37, 0.37, 0.07, 9); binLid.translate(0, 0.89, 0); binParts.push(binLid);
+  const binBody = new THREE.CylinderGeometry(0.19, 0.17, 0.5, 10); binBody.translate(0, 0.25, 0); binParts.push(binBody);
+  const binLid = new THREE.CylinderGeometry(0.21, 0.21, 0.05, 10); binLid.translate(0, 0.52, 0); binParts.push(binLid);
   const binMats = [];
   for (const b of blocks) {
     const n = 1 + ((Math.random() * 3) | 0);

@@ -125,8 +125,13 @@ export function buildTeaKiosk() {
   box(g, dx1 - dx0 + 0.14, 0.08, 0.14, (dx0 + dx1) / 2, dh + 0.04, D / 2 + 0.02, frameMat);
   box(g, 0.07, dh, 0.14, dx0 - 0.04, 0.25 + dh / 2, D / 2 + 0.02, frameMat);
   box(g, 0.07, dh, 0.14, dx1 + 0.04, 0.25 + dh / 2, D / 2 + 0.02, frameMat);
-  box(g, dx1 - dx0, dh, 0.07, (dx0 + dx1) / 2, 0.25 + dh / 2, D / 2 + 0.05, DARK);
-  for (const py of [1.75, 0.95]) box(g, dx1 - dx0 - 0.26, 0.52, 0.03, (dx0 + dx1) / 2, py, D / 2 + 0.10, mat(0x33454f, 0.85));
+  box(g, dx1 - dx0, dh, 0.07, (dx0 + dx1) / 2, 0.25 + dh / 2, D / 2 + 0.05, mat(0x6d5236, 0.93));
+  // شرايح خشب رأسية على الباب + قبقاب
+  for (let i = 0; i < 5; i++) {
+    const sw = (dx1 - dx0 - 0.14) / 5;
+    box(g, sw - 0.02, dh - 0.16, 0.03, dx0 + 0.07 + sw * (i + 0.5), 0.25 + dh / 2, D / 2 + 0.10, mat(i % 2 ? 0x8a6a48 : 0x7d5f3f, 0.92));
+  }
+  box(g, dx1 - dx0 - 0.06, 0.10, 0.04, (dx0 + dx1) / 2, 0.31, D / 2 + 0.11, mat(0x5b452c, 0.95));
   cyl(g, 0.035, 0.035, 0.16, dx0 + 0.14, 1.28, D / 2 + 0.13, mat(0xd9b64a, 0.4, 0.7), 8).rotation.z = Math.PI / 2;
 
   // كسوة خشب على الجناب (قوائم رأسية)
@@ -228,7 +233,7 @@ export function buildTeaKiosk() {
   chair(-2.45, 0.45, 0);
 
   // سلة زبالة
-  cyl(g, 0.19, 0.16, 0.60, 2.10, 0.30, 1.35, mat(0x37504a, 0.85), 12);
+  cyl(g, 0.14, 0.12, 0.44, 2.10, 0.22, 1.35, mat(0x37504a, 0.85), 12);
 
   return g;
 }
