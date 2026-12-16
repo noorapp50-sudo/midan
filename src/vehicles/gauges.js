@@ -9,7 +9,7 @@ import * as THREE from 'three';
 
 const SIZE = 512;
 
-function faceTexture(kind) {
+function faceTexture(kind, flipX, flipY) {
   const c = document.createElement('canvas');
   c.width = SIZE; c.height = SIZE;
   const x = c.getContext('2d');
@@ -87,10 +87,10 @@ function faceTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  // محور القرص في الموديل مقلوب رأسياً، فبنعكس الوشّ رأسياً بس
+  t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
-  t.repeat.y = -1;
-  t.offset.y = 1;
+  if (flipX) { t.repeat.x = -1; t.offset.x = 1; }
+  if (flipY) { t.repeat.y = -1; t.offset.y = 1; }
   return t;
 }
 
@@ -117,6 +117,14 @@ export function attachGaugeFaces(model, parts, inner) {
     holder.updateMatrixWorld(true);
   }
 
+  // محاور القرص في الموديل ممكن تكون مقلوبة بالنسبة للعربية، فبنقيسها مرة
+  // واحدة ونعكس الوشّ على أساسها — كده الأرقام بتتقرا صح مهما كان ترتيب الموديل
+  dials[0].updateWorldMatrix(true, false);
+  const dq = new THREE.Quaternion();
+  dials[0].getWorldQuaternion(dq);
+  const flipX = new THREE.Vector3(1, 0, 0).applyQuaternion(dq).x < 0;
+  const flipY = new THREE.Vector3(0, 1, 0).applyQuaternion(dq).y < 0;
+
   const faces = [];
   dials.forEach((dial, i) => {
     let rad = 0.045;
@@ -124,7 +132,7 @@ export function attachGaugeFaces(model, parts, inner) {
       if (!dial.geometry.boundingSphere) dial.geometry.computeBoundingSphere();
       rad = dial.geometry.boundingSphere.radius || rad;
     }
-    const tex = faceTexture(i === 0 ? 'speed' : 'rpm');
+    const tex = faceTexture(i === 0 ? 'speed' : 'rpm', flipX, flipY);
     dial.geometry.dispose();
     dial.geometry = new THREE.CircleGeometry(rad, 48);
     const old = dial.material;
@@ -136,5 +144,6 @@ export function attachGaugeFaces(model, parts, inner) {
     faces.push(dial);
   });
 
-  return { faces };
+  // لو الوشّ معكوس أفقياً، اتجاه لفّ المؤشر لازم ينعكس هو كمان
+  return { faces, needleDir: flipX ? 1 : -1 };
 }
