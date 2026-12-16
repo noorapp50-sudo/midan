@@ -220,8 +220,8 @@ export function buildCarModel(opts = {}) {
     ws.rotation.z = 0.32;
     for (const sx of [-1, 1]) {
       // الشباك على سطح البودي نفسه (كان مدفون جوّاه فمكانش بيبان)
-      box(1.24, 0.48, 0.02, M.glass, sx * (halfW + 0.006), 1.30, 0.30, 'van-window-f');
-      box(1.52, 0.48, 0.02, M.glass, sx * (halfW + 0.006), 1.30, -1.14, 'van-window-r');
+      box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 0.006), 1.30, 0.30, 'van-window-f');
+      box(0.02, 0.48, 1.52, M.glass, sx * (halfW + 0.006), 1.30, -1.14, 'van-window-r');
       box(0.035, 0.52, 0.20, M.body, sx * (halfW + 0.004), 1.30, -0.34, 'van-pillar-b');
     }
     for (const sx of [-1, 1]) {

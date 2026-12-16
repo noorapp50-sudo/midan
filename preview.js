@@ -30115,8 +30115,8 @@ void main() {
       const ws = box(0.05, 0.58, D.width - 0.34, M.glass, 1.03, 1.3, 0, "windscreen");
       ws.rotation.z = 0.32;
       for (const sx of [-1, 1]) {
-        box(1.24, 0.48, 0.02, M.glass, sx * (halfW + 6e-3), 1.3, 0.3, "van-window-f");
-        box(1.52, 0.48, 0.02, M.glass, sx * (halfW + 6e-3), 1.3, -1.14, "van-window-r");
+        box(0.02, 0.48, 1.24, M.glass, sx * (halfW + 6e-3), 1.3, 0.3, "van-window-f");
+        box(0.02, 0.48, 1.52, M.glass, sx * (halfW + 6e-3), 1.3, -1.14, "van-window-r");
         box(0.035, 0.52, 0.2, M.body, sx * (halfW + 4e-3), 1.3, -0.34, "van-pillar-b");
       }
       for (const sx of [-1, 1]) {
