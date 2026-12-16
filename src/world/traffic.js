@@ -217,7 +217,8 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
   const v = new THREE.Vector3();
   const s1 = new THREE.Vector3(1, 1, 1);
 
-  const LOD_DIST = 46;
+  const LOD_DIST = 40;
+  const FAR2 = 95 * 95;
   const LOD2 = LOD_DIST * LOD_DIST;
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const carMats = cars.map(() => new THREE.Matrix4());
@@ -269,7 +270,9 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
       const pz = isCar ? cars[i].z : parked[i - count].z;
       const dx = px - fx, dz = pz - fz;
       const m = isCar ? carMats[i] : parkedMats[i - count];
-      if (dx * dx + dz * dz > LOD2) {
+      const d2 = dx * dx + dz * dz;
+      if (d2 > FAR2) continue;
+      if (d2 > LOD2) {
         lowMesh.setMatrixAt(lo, m);
         lowMesh.setColorAt(lo, lowColors[i]);
         lo++;
