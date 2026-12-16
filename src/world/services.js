@@ -376,7 +376,7 @@ export function buildServices(scene, blocks) {
       lampAt(lx0 + 2, mz + pathW / 2 + 0.8);
       lampAt(lx1 - 2, mz - pathW / 2 - 0.8);
       // ---- كشك الشاي في نص الجرين: قاعدة + جسم + إطار + سقف + شباك بيع + باب + لافتة
-      const kx = mx + pathW / 2 + 3.6, kz = mz - 4.4;
+      const kx = mx + pathW / 2 + 3.6, kz = cz - yardD / 2 - 4.0;
       if (!inYard(kx, kz)) {
         const kiosk = new THREE.Group();
         kiosk.position.set(kx, BASE, kz);
