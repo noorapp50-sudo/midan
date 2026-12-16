@@ -193,14 +193,19 @@ export function buildBeach(scene) {
     const S = 256;
     const c = document.createElement('canvas'); c.width = S; c.height = S;
     const x = c.getContext('2d');
-    x.fillStyle = '#cbbda0'; x.fillRect(0, 0, S, S);
-    // بلاطات كبيرة ١×١ م بفواصل رفيعة + تفاوت لون خفيف
-    for (let j = 0; j < 2; j++) {
-      for (let i = 0; i < 2; i++) {
-        const t = ((i * 3 + j * 5) % 4) / 4;
-        const g2 = 196 + t * 14;
-        x.fillStyle = `rgb(${g2 | 0},${(g2 - 12) | 0},${(g2 - 42) | 0})`;
-        x.fillRect(i * S / 2 + 1.5, j * S / 2 + 1.5, S / 2 - 3, S / 2 - 3);
+    x.fillStyle = '#a99a80'; x.fillRect(0, 0, S, S);   // لون الفواصل
+    // بلاطات ١×١ م بفواصل واضحة وتفاوت لون من بلاطة للتانية
+    const N = 4, u = S / N;
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const t = ((i * 7 + j * 11) % 5) / 5;
+        const g2 = 190 + t * 26;
+        x.fillStyle = `rgb(${g2 | 0},${(g2 - 16) | 0},${(g2 - 46) | 0})`;
+        x.fillRect(i * u + 2, j * u + 2, u - 4, u - 4);
+        x.fillStyle = 'rgba(255,255,255,0.10)';
+        x.fillRect(i * u + 2, j * u + 2, u - 4, 2);
+        x.fillStyle = 'rgba(0,0,0,0.13)';
+        x.fillRect(i * u + 2, (j + 1) * u - 4, u - 4, 2);
       }
     }
     for (let k = 0; k < 2600; k++) {
