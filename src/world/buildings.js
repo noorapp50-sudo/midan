@@ -92,13 +92,21 @@ function local(cx, cz, ry, lx, lz) {
 }
 
 function addSignQuad(col, x, y, z, w, h, ry, index) {
-  const g = new THREE.PlaneGeometry(w, h);
   const [u0, v0, u1, v1] = signUV(index);
+  // وشّ قدام: النص مقروء من الشارع
+  const g = new THREE.PlaneGeometry(w, h);
   const uv = g.attributes.uv;
   uv.setXY(0, u1, v1); uv.setXY(1, u0, v1); uv.setXY(2, u1, v0); uv.setXY(3, u0, v0);
   g.rotateY(ry);
   g.translate(x, y, z);
   col.signGeos.push(g);
+  // وشّ ورا: نفس اللوحة من الناحية التانية، والنص مقروء برضه
+  const b = new THREE.PlaneGeometry(w, h);
+  const buv = b.attributes.uv;
+  buv.setXY(0, u0, v1); buv.setXY(1, u1, v1); buv.setXY(2, u0, v0); buv.setXY(3, u1, v0);
+  b.rotateY(ry + Math.PI);
+  b.translate(x, y, z);
+  col.signGeos.push(b);
 }
 
 function buildOne(col, cx, cz, w, d, ry, opts) {
