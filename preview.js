@@ -30049,15 +30049,15 @@ void main() {
     const M = {
       // الاسم بينتهي بـ _p عشان نظام التلوين في traffic.js يلوّن البودي لكل عربية
       body: new MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12, name: "body_p" }),
-      glass: new MeshStandardMaterial({ color: 2503741, roughness: 0.07, metalness: 0.25 }),
-      dark: new MeshStandardMaterial({ color: 2763566, roughness: 0.75, metalness: 0.15 }),
-      rubber: new MeshStandardMaterial({ color: 1316121, roughness: 0.95 }),
-      rim: new MeshStandardMaterial({ color: 14672872, roughness: 0.3, metalness: 0.35 }),
-      lamp: new MeshStandardMaterial({ color: 16774878, emissive: 6971196, roughness: 0.18 }),
-      amber: new MeshStandardMaterial({ color: 16753191, emissive: 6961672, roughness: 0.3 }),
-      red: new MeshStandardMaterial({ color: 14038058, emissive: 4853e3, roughness: 0.3 }),
-      plate: new MeshStandardMaterial({ color: 16250866, roughness: 0.6 }),
-      chrome: new MeshStandardMaterial({ color: 13620441, roughness: 0.25, metalness: 0.6 })
+      glass: new MeshStandardMaterial({ color: 2503741, roughness: 0.07, metalness: 0.25, name: "glass" }),
+      dark: new MeshStandardMaterial({ color: 2763566, roughness: 0.75, metalness: 0.15, name: "dark" }),
+      rubber: new MeshStandardMaterial({ color: 1316121, roughness: 0.95, name: "rubber" }),
+      rim: new MeshStandardMaterial({ color: 14672872, roughness: 0.3, metalness: 0.35, name: "rim" }),
+      lamp: new MeshStandardMaterial({ color: 16774878, emissive: 6971196, roughness: 0.18, name: "lamp" }),
+      amber: new MeshStandardMaterial({ color: 16753191, emissive: 6961672, roughness: 0.3, name: "amber" }),
+      red: new MeshStandardMaterial({ color: 14038058, emissive: 4853e3, roughness: 0.3, name: "red" }),
+      plate: new MeshStandardMaterial({ color: 16250866, roughness: 0.6, name: "plate" }),
+      chrome: new MeshStandardMaterial({ color: 13620441, roughness: 0.25, metalness: 0.6, name: "chrome" })
     };
     const add = (geo, mat, name) => {
       const m = new Mesh(geo, mat);
@@ -30151,13 +30151,13 @@ void main() {
         const w = new Group();
         w.name = "wheel";
         const tyre = new Mesh(
-          new CylinderGeometry(wheelR, wheelR, D.wheelW, 24, 1, true),
+          new CylinderGeometry(wheelR, wheelR, D.wheelW, 16, 1, true),
           M.rubber
         );
         tyre.rotation.z = Math.PI / 2;
         tyre.castShadow = true;
         w.add(tyre);
-        const lip = new Mesh(new TorusGeometry(wheelR - 0.018, 0.032, 8, 24), M.rubber);
+        const lip = new Mesh(new TorusGeometry(wheelR - 0.018, 0.032, 6, 16), M.rubber);
         lip.rotation.y = Math.PI / 2;
         lip.position.x = sx * (D.wheelW / 2 - 0.018);
         w.add(lip);
@@ -30165,22 +30165,22 @@ void main() {
         lip2.position.x = -sx * (D.wheelW / 2 - 0.018);
         w.add(lip2);
         const face = sx * (D.wheelW / 2 - 0.055);
-        const rim = new Mesh(new CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 24), M.rim);
+        const rim = new Mesh(new CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 16), M.rim);
         rim.rotation.z = Math.PI / 2;
         rim.position.x = face;
         w.add(rim);
-        const dish = new Mesh(new CylinderGeometry(wheelR * 0.68, wheelR * 0.62, 0.05, 24, 1, true), M.rim);
+        const dish = new Mesh(new CylinderGeometry(wheelR * 0.68, wheelR * 0.62, 0.05, 16, 1, true), M.rim);
         dish.rotation.z = Math.PI / 2;
         dish.position.x = face + sx * 0.025;
         w.add(dish);
         for (let k = 0; k < 5; k++) {
           const a = k / 5 * Math.PI * 2 + 0.3;
-          const hole = new Mesh(new CylinderGeometry(wheelR * 0.145, wheelR * 0.145, 0.05, 8), M.dark);
+          const hole = new Mesh(new CylinderGeometry(wheelR * 0.145, wheelR * 0.145, 0.05, 6), M.dark);
           hole.rotation.z = Math.PI / 2;
           hole.position.set(face + sx * 0.02, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
           w.add(hole);
         }
-        const hub = new Mesh(new CylinderGeometry(wheelR * 0.18, wheelR * 0.18, 0.055, 12), M.rim);
+        const hub = new Mesh(new CylinderGeometry(wheelR * 0.18, wheelR * 0.18, 0.055, 10), M.rim);
         hub.rotation.z = Math.PI / 2;
         hub.position.x = face + sx * 0.025;
         w.add(hub);

@@ -333,6 +333,15 @@ async function main() {
     return night;
   };
   applyTime(dayT);
+  // شاشة قياس الأداء: بتبان بس لو اللينك فيه ?perf=1
+  let perfEl = null, perfN = 0, perfT = 0;
+  if (new URLSearchParams(location.search).get('perf') === '1') {
+    perfEl = document.createElement('div');
+    perfEl.id = 'perf';
+    perfEl.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:60;background:rgba(0,0,0,.62);'
+      + 'color:#8ff;font:13px/1.55 monospace;padding:6px 10px;border-radius:6px;direction:rtl;pointer-events:none';
+    document.body.appendChild(perfEl);
+  }
   engine.onUpdate((dt) => {
     dayT = (dayT + dt / DAY_LEN) % 1;
     applyTime(dayT);
@@ -340,6 +349,15 @@ async function main() {
     if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
+    if (perfEl) {
+      perfN++; perfT += dt;
+      if (perfT > 0.5) {
+        const ri = engine.renderer.info.render;
+        perfEl.textContent = 'FPS ' + Math.round(perfN / perfT) + ' | نداءات ' + ri.calls
+          + ' | مثلثات ' + Math.round(ri.triangles / 1000) + 'k';
+        perfN = 0; perfT = 0;
+      }
+    }
     if (signals) signals.update(dt);
     if (taxi) { try { taxi.update(dt, car.pos, car.speedKmh); } catch (e) { console.warn('taxi update', e); taxi = null; } }
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(onFoot && player ? player.pos : car.pos);

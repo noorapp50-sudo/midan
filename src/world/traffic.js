@@ -209,7 +209,8 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
         mat.emissive = new THREE.Color(0x14161a);
       }
       const im = new THREE.InstancedMesh(geo, mat, total);
-      im.castShadow = !entry.blob;
+      // التفاصيل الصغيرة (فوانيس، لوحات، كروم) مترميش ظل: بتضيف باس ظل كامل بلا فايدة
+      im.castShadow = !entry.blob && !/^(plate|lamp|amber|red|chrome|dark)$/.test(mat.name || '');
       im.frustumCulled = false;
       if (entry.blob) { im.renderOrder = 2; im.name = 'traffic-blob-' + t; }
       im.userData.tint = /_(p|pd)$/.test(mat.name || '');

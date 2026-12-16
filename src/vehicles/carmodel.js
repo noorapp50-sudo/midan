@@ -142,15 +142,15 @@ export function buildCarModel(opts = {}) {
   const M = {
     // الاسم بينتهي بـ _p عشان نظام التلوين في traffic.js يلوّن البودي لكل عربية
     body: new THREE.MeshStandardMaterial({ color: paint, roughness: 0.34, metalness: 0.12, name: 'body_p' }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.07, metalness: 0.25 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.75, metalness: 0.15 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x141519, roughness: 0.95 }),
-    rim: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.3, metalness: 0.35 }),
-    lamp: new THREE.MeshStandardMaterial({ color: 0xfff6de, emissive: 0x6a5f3c, roughness: 0.18 }),
-    amber: new THREE.MeshStandardMaterial({ color: 0xffa227, emissive: 0x6a3a08, roughness: 0.3 }),
-    red: new THREE.MeshStandardMaterial({ color: 0xd6342a, emissive: 0x4a0d08, roughness: 0.3 }),
-    plate: new THREE.MeshStandardMaterial({ color: 0xf7f7f2, roughness: 0.6 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xcfd4d9, roughness: 0.25, metalness: 0.6 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.07, metalness: 0.25, name: 'glass' }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.75, metalness: 0.15, name: 'dark' }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x141519, roughness: 0.95, name: 'rubber' }),
+    rim: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.3, metalness: 0.35, name: 'rim' }),
+    lamp: new THREE.MeshStandardMaterial({ color: 0xfff6de, emissive: 0x6a5f3c, roughness: 0.18, name: 'lamp' }),
+    amber: new THREE.MeshStandardMaterial({ color: 0xffa227, emissive: 0x6a3a08, roughness: 0.3, name: 'amber' }),
+    red: new THREE.MeshStandardMaterial({ color: 0xd6342a, emissive: 0x4a0d08, roughness: 0.3, name: 'red' }),
+    plate: new THREE.MeshStandardMaterial({ color: 0xf7f7f2, roughness: 0.6, name: 'plate' }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xcfd4d9, roughness: 0.25, metalness: 0.6, name: 'chrome' }),
   };
 
   const add = (geo, mat, name) => {
@@ -269,11 +269,11 @@ export function buildCarModel(opts = {}) {
       const w = new THREE.Group();
       w.name = 'wheel';
       const tyre = new THREE.Mesh(
-        new THREE.CylinderGeometry(wheelR, wheelR, D.wheelW, 24, 1, true), M.rubber);
+        new THREE.CylinderGeometry(wheelR, wheelR, D.wheelW, 16, 1, true), M.rubber);
       tyre.rotation.z = Math.PI / 2;
       tyre.castShadow = true;
       w.add(tyre);
-      const lip = new THREE.Mesh(new THREE.TorusGeometry(wheelR - 0.018, 0.032, 8, 24), M.rubber);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(wheelR - 0.018, 0.032, 6, 16), M.rubber);
       lip.rotation.y = Math.PI / 2;
       lip.position.x = sx * (D.wheelW / 2 - 0.018);
       w.add(lip);
@@ -281,22 +281,22 @@ export function buildCarModel(opts = {}) {
       lip2.position.x = -sx * (D.wheelW / 2 - 0.018);
       w.add(lip2);
       const face = sx * (D.wheelW / 2 - 0.055);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 24), M.rim);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 16), M.rim);
       rim.rotation.z = Math.PI / 2;
       rim.position.x = face;
       w.add(rim);
-      const dish = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.68, wheelR * 0.62, 0.05, 24, 1, true), M.rim);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.68, wheelR * 0.62, 0.05, 16, 1, true), M.rim);
       dish.rotation.z = Math.PI / 2;
       dish.position.x = face + sx * 0.025;
       w.add(dish);
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2 + 0.3;
-        const hole = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.145, wheelR * 0.145, 0.05, 8), M.dark);
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.145, wheelR * 0.145, 0.05, 6), M.dark);
         hole.rotation.z = Math.PI / 2;
         hole.position.set(face + sx * 0.02, Math.sin(a) * wheelR * 0.34, Math.cos(a) * wheelR * 0.34);
         w.add(hole);
       }
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.18, wheelR * 0.18, 0.055, 12), M.rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.18, wheelR * 0.18, 0.055, 10), M.rim);
       hub.rotation.z = Math.PI / 2;
       hub.position.x = face + sx * 0.025;
       w.add(hub);
