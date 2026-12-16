@@ -191,14 +191,14 @@ export function buildProps(scene, blocks, intersections) {
   lampMesh.instanceMatrix.needsUpdate = true;
   group.add(lampMesh);
 
-  const poolGeo = new THREE.CircleGeometry(5.6, 14);
+  const poolGeo = new THREE.CircleGeometry(8.0, 16);
   poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({
     map: lightPoolTexture(), color: 0xffd9a0, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, lightMats.length);
-  const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.04, 0);
+  const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.07, 0);
   lightMats.forEach((m, i) => poolMesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, poolTmp)));
   poolMesh.instanceMatrix.needsUpdate = true;
   poolMesh.frustumCulled = false;

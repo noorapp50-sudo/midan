@@ -139,7 +139,7 @@ async function main() {
     for (const w of winMats) w.mat.emissiveIntensity = w.base * night;
     for (const m of carMats) m.emissive.setRGB(0.022 * night, 0.026 * night, 0.034 * night);
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
-    if (poolMat) poolMat.opacity = 0.95 * night;
+    if (poolMat) poolMat.opacity = night;
     return night;
   };
   applyTime(dayT);
