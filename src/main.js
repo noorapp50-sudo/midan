@@ -85,7 +85,7 @@ async function main() {
   if (TEST) {
     // كاميرا ثابتة على ٧.٥ متر من واجهة العمارة، على ارتفاع نظر اللاعب
     car.reset(22, 0, 14);
-    car.updateCamera = (cam) => { cam.position.set(0, 1.7, 11.0); cam.lookAt(0, 3.0, 0); };
+    car.updateCamera = (cam) => { cam.position.set(0, 1.75, 17.0); cam.lookAt(0, 5.6, 0); };
     car.updateCamera(engine.camera, 0.016);
   }
 
