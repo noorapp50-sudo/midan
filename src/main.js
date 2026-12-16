@@ -146,6 +146,21 @@ async function main() {
     engine.scene.add(pl);
     poleLights.push(pl);
   }
+  // LOD: تفاصيل المباني البعيدة تتشال
+  const detailMeshes = [];
+  engine.scene.traverse((o) => {
+    if (o.isMesh && o.userData.lod === 'detail') {
+      o.geometry.computeBoundingSphere();
+      detailMeshes.push({ m: o, c: o.geometry.boundingSphere.center.clone() });
+    }
+  });
+  const updateDetailLod = () => {
+    for (const d of detailMeshes) {
+      const vis = Math.hypot(d.c.x - car.pos.x, d.c.z - car.pos.z) < 92;
+      if (d.m.visible !== vis) d.m.visible = vis;
+    }
+  };
+
   let lastNight = 0, poleTick = 0;
   const updatePoles = () => {
     if (!lampPositions.length) return;
@@ -184,7 +199,7 @@ async function main() {
     dayT = (dayT + dt / DAY_LEN) % 1;
     applyTime(dayT);
     poleTick += dt;
-    if (poleTick > 0.35) { poleTick = 0; updatePoles(); }
+    if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {

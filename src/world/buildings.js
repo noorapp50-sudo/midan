@@ -444,6 +444,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     if (!list.length) continue;
     const im = new THREE.InstancedMesh(balconyGeo(kind), balconyMats[kind], list.length);
     im.castShadow = kind !== 'enclosed';
+    im.userData.lod = 'detail';
     list.forEach((mm, i) => im.setMatrixAt(i, mm));
     im.instanceMatrix.needsUpdate = true;
     group.add(im);
@@ -455,6 +456,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const acs = new THREE.InstancedMesh(mergeGeometries(acParts, false),
     new THREE.MeshStandardMaterial({ color: 0xdedbd2, roughness: 0.7, metalness: 0.1 }), Math.max(1, col.acs.length));
   acs.count = col.acs.length;
+  acs.userData.lod = 'detail';
   col.acs.forEach((m, i) => acs.setMatrixAt(i, m));
   acs.instanceMatrix.needsUpdate = true;
   group.add(acs);
@@ -463,6 +465,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const tanks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1.25, 10),
     new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.75 }), Math.max(1, col.tanks.length));
   tanks.count = col.tanks.length;
+  tanks.userData.lod = 'detail';
   tanks.castShadow = true;
   col.tanks.forEach((m, i) => tanks.setMatrixAt(i, m));
   tanks.instanceMatrix.needsUpdate = true;
@@ -477,6 +480,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const dishes = new THREE.InstancedMesh(mergeGeometries(dishParts, false),
     new THREE.MeshStandardMaterial({ color: 0xd8d5cc, roughness: 0.7, metalness: 0.2 }), Math.max(1, col.dishes.length));
   dishes.count = col.dishes.length;
+  dishes.userData.lod = 'detail';
   col.dishes.forEach((m, i) => dishes.setMatrixAt(i, m));
   dishes.instanceMatrix.needsUpdate = true;
   group.add(dishes);
@@ -485,6 +489,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const antennas = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 4.4, 4),
     new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: 0.6 }), Math.max(1, col.antennas.length));
   antennas.count = col.antennas.length;
+  antennas.userData.lod = 'detail';
   col.antennas.forEach((m, i) => antennas.setMatrixAt(i, m));
   antennas.instanceMatrix.needsUpdate = true;
   group.add(antennas);
@@ -493,6 +498,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const clothes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
     new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), Math.max(1, col.clothes.length));
   clothes.count = col.clothes.length;
+  clothes.userData.lod = 'detail';
   const clColors = [0xb8563f, 0x46618c, 0xd8d2c4, 0x5d7f63, 0xc9b06a, 0x8a6f9c, 0x6f9aa0];
   col.clothes.forEach((m, i) => { clothes.setMatrixAt(i, m); clothes.setColorAt(i, new THREE.Color(pick(clColors))); });
   clothes.instanceMatrix.needsUpdate = true;
@@ -503,6 +509,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const doors = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x3a4a55, roughness: 0.6, metalness: 0.25 }), Math.max(1, col.doors.length));
   doors.count = col.doors.length;
+  doors.userData.lod = 'detail';
   col.doors.forEach((m, i) => doors.setMatrixAt(i, m));
   doors.instanceMatrix.needsUpdate = true;
   group.add(doors);
@@ -519,6 +526,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
   const awGeo = mergeGeometries(awParts, false);
   const awnings = new THREE.InstancedMesh(awGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), Math.max(1, col.awnings.length));
   awnings.count = col.awnings.length;
+  awnings.userData.lod = 'detail';
   const awColors = [0x9d4033, 0x35604a, 0x2f5570, 0x9a6a2a, 0x6a4a70, 0xa05a33];
   col.awnings.forEach((m, i) => { awnings.setMatrixAt(i, m); awnings.setColorAt(i, new THREE.Color(pick(awColors))); });
   awnings.instanceMatrix.needsUpdate = true;
@@ -530,6 +538,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     const gm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({ map: grimeTexture(), transparent: true, opacity: 0.55, depthWrite: false, color: 0x6a5f52 }),
       col.grime.length);
+    gm.userData.lod = 'detail';
     col.grime.forEach((m, i) => gm.setMatrixAt(i, m));
     gm.instanceMatrix.needsUpdate = true;
     group.add(gm);
