@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LAYOUT, roadW } from './roads.js';
+import { buildCarModel } from '../vehicles/carmodel.js';
 import { BUILD } from '../build-info.js';
 
 const COLORS = [
@@ -38,10 +39,10 @@ function makeLowCarGeometry() {
 }
 
 const TYPES = [
-  { url: 'assets/models/traffic-sedan.glb', lod: 'assets/models/traffic-sedan-lod.glb', len: 4.55 },
-  { url: 'assets/models/traffic-hatch.glb', lod: 'assets/models/traffic-hatch-lod.glb', len: 3.90 },
-  { url: 'assets/models/traffic-pickup.glb', lod: 'assets/models/traffic-pickup-lod.glb', len: 5.10 },
-  { url: 'assets/models/traffic-van.glb', lod: 'assets/models/traffic-van-lod.glb', len: 5.40 },
+  { kind: 'sedan', len: 4.55 },
+  { kind: 'hatch', len: 3.95 },
+  { kind: 'pickup', len: 5.05 },
+  { kind: 'van', len: 5.25 },
 ];
 
 const TINTS = [
@@ -134,8 +135,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
 
   for (let t = 0; t < TYPES.length; t++) {
     const T = TYPES[t];
-    const gltf = await new GLTFLoader().loadAsync(T.url + '?v=' + BUILD);
-    const model = normalise(gltf.scene, T.len);
+    const model = normalise(buildCarModel({ kind: T.kind }), T.len);
 
     // الجنوط كانت مدفونة جوّه الكاوتش (قرص رفيع جوه حد الكاوتش) فالعجل كان بيبان أسطوانة سودة.
     // بنطلّع الجنط على الوش الخارجي وبنحط عليه ٥ فتحات غامقة.
@@ -214,27 +214,32 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       typeMeshes[t].push(im);
       group.add(im);
     }
-    // far LOD: the -lod glb merged into one mesh
+    // LOD بعيد: نفس الموديل مدموج في ميش واحد بألوان في الـ vertices (draw call واحد)
     try {
-      const gl = await new GLTFLoader().loadAsync(T.lod + '?v=' + BUILD);
-      const lm = normalise(gl.scene, T.len);
       const parts = [];
-      lm.traverse((o) => {
+      const col = new THREE.Color();
+      model.updateMatrixWorld(true);
+      model.traverse((o) => {
         if (!o.isMesh || !o.geometry) return;
-        const g = stripGeo(o.geometry.clone());
-        g.applyMatrix4(o.matrixWorld);
-        parts.push(g);
+        const gg = stripGeo(o.geometry.clone());
+        gg.applyMatrix4(o.matrixWorld);
+        col.copy(o.material.color || new THREE.Color(0xffffff));
+        const n = gg.attributes.position.count;
+        const arr = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+        gg.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+        parts.push(gg);
       });
       const merged = parts.length ? mergeGeometries(parts, false) : makeLowCarGeometry();
       const lim = new THREE.InstancedMesh(
-        merged, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.04 }), total);
+        merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }), total);
       lim.frustumCulled = false;
       lim.castShadow = false;
       lim.name = 'traffic-lod-' + t;
       typeLod.push(lim);
       group.add(lim);
     } catch (e) {
-      console.warn('traffic lod', T.lod, e);
+      console.warn('traffic lod', T.kind, e);
     }
   }
 

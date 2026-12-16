@@ -29928,7 +29928,7 @@ void main() {
   };
   var SILL_Y = 0.2;
   var ARCH_Y = 0.33;
-  function arc(cx, cy, r, a0, a1, steps = 12) {
+  function arc(cx, cy, r, a0, a1, steps = 14) {
     const out = [];
     for (let i = 0; i <= steps; i++) {
       const a = a0 + (a1 - a0) * (i / steps);
@@ -29936,10 +29936,11 @@ void main() {
     }
     return out;
   }
-  function bodyProfile(D) {
+  function bodyProfile(kind, D) {
     const halfL = D.len / 2;
     const axle = D.wheelbase / 2;
     const archR = D.wheelD / 2 + 0.095;
+    const roofY = kind === "van" ? 1.62 : 0.99;
     const p = [];
     p.push([halfL - 0.1, SILL_Y]);
     p.push([halfL - 0.02, 0.34]);
@@ -29947,10 +29948,24 @@ void main() {
     p.push([halfL - 0.03, 0.74]);
     p.push([halfL - 0.13, 0.88]);
     p.push([1.02, 0.965]);
-    p.push([-1.28, 0.99]);
-    p.push([-1.86, 0.965]);
-    p.push([-halfL + 0.09, 0.885]);
-    p.push([-halfL + 0.01, 0.72]);
+    if (kind === "van") {
+      p.push([0.92, 1.6]);
+      p.push([-halfL + 0.16, 1.6]);
+      p.push([-halfL + 0.02, 1.44]);
+      p.push([-halfL + 0.01, 0.7]);
+    } else if (kind === "pickup") {
+      p.push([0.98, roofY]);
+      p.push([-0.28, roofY]);
+      p.push([-0.34, 0.92]);
+      p.push([-halfL + 0.16, 0.9]);
+      p.push([-halfL + 0.05, 0.82]);
+      p.push([-halfL + 0.02, 0.62]);
+    } else {
+      p.push([-1.28, roofY]);
+      p.push([-1.9, roofY - 0.02]);
+      p.push([-halfL + 0.1, roofY - 0.1]);
+      p.push([-halfL + 0.01, 0.72]);
+    }
     p.push([-halfL + 0.02, 0.34]);
     p.push([-halfL + 0.1, SILL_Y]);
     p.push([-axle - archR - 0.42, SILL_Y]);
@@ -29965,7 +29980,24 @@ void main() {
     p.push([axle + archR + 0.42, SILL_Y]);
     return p;
   }
-  function cabinProfile() {
+  function cabinProfile(kind) {
+    if (kind === "van") return null;
+    if (kind === "pickup") {
+      return [
+        [1.02, 0.93],
+        [0.3, 1.6],
+        [-0.26, 1.6],
+        [-0.3, 0.93]
+      ];
+    }
+    if (kind === "hatch") {
+      return [
+        [0.96, 0.93],
+        [0.22, 1.4],
+        [-1.2, 1.4],
+        [-1.62, 0.93]
+      ];
+    }
     return [
       [0.98, 0.93],
       [0.22, 1.4],
@@ -29990,18 +30022,27 @@ void main() {
     geo.translate(width / 2 - bevel, 0, 0);
     return geo;
   }
-  function shapeWidth(geo, fn) {
+  function taperX(geo, fn) {
     const pos = geo.attributes.position;
+    const nor = geo.attributes.normal;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i);
       pos.setX(i, x * fn(y));
     }
     pos.needsUpdate = true;
-    geo.computeVertexNormals();
+    if (nor) nor.needsUpdate = true;
     return geo;
   }
   function buildCarModel(opts = {}) {
+    const kind = opts.kind || "sedan";
     const D = { ...CAR_DIM, ...opts.dim || {} };
+    if (kind === "hatch") D.len = 3.95;
+    if (kind === "pickup") D.len = 5.05;
+    if (kind === "van") {
+      D.len = 5.25;
+      D.height = 2.05;
+      D.wheelbase = 3.05;
+    }
     const paint = opts.paint || 15922159;
     const g = new Group();
     g.name = "car-model";
@@ -30030,6 +30071,7 @@ void main() {
       m.position.set(x, y, z);
       if (name) m.name = name;
       m.castShadow = true;
+      m.receiveShadow = true;
       g.add(m);
       return m;
     };
@@ -30038,56 +30080,70 @@ void main() {
     const wheelR = D.wheelD / 2;
     const nose = D.len / 2;
     const tail = -D.len / 2;
-    const bodyGeo = shapeWidth(extrude(bodyProfile(D), D.width, 0.022), (y) => {
-      if (y < 0.32) return 0.945;
-      if (y < 0.55) return 0.945 + (y - 0.32) / 0.23 * 0.055;
-      return 1;
-    });
-    add(bodyGeo, M.body, "body");
+    const belt = kind === "van" ? 1.02 : 0.99;
+    add(extrude(bodyProfile(kind, D), D.width, 0.022), M.body, "body");
+    box(D.width - 0.26, 0.16, D.wheelbase + 0.3, M.dark, 0, 0.22, 0, "rocker");
     for (const sx of [-1, 1]) {
-      box(0.035, 0.045, D.len - 0.9, M.body, sx * (halfW - 0.012), 0.985, 0.05, "shoulder");
+      box(0.03, 0.04, D.len - 0.95, M.body, sx * (halfW - 0.01), belt - 0.01, 0.02, "shoulder");
     }
-    const glassGeo = shapeWidth(extrude(cabinProfile(), D.width - 0.16, 0.012), (y) => {
-      const t = Math.max(0, Math.min(1, (y - 0.93) / 0.47));
-      return 1 - 0.17 * t;
-    });
-    add(glassGeo, M.glass, "glass");
-    box(D.width - 0.3, 0.055, 1, M.body, 0, 1.415, -0.28, "roof");
-    const pillar = (z0, y0, z1, y1, thick = 0.1) => {
-      const dz = z1 - z0, dy = y1 - y0;
-      const len = Math.hypot(dz, dy);
+    const cab = cabinProfile(kind);
+    if (cab) {
+      const glassGeo = taperX(extrude(cab, D.width - 0.15, 0.012), (y) => {
+        const t = Math.max(0, Math.min(1, (y - 0.93) / 0.67));
+        return 1 - 0.15 * t;
+      });
+      add(glassGeo, M.glass, "glass");
+      const roofLen = Math.abs(cab[1][0] - cab[2][0]) + 0.16;
+      box(D.width - 0.34, 0.05, roofLen, M.body, 0, cab[1][1] + 0.02, (cab[1][0] + cab[2][0]) / 2, "roof");
+      const pillar = (z0, y0, z1, y1, thick = 0.1) => {
+        const dz = z1 - z0, dy = y1 - y0;
+        const len = Math.hypot(dz, dy);
+        for (const sx of [-1, 1]) {
+          const p = new Mesh(new BoxGeometry(0.05, len, thick), M.body);
+          p.position.set(sx * 0.8, (y0 + y1) / 2, (z0 + z1) / 2);
+          p.rotation.x = Math.atan2(dz, dy);
+          p.rotation.z = sx * 0.09;
+          p.castShadow = true;
+          g.add(p);
+        }
+      };
+      pillar(cab[0][0], cab[0][1], cab[1][0], cab[1][1]);
+      pillar((cab[1][0] + cab[2][0]) / 2, cab[1][1], (cab[1][0] + cab[2][0]) / 2, cab[2][1], 0.07);
+      pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);
+    } else {
+      box(0.06, 0.72, D.width - 0.3, M.glass, 0.9, 1.3, 0, "windscreen");
       for (const sx of [-1, 1]) {
-        const p = new Mesh(new BoxGeometry(0.05, len, thick), M.body);
-        p.position.set(sx * 0.795, (y0 + y1) / 2, (z0 + z1) / 2);
-        p.rotation.x = Math.atan2(dz, dy);
-        p.rotation.z = sx * 0.1;
-        p.castShadow = true;
-        g.add(p);
+        box(1.6, 0.44, 0.03, M.glass, sx * (halfW - 0.02), 1.3, -0.2, "van-window");
       }
-    };
-    pillar(0.98, 0.93, 0.22, 1.4);
-    pillar(-0.28, 0.93, -0.28, 1.4, 0.075);
-    pillar(-0.78, 1.4, -1.3, 0.93);
+    }
     for (const sx of [-1, 1]) {
       for (const z of [0.14, -0.99]) {
         box(0.014, 0.58, 0.012, M.dark, sx * (halfW - 4e-3), 0.64, z, "doorline");
       }
       box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, 0.44, "handle");
       box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, -0.62, "handle");
-      box(0.14, 0.035, 0.035, M.dark, sx * (halfW + 0.05), 1, 0.86, "mirror-stalk");
-      const mir = box(0.07, 0.12, 0.2, M.body, sx * (halfW + 0.14), 1.01, 0.83, "mirror");
-      mir.castShadow = true;
-      box(0.4, 0.15, 0.1, M.lamp, sx * 0.58, 0.8, nose - 0.06, "headlight");
-      box(0.13, 0.1, 0.09, M.amber, sx * 0.8, 0.71, nose - 0.05, "indicator");
-      box(0.34, 0.14, 0.08, M.red, sx * 0.6, 0.82, tail + 0.05, "taillight");
+      box(0.1, 0.022, 0.022, M.dark, sx * (halfW + 0.035), 1, 0.88, "mirror-stalk");
+      const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.1), 1, 0.85, "mirror");
+      head.rotation.y = sx * 0.18;
+      box(0.4, 0.15, 0.07, M.lamp, sx * 0.58, 0.8, nose - 0.075, "headlight");
+      box(0.13, 0.1, 0.06, M.amber, sx * 0.8, 0.7, nose - 0.07, "indicator");
+      box(0.32, 0.13, 0.035, M.red, sx * 0.58, 0.86, tail + 0.055, "taillight");
     }
-    box(0.7, 0.19, 0.09, M.dark, 0, 0.64, nose - 0.05, "grille");
-    box(0.72, 0.03, 0.1, M.chrome, 0, 0.72, nose - 0.045, "grille-trim");
-    box(D.width - 0.14, 0.2, 0.13, M.body, 0, 0.42, nose - 0.06, "bumper-f");
-    box(D.width - 0.26, 0.07, 0.11, M.dark, 0, 0.3, nose - 0.05, "bumper-lip-f");
-    box(0.36, 0.12, 0.03, M.plate, 0, 0.55, nose + 5e-3, "plate-f");
-    box(D.width - 0.14, 0.2, 0.13, M.body, 0, 0.42, tail + 0.06, "bumper-r");
-    box(0.36, 0.12, 0.03, M.plate, 0, 0.6, tail - 5e-3, "plate-r");
+    box(0.7, 0.17, 0.06, M.dark, 0, 0.62, nose - 0.06, "grille");
+    box(0.72, 0.025, 0.07, M.chrome, 0, 0.7, nose - 0.055, "grille-trim");
+    box(D.width - 0.06, 0.2, 0.12, M.body, 0, 0.4, nose - 0.07, "bumper-f");
+    box(D.width - 0.1, 0.16, 0.1, M.dark, 0, 0.22, nose - 0.09, "valance-f");
+    box(0.36, 0.11, 0.025, M.plate, 0, 0.52, nose + 2e-3, "plate-f");
+    box(D.width - 0.06, 0.2, 0.12, M.body, 0, 0.4, tail + 0.07, "bumper-r");
+    box(D.width - 0.1, 0.16, 0.1, M.dark, 0, 0.22, tail + 0.09, "valance-r");
+    box(0.36, 0.11, 0.025, M.plate, 0, 0.6, tail - 2e-3, "plate-r");
+    if (kind === "pickup") {
+      box(D.width - 0.1, 0.1, D.len * 0.42, M.body, 0, 0.86, tail + D.len * 0.24, "bed-floor");
+      for (const sx of [-1, 1]) {
+        box(0.07, 0.34, D.len * 0.42, M.body, sx * (halfW - 0.06), 1.03, tail + D.len * 0.24, "bed-wall");
+      }
+      box(D.width - 0.1, 0.34, 0.07, M.body, 0, 1.03, tail + 0.1, "tailgate");
+    }
     const wheels = [];
     for (const sz of [1, -1]) {
       for (const sx of [-1, 1]) {
@@ -30104,9 +30160,9 @@ void main() {
         lip.rotation.y = Math.PI / 2;
         lip.position.x = sx * (D.wheelW / 2 - 0.018);
         w.add(lip);
-        const backLip = lip.clone();
-        backLip.position.x = -sx * (D.wheelW / 2 - 0.018);
-        w.add(backLip);
+        const lip2 = lip.clone();
+        lip2.position.x = -sx * (D.wheelW / 2 - 0.018);
+        w.add(lip2);
         const face = sx * (D.wheelW / 2 - 0.055);
         const rim = new Mesh(new CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 24), M.rim);
         rim.rotation.z = Math.PI / 2;
@@ -30133,6 +30189,7 @@ void main() {
       }
     }
     g.userData.dim = D;
+    g.userData.kind = kind;
     g.userData.wheels = wheels;
     return g;
   }

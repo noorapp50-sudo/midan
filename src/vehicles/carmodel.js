@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-// موديل عربية مبني بالكود بأبعاد حقيقية (سيدان ٤.٥ × ١.٨ × ١.٤٥ متر)
-// بودي بفتحات عجل مقصوصة + جرينهاوس بزجاج مايل للداخل (tumblehome) بين عواميد A/B/C + تفاصيل
-// العجل جوّه الفتحة ونصه العلوي متغطي بالرفرف.
+// موديلات عربيات مبنية بالكود بأبعاد حقيقية.
+// البودي فيه فتحات عجل مقصوصة (العجل نصه متغطي)، والجرينهاوس زجاج مايل للداخل بين عواميد A/B/C،
+// وفيه تفاصيل: خطوط أبواب، مقابض، مرايا بعمود، كشافات، إشارات، شبكة، إكصدامات، لوحات نمرة، وجنوط.
 
 export const CAR_DIM = {
   len: 4.5,
@@ -16,7 +16,7 @@ export const CAR_DIM = {
 const SILL_Y = 0.20;
 const ARCH_Y = 0.33;
 
-function arc(cx, cy, r, a0, a1, steps = 12) {
+function arc(cx, cy, r, a0, a1, steps = 14) {
   const out = [];
   for (let i = 0; i <= steps; i++) {
     const a = a0 + (a1 - a0) * (i / steps);
@@ -25,25 +25,39 @@ function arc(cx, cy, r, a0, a1, steps = 12) {
   return out;
 }
 
-function bodyProfile(D) {
+// مقطع البودي الجانبي: من قدام لفوق على الكبوت، للشنطة، ونازل على القاع بفتحتي العجل
+function bodyProfile(kind, D) {
   const halfL = D.len / 2;
   const axle = D.wheelbase / 2;
   const archR = D.wheelD / 2 + 0.095;
+  const roofY = kind === 'van' ? 1.62 : 0.99;
   const p = [];
-  // من تحت قدام، طالع على الكبوت، نازل على الشنطة، وبعدها القاع بفتحتين العجل
   p.push([halfL - 0.10, SILL_Y]);
   p.push([halfL - 0.02, 0.34]);
   p.push([halfL, 0.56]);
   p.push([halfL - 0.03, 0.74]);
   p.push([halfL - 0.13, 0.88]);
-  p.push([1.02, 0.965]);            // نهاية الكبوت عند الزجاج
-  p.push([-1.28, 0.99]);            // خط الكمرة
-  p.push([-1.86, 0.965]);
-  p.push([-halfL + 0.09, 0.885]);
-  p.push([-halfL + 0.01, 0.72]);
+  p.push([1.02, 0.965]);                       // نهاية الكبوت
+  if (kind === 'van') {
+    p.push([0.92, 1.60]);                      // مقدمة عالية
+    p.push([-halfL + 0.16, 1.60]);             // سقف عالي
+    p.push([-halfL + 0.02, 1.44]);
+    p.push([-halfL + 0.01, 0.70]);
+  } else if (kind === 'pickup') {
+    p.push([0.98, roofY]);
+    p.push([-0.28, roofY]);                    // نهاية الكابينة
+    p.push([-0.34, 0.92]);                     // ورا الكابينة
+    p.push([-halfL + 0.16, 0.90]);             // حوض
+    p.push([-halfL + 0.05, 0.82]);
+    p.push([-halfL + 0.02, 0.62]);
+  } else {
+    p.push([-1.28, roofY]);                    // خط الكمرة
+    p.push([-1.90, roofY - 0.02]);             // الشنطة أفقية
+    p.push([-halfL + 0.10, roofY - 0.10]);
+    p.push([-halfL + 0.01, 0.72]);
+  }
   p.push([-halfL + 0.02, 0.34]);
   p.push([-halfL + 0.10, SILL_Y]);
-  // القاع: عتبة غاطسة + فتحتي عجل مقصوصة
   p.push([-axle - archR - 0.42, SILL_Y]);
   p.push([-axle - archR, SILL_Y]);
   p.push([-axle - archR, ARCH_Y]);
@@ -57,7 +71,24 @@ function bodyProfile(D) {
   return p;
 }
 
-function cabinProfile() {
+function cabinProfile(kind) {
+  if (kind === 'van') return null;
+  if (kind === 'pickup') {
+    return [
+      [1.02, 0.93],
+      [0.30, 1.60],
+      [-0.26, 1.60],
+      [-0.30, 0.93],
+    ];
+  }
+  if (kind === 'hatch') {
+    return [
+      [0.96, 0.93],
+      [0.22, 1.40],
+      [-1.20, 1.40],
+      [-1.62, 0.93],
+    ];
+  }
   return [
     [0.98, 0.93],
     [0.22, 1.40],
@@ -84,21 +115,27 @@ function extrude(pts, width, bevel = 0.02) {
   return geo;
 }
 
-// تضييق العرض مع الارتفاع: عتبة غاطسة تحت، وتضيقة الجرينهاوس فوق
-function shapeWidth(geo, fn) {
+// تضييق العرض مع الارتفاع، مع تصحيح النورمالز (من غير ما نلمّع الأوجه المستوية)
+function taperX(geo, fn) {
   const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i);
     pos.setX(i, x * fn(y));
   }
   pos.needsUpdate = true;
-  geo.computeVertexNormals();
+  if (nor) nor.needsUpdate = true;
   return geo;
 }
 
 export function buildCarModel(opts = {}) {
+  const kind = opts.kind || 'sedan';
   const D = { ...CAR_DIM, ...(opts.dim || {}) };
+  if (kind === 'hatch') D.len = 3.95;
+  if (kind === 'pickup') D.len = 5.05;
+  if (kind === 'van') { D.len = 5.25; D.height = 2.05; D.wheelbase = 3.05; }
   const paint = opts.paint || 0xf2f3ef;
+
   const g = new THREE.Group();
   g.name = 'car-model';
 
@@ -128,6 +165,7 @@ export function buildCarModel(opts = {}) {
     m.position.set(x, y, z);
     if (name) m.name = name;
     m.castShadow = true;
+    m.receiveShadow = true;
     g.add(m);
     return m;
   };
@@ -137,78 +175,93 @@ export function buildCarModel(opts = {}) {
   const wheelR = D.wheelD / 2;
   const nose = D.len / 2;
   const tail = -D.len / 2;
+  const belt = kind === 'van' ? 1.02 : 0.99;
 
-  // ---- 1) البودي: عتبة غاطسة + فتحات عجل ----
-  const bodyGeo = shapeWidth(extrude(bodyProfile(D), D.width, 0.022), (y) => {
-    if (y < 0.32) return 0.945;                       // العتبة غاطسة
-    if (y < 0.55) return 0.945 + ((y - 0.32) / 0.23) * 0.055;
-    return 1;
-  });
-  add(bodyGeo, M.body, 'body');
+  // ---- 1) البودي ----
+  add(extrude(bodyProfile(kind, D), D.width, 0.022), M.body, 'body');
 
-  // خط الكتف طول العربية
+  // عتبة غاطسة تحت الأبواب
+  box(D.width - 0.26, 0.16, D.wheelbase + 0.30, M.dark, 0, 0.22, 0, 'rocker');
+
+  // خط الكتف
   for (const sx of [-1, 1]) {
-    box(0.035, 0.045, D.len - 0.9, M.body, sx * (halfW - 0.012), 0.985, 0.05, 'shoulder');
+    box(0.03, 0.04, D.len - 0.95, M.body, sx * (halfW - 0.01), belt - 0.01, 0.02, 'shoulder');
   }
 
-  // ---- 2) الجرينهاوس: زجاج مايل للداخل + سقف + عواميد A/B/C ----
-  const glassGeo = shapeWidth(extrude(cabinProfile(), D.width - 0.16, 0.012), (y) => {
-    const t = Math.max(0, Math.min(1, (y - 0.93) / 0.47));
-    return 1 - 0.17 * t;                              // tumblehome ~٨ درجات
-  });
-  add(glassGeo, M.glass, 'glass');
-
-  box(D.width - 0.30, 0.055, 1.00, M.body, 0, 1.415, -0.28, 'roof');
-
-  const pillar = (z0, y0, z1, y1, thick = 0.10) => {
-    const dz = z1 - z0, dy = y1 - y0;
-    const len = Math.hypot(dz, dy);
+  // ---- 2) الجرينهاوس ----
+  const cab = cabinProfile(kind);
+  if (cab) {
+    const glassGeo = taperX(extrude(cab, D.width - 0.15, 0.012), (y) => {
+      const t = Math.max(0, Math.min(1, (y - 0.93) / 0.67));
+      return 1 - 0.15 * t;
+    });
+    add(glassGeo, M.glass, 'glass');
+    const roofLen = Math.abs(cab[1][0] - cab[2][0]) + 0.16;
+    box(D.width - 0.34, 0.05, roofLen, M.body, 0, (cab[1][1] + 0.02), (cab[1][0] + cab[2][0]) / 2, 'roof');
+    const pillar = (z0, y0, z1, y1, thick = 0.10) => {
+      const dz = z1 - z0, dy = y1 - y0;
+      const len = Math.hypot(dz, dy);
+      for (const sx of [-1, 1]) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, len, thick), M.body);
+        p.position.set(sx * 0.80, (y0 + y1) / 2, (z0 + z1) / 2);
+        p.rotation.x = Math.atan2(dz, dy);
+        p.rotation.z = sx * 0.09;
+        p.castShadow = true;
+        g.add(p);
+      }
+    };
+    pillar(cab[0][0], cab[0][1], cab[1][0], cab[1][1]);          // A
+    pillar((cab[1][0] + cab[2][0]) / 2, cab[1][1], (cab[1][0] + cab[2][0]) / 2, cab[2][1], 0.07); // B
+    pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);          // C
+  } else {
+    // ڤان: زجاج أمامي مايل + شبابيك جانبية غاطسة
+    box(0.06, 0.72, D.width - 0.30, M.glass, 0.90, 1.30, 0, 'windscreen');
     for (const sx of [-1, 1]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, len, thick), M.body);
-      p.position.set(sx * 0.795, (y0 + y1) / 2, (z0 + z1) / 2);
-      p.rotation.x = Math.atan2(dz, dy);
-      p.rotation.z = sx * 0.10;                        // ميل العمود للداخل
-      p.castShadow = true;
-      g.add(p);
+      box(1.6, 0.44, 0.03, M.glass, sx * (halfW - 0.02), 1.30, -0.2, 'van-window');
     }
-  };
-  pillar(0.98, 0.93, 0.22, 1.40);        // A
-  pillar(-0.28, 0.93, -0.28, 1.40, 0.075); // B
-  pillar(-0.78, 1.40, -1.30, 0.93);      // C
+  }
 
   // ---- 3) التفاصيل ----
   for (const sx of [-1, 1]) {
-    // خطوط الأبواب
     for (const z of [0.14, -0.99]) {
       box(0.014, 0.58, 0.012, M.dark, sx * (halfW - 0.004), 0.64, z, 'doorline');
     }
-    // مقابض
     box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 0.008), 0.87, 0.44, 'handle');
     box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 0.008), 0.87, -0.62, 'handle');
 
-    // مرايا: عمود واضح + جسم أكبر
-    box(0.14, 0.035, 0.035, M.dark, sx * (halfW + 0.05), 1.00, 0.86, 'mirror-stalk');
-    const mir = box(0.07, 0.12, 0.20, M.body, sx * (halfW + 0.14), 1.01, 0.83, 'mirror');
-    mir.castShadow = true;
+    // مرايا: عمود رفيع + راس بجسم
+    box(0.10, 0.022, 0.022, M.dark, sx * (halfW + 0.035), 1.00, 0.88, 'mirror-stalk');
+    const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.10), 1.00, 0.85, 'mirror');
+    head.rotation.y = sx * 0.18;
 
-    // كشافات وإشارات قدام (على وش المقدمة)
-    box(0.40, 0.15, 0.10, M.lamp, sx * 0.58, 0.80, nose - 0.06, 'headlight');
-    box(0.13, 0.10, 0.09, M.amber, sx * 0.80, 0.71, nose - 0.05, 'indicator');
-    // فوانيس ورا
-    box(0.34, 0.14, 0.08, M.red, sx * 0.60, 0.82, tail + 0.05, 'taillight');
+    // كشافات وإشارات قدام
+    box(0.40, 0.15, 0.07, M.lamp, sx * 0.58, 0.80, nose - 0.075, 'headlight');
+    box(0.13, 0.10, 0.06, M.amber, sx * 0.80, 0.70, nose - 0.07, 'indicator');
+    // فوانيس ورا — على سطح البودي مش خارقة
+    box(0.32, 0.13, 0.035, M.red, sx * 0.58, 0.86, tail + 0.055, 'taillight');
   }
 
-  // مقدمة: شبكة + إكصدام + لوحة
-  box(0.70, 0.19, 0.09, M.dark, 0, 0.64, nose - 0.05, 'grille');
-  box(0.72, 0.03, 0.10, M.chrome, 0, 0.72, nose - 0.045, 'grille-trim');
-  box(D.width - 0.14, 0.20, 0.13, M.body, 0, 0.42, nose - 0.06, 'bumper-f');
-  box(D.width - 0.26, 0.07, 0.11, M.dark, 0, 0.30, nose - 0.05, 'bumper-lip-f');
-  box(0.36, 0.12, 0.03, M.plate, 0, 0.55, nose + 0.005, 'plate-f');
+  // مقدمة: شبكة + إكصدام + فالانس + لوحة
+  box(0.70, 0.17, 0.06, M.dark, 0, 0.62, nose - 0.06, 'grille');
+  box(0.72, 0.025, 0.07, M.chrome, 0, 0.70, nose - 0.055, 'grille-trim');
+  box(D.width - 0.06, 0.20, 0.12, M.body, 0, 0.40, nose - 0.07, 'bumper-f');
+  box(D.width - 0.10, 0.16, 0.10, M.dark, 0, 0.22, nose - 0.09, 'valance-f');
+  box(0.36, 0.11, 0.025, M.plate, 0, 0.52, nose + 0.002, 'plate-f');
   // خلفة
-  box(D.width - 0.14, 0.20, 0.13, M.body, 0, 0.42, tail + 0.06, 'bumper-r');
-  box(0.36, 0.12, 0.03, M.plate, 0, 0.60, tail - 0.005, 'plate-r');
+  box(D.width - 0.06, 0.20, 0.12, M.body, 0, 0.40, tail + 0.07, 'bumper-r');
+  box(D.width - 0.10, 0.16, 0.10, M.dark, 0, 0.22, tail + 0.09, 'valance-r');
+  box(0.36, 0.11, 0.025, M.plate, 0, 0.60, tail - 0.002, 'plate-r');
 
-  // ---- العجل: كاوتش بحلقة، جنط غاطس بشفة، ٥ فتحات، صرة ----
+  // حوض البيك أب
+  if (kind === 'pickup') {
+    box(D.width - 0.10, 0.10, D.len * 0.42, M.body, 0, 0.86, tail + D.len * 0.24, 'bed-floor');
+    for (const sx of [-1, 1]) {
+      box(0.07, 0.34, D.len * 0.42, M.body, sx * (halfW - 0.06), 1.03, tail + D.len * 0.24, 'bed-wall');
+    }
+    box(D.width - 0.10, 0.34, 0.07, M.body, 0, 1.03, tail + 0.10, 'tailgate');
+  }
+
+  // ---- العجل ----
   const wheels = [];
   for (const sz of [1, -1]) {
     for (const sx of [-1, 1]) {
@@ -223,10 +276,10 @@ export function buildCarModel(opts = {}) {
       lip.rotation.y = Math.PI / 2;
       lip.position.x = sx * (D.wheelW / 2 - 0.018);
       w.add(lip);
-      const backLip = lip.clone();
-      backLip.position.x = -sx * (D.wheelW / 2 - 0.018);
-      w.add(backLip);
-      const face = sx * (D.wheelW / 2 - 0.055);          // الجنط غاطس جوّه الكاوتش
+      const lip2 = lip.clone();
+      lip2.position.x = -sx * (D.wheelW / 2 - 0.018);
+      w.add(lip2);
+      const face = sx * (D.wheelW / 2 - 0.055);
       const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.03, 24), M.rim);
       rim.rotation.z = Math.PI / 2;
       rim.position.x = face;
@@ -254,6 +307,7 @@ export function buildCarModel(opts = {}) {
   }
 
   g.userData.dim = D;
+  g.userData.kind = kind;
   g.userData.wheels = wheels;
   return g;
 }
