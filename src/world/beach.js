@@ -258,6 +258,95 @@ export function buildBeach(scene) {
     group.add(k);
   }
 
+  // ---- حياة على الرصيف: كراسي وأحواض نخل وسلات
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.92 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.7, metalness: 0.2 });
+  const planterMat = new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.95 });
+  const shrubMat = new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.95 });
+  const binMat = new THREE.MeshStandardMaterial({ color: 0x37504a, roughness: 0.85 });
+
+  const bench = (bx, bz) => {
+    const b = new THREE.Group();
+    b.position.set(bx, L.curbH + 0.02, bz);
+    b.rotation.y = Math.PI;               // ظهرها للطريق ووشها للبحر
+    for (let i = 0; i < 3; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.13), benchMat);
+      slat.position.set(0, 0.45, -0.18 + i * 0.18);
+      slat.castShadow = true; slat.receiveShadow = true; b.add(slat);
+    }
+    for (let i = 0; i < 2; i++) {
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.06), benchMat);
+      back.position.set(0, 0.66 + i * 0.17, -0.28);
+      back.castShadow = true; b.add(back);
+    }
+    for (const sx of [-0.72, 0.72]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.52), ironMat);
+      leg.position.set(sx, 0.225, -0.02);
+      leg.castShadow = true; b.add(leg);
+    }
+    group.add(b);
+  };
+  const planter = (px2, pz2) => {
+    const pl = new THREE.Group();
+    pl.position.set(px2, L.curbH + 0.02, pz2);
+    const pot = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 1.5), planterMat);
+    pot.position.y = 0.275;
+    pot.castShadow = true; pot.receiveShadow = true; pl.add(pot);
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 1.3), new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 1 }));
+    soil.position.y = 0.56; pl.add(soil);
+    for (let i = 0; i < 4; i++) {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.34 + Math.random() * 0.16, 7, 5), shrubMat);
+      sh.position.set((Math.random() - 0.5) * 0.7, 0.85 + Math.random() * 0.3, (Math.random() - 0.5) * 0.7);
+      sh.scale.y = 0.8;
+      sh.castShadow = true; pl.add(sh);
+    }
+    group.add(pl);
+  };
+  const bin = (bx, bz) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.82, 10), binMat);
+    b.position.set(bx, L.curbH + 0.43, bz);
+    b.castShadow = true; b.receiveShadow = true;
+    group.add(b);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.07, 10), new THREE.MeshStandardMaterial({ color: 0x2b3f3a, roughness: 0.8 }));
+    lid.position.set(bx, L.curbH + 0.87, bz);
+    group.add(lid);
+  };
+  for (let bx = -232; bx <= 232; bx += 29) {
+    bench(bx, promZ1 - 2.4);
+    planter(bx + 14.5, promZ1 - 2.2);
+    bin(bx + 7.2, promZ1 - 1.6);
+  }
+
+  // ---- عربيات واقفة على حد الكورنيش
+  const carBody = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.35 });
+  const carGlass = new THREE.MeshStandardMaterial({ color: 0x1e2a33, roughness: 0.2, metalness: 0.5 });
+  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.95 });
+  const parkedGeo = (() => {
+    const parts = [];
+    parts.push(new THREE.BoxGeometry(4.1, 0.62, 1.78).translate(0, 0.62, 0));
+    parts.push(new THREE.BoxGeometry(2.15, 0.52, 1.62).translate(-0.15, 1.12, 0));
+    return mergeGeometries(parts, false);
+  })();
+  const glassGeo = new THREE.BoxGeometry(2.02, 0.40, 1.66).translate(-0.15, 1.14, 0);
+  const wheelGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
+  wheelGeo.rotateX(Math.PI / 2);
+  const parkCols = [0xd8d5cc, 0x2f6b8f, 0xb8352c, 0x3a3f45, 0xe8e2d0, 0x4a6b4a];
+  for (let i = 0, px2 = -210; px2 <= 210; px2 += 44, i++) {
+    const g2 = new THREE.Group();
+    g2.position.set(px2, 0, promZ1 + 2.5);
+    const body = new THREE.Mesh(parkedGeo, new THREE.MeshStandardMaterial({ color: parkCols[i % parkCols.length], roughness: 0.42, metalness: 0.35 }));
+    body.castShadow = true; body.receiveShadow = true;
+    g2.add(body);
+    const gl = new THREE.Mesh(glassGeo, carGlass);
+    g2.add(gl);
+    for (const [wx, wz] of [[-1.35, 0.86], [1.35, 0.86], [-1.35, -0.86], [1.35, -0.86]]) {
+      const wh = new THREE.Mesh(wheelGeo, tyreMat);
+      wh.position.set(wx, 0.33, wz);
+      g2.add(wh);
+    }
+    group.add(g2);
+  }
+
   scene.add(group);
   return { group, waterline, sandStart, sandEnd };
 }

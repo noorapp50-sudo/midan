@@ -52,6 +52,14 @@ function palmGeo() {
   fl.translate(0, 0.42, 0);
   trunkParts.push(fl);
   const top = seg * H;
+  // حلقات بارزة على الجذع تكسر السيلويت (آثار قواعد السعف القديمة)
+  for (let i = 1; i < 20; i++) {
+    const y = i * (top / 20);
+    const rr = 0.31 - (y / top) * 0.19;
+    const ringG = new THREE.CylinderGeometry(rr + 0.035, rr + 0.045, 0.055, 10);
+    ringG.translate(Math.sin((y / H) * 0.42) * 0.11, y, Math.cos((y / H) * 0.42) * 0.05);
+    trunkParts.push(ringG);
+  }
 
   const frondParts = [];
   const N = 18;
@@ -256,7 +264,8 @@ export function buildProps(scene, blocks, intersections) {
   // ---- traffic lights at intersections
   const tlMats = [];
   for (const it of intersections) {
-    const halfW = it.w / 2 + 2.6, halfD = it.d / 2 + 2.6;
+    // الأعمدة على حد الأسفلت عند الرصيف مش في نص الرصيف
+    const halfW = it.w / 2 + 0.75, halfD = it.d / 2 + 0.75;
     tlMats.push(mat(it.x - halfW, 0, it.z - halfD, Math.PI * 0.5));
     tlMats.push(mat(it.x + halfW, 0, it.z + halfD, -Math.PI * 0.5));
     tlMats.push(mat(it.x + halfW, 0, it.z - halfD, Math.PI));
@@ -312,14 +321,24 @@ export function buildProps(scene, blocks, intersections) {
     group.add(instanced(patchGeo, patchMat, patchM, false));
 
     // فتحات صرف عند حد الرصيف
-    const grGeo = new THREE.BoxGeometry(0.9, 0.1, 0.44);
-    const grMat = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.8, metalness: 0.12 });
+    // فتحة صرف حقيقية: إطار معدني + شقوق، مدفونة في الأسفلت
+    const grParts = [];
+    const gw = 0.92, gd = 0.46, gb = 0.06;
+    grParts.push(new THREE.BoxGeometry(gw, gb, 0.055).translate(0, 0, -gd / 2 + 0.028));
+    grParts.push(new THREE.BoxGeometry(gw, gb, 0.055).translate(0, 0, gd / 2 - 0.028));
+    grParts.push(new THREE.BoxGeometry(0.055, gb, gd).translate(-gw / 2 + 0.028, 0, 0));
+    grParts.push(new THREE.BoxGeometry(0.055, gb, gd).translate(gw / 2 - 0.028, 0, 0));
+    for (let i = 0; i < 7; i++) {
+      grParts.push(new THREE.BoxGeometry(0.055, gb * 0.8, gd - 0.12).translate(-gw / 2 + 0.12 + i * ((gw - 0.24) / 6), 0, 0));
+    }
+    const grGeo = mergeGeometries(grParts, false);
+    const grMat = new THREE.MeshStandardMaterial({ color: 0x4c5256, roughness: 0.62, metalness: 0.3 });
     const grM = [];
     for (const ax of L.aveX) {
       for (let z = -300; z <= 300; z += 17) {
         if (near(ax, z, 4)) continue;
         const side = Math.random() < 0.5 ? -1 : 1;
-        grM.push(mat(ax + side * (L.aveW / 2 - 0.45), 0.045, z, 0));
+        grM.push(mat(ax + side * (L.aveW / 2 - 0.45), 0.012, z, 0));
       }
     }
     for (const sz of L.stZ) {

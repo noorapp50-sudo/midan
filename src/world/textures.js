@@ -460,14 +460,38 @@ export function palmFrondTexture() {
 }
 
 export function palmTrunkTexture() {
-  const W = 64, H = 256;
+  const W = 128, H = 512;
   const c = cv(W, H), x = c.getContext('2d');
-  x.fillStyle = '#7a6549'; x.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += 12) {
-    x.fillStyle = `rgba(60,48,34,${0.25 + Math.random() * 0.3})`;
-    x.fillRect(0, y, W, 5 + Math.random() * 3);
-    x.fillStyle = `rgba(150,130,100,${0.15 + Math.random() * 0.2})`;
-    x.fillRect(0, y + 6, W, 2);
+  // تدرّج لوني: أغمق عند الأرض وأفتح عند القمة
+  const grad = x.createLinearGradient(0, H, 0, 0);
+  grad.addColorStop(0, '#5c4b34');
+  grad.addColorStop(0.5, '#7b6547');
+  grad.addColorStop(1, '#93795a');
+  x.fillStyle = grad; x.fillRect(0, 0, W, H);
+  // حلقات قواعد السعف: ظل غامق + حرف مضيء، كل حلقة مختلفة
+  for (let y = 6; y < H; y += 26) {
+    const h = 7 + Math.random() * 6;
+    x.fillStyle = `rgba(48,37,25,${0.35 + Math.random() * 0.3})`;
+    x.fillRect(0, y, W, h);
+    x.fillStyle = 'rgba(196,172,132,0.22)';
+    x.fillRect(0, y + h, W, 2.5);
+    x.fillStyle = 'rgba(30,22,14,0.35)';
+    x.fillRect(0, y + h + 2.5, W, 1.5);
+  }
+  // شقوق رأسية ولحاء متشقق
+  for (let i = 0; i < 90; i++) {
+    const px = Math.random() * W;
+    const py = Math.random() * H;
+    x.strokeStyle = `rgba(${30 + Math.random() * 30 | 0},${24 + Math.random() * 24 | 0},${16 + Math.random() * 18 | 0},${0.25 + Math.random() * 0.35})`;
+    x.lineWidth = 0.8 + Math.random() * 1.6;
+    x.beginPath();
+    x.moveTo(px, py);
+    x.lineTo(px + (Math.random() - 0.5) * 6, py + 8 + Math.random() * 26);
+    x.stroke();
+  }
+  for (let i = 0; i < 1400; i++) {
+    x.fillStyle = `rgba(${90 + Math.random() * 90 | 0},${76 + Math.random() * 70 | 0},${52 + Math.random() * 50 | 0},0.12)`;
+    x.fillRect(Math.random() * W, Math.random() * H, 2, 2);
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
