@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildInterior } from './interior.js';
 import { attachGaugeFaces } from './gauges.js';
+import { buildHands } from './hands.js';
 
 const WHEELBASE = 2.42;
 const CAR_LEN = 4.15;
@@ -69,6 +70,7 @@ export class Car {
     this.rpm = 0;
     this.gear = 'N';
     this.interior = null;
+    try { this.parts.hands = buildHands(this, this.inner, this.parts); } catch (e) { console.warn('hands failed', e); }
     if (!this.parts.steeringWheel) {
       try { this.interior = buildInterior(this); } catch (e) { console.warn('interior failed', e); }
     }
@@ -374,6 +376,7 @@ export class Car {
     const rpmNorm = this.speedKmh < 1 ? 0.08 : ((this.speedKmh % 26) / 26) * 0.82 + 0.12;
     this.rpm = lerp(this.rpm, rpmNorm, 1 - Math.pow(0.02, dt));
     if (this.interior) this.interior.update(this, dt);
+    if (this.parts.hands) this.parts.hands.update(dt);
     for (const n of this.parts.needles) {
       const isSpeed = n.name === 'arrowSpeed';
       const v = isSpeed ? clamp(this.speedKmh / 240, 0, 1) : this.rpm;
