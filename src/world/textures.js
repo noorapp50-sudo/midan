@@ -184,15 +184,15 @@ export function windowTexture() {
   x.fillRect(6, 6, W - 12, H - 12);
   // glass
   const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#8fa9bd');
-  g.addColorStop(0.42, '#4d6678');
-  g.addColorStop(0.55, '#33454f');
-  g.addColorStop(1, '#20303a');
+  g.addColorStop(0, '#d3e5f0');
+  g.addColorStop(0.42, '#a6c3d6');
+  g.addColorStop(0.55, '#84a1b4');
+  g.addColorStop(1, '#64808f');
   x.fillStyle = g;
   x.fillRect(12, 12, W - 24, H - 24);
   // sky reflection streak
-  x.globalAlpha = 0.28;
-  x.fillStyle = '#dfeefb';
+  x.globalAlpha = 0.42;
+  x.fillStyle = '#f2fbff';
   x.beginPath();
   x.moveTo(16, 12); x.lineTo(58, 12); x.lineTo(30, H - 12); x.lineTo(12, H - 12);
   x.closePath(); x.fill();
@@ -307,10 +307,11 @@ export const SHOP_COUNT = SHOPS.length;
 
 function glassGradient(x, px, py, pw, ph) {
   const g = x.createLinearGradient(px, py, px + pw * 0.6, py + ph);
-  g.addColorStop(0, '#9db6c8');
-  g.addColorStop(0.4, '#4e6878');
-  g.addColorStop(0.6, '#2d3f49');
-  g.addColorStop(1, '#1e2d36');
+  // الزجاج بيعكس سما النهار: فاتح من فوق، أغمق شوية من تحت — مش مستطيل أسود
+  g.addColorStop(0, '#cfe2ee');
+  g.addColorStop(0.4, '#a2bfd2');
+  g.addColorStop(0.62, '#7f9db1');
+  g.addColorStop(1, '#61798a');
   return g;
 }
 
@@ -321,7 +322,7 @@ export function windowSmallTexture() {
   x.fillStyle = '#cfc7b6'; x.fillRect(5, 5, W - 10, H - 10);
   x.fillStyle = glassGradient(x, 10, 10, W - 20, H - 20);
   x.fillRect(10, 10, W - 20, H - 20);
-  x.globalAlpha = 0.3; x.fillStyle = '#e6f2fb';
+  x.globalAlpha = 0.42; x.fillStyle = '#f2fbff';
   x.beginPath(); x.moveTo(12, 10); x.lineTo(44, 10); x.lineTo(22, H - 10); x.lineTo(10, H - 10); x.closePath(); x.fill();
   x.globalAlpha = 1;
   x.fillStyle = '#e3dccd'; x.fillRect(10, H / 2 - 2, W - 20, 4);
@@ -338,7 +339,7 @@ export function windowWideTexture() {
     x.fillStyle = glassGradient(x, 8 + i * pw, 10, pw, H - 20);
     x.fillRect(8 + i * pw + 1, 10, pw - 2, H - 20);
   }
-  x.globalAlpha = 0.26; x.fillStyle = '#e6f2fb';
+  x.globalAlpha = 0.38; x.fillStyle = '#f2fbff';
   x.beginPath(); x.moveTo(12, 10); x.lineTo(52, 10); x.lineTo(30, H - 10); x.lineTo(10, H - 10); x.closePath(); x.fill();
   x.globalAlpha = 1;
   x.fillStyle = '#e3dccd';
