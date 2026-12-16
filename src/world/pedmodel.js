@@ -55,9 +55,9 @@ export function buildPed(rng, look) {
   const waist = 0.135 * build;
 
   // حوض + صدر + أكتاف
-  body.push(box(waist * 2.0, 0.19, 0.19 * build, 0, hipY, 0, cloth));
+  body.push(box(waist * 1.45, 0.17, 0.165 * build, 0, hipY - 0.01, 0, cloth));
   // صدر مستدير بيتوسّع ناحية الأكتاف
-  body.push(cyl(sw, waist * 1.02, shoulderY - hipY, 12, 0, (hipY + shoulderY) / 2, 0, cloth));
+  body.push(cyl(sw, waist * 0.92, shoulderY - hipY, 12, 0, (hipY + shoulderY) / 2, 0, cloth));
   // كتفين مستديرين بدل بلوك
   for (const sx of [-1, 1]) body.push(sph(sw * 0.52, sx * (sw - sw * 0.34), shoulderY + 0.02, 0, cloth, 0.85, 10));
   // رقبة
