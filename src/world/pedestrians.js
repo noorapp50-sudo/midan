@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { LAYOUT, roadW } from './roads.js';
+import { LAYOUT, roadW, nearIntersection } from './roads.js';
 import { BUILD } from '../build-info.js';
 
 /* ---------------- palettes ---------------- */
@@ -311,13 +311,21 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
 
   function update(dt, player) {
     for (const p of peds) {
+      const prevT = p.t;
       p.t += p.dir * p.speed * dt;
       const lim = p.alongX ? [p.bounds.x0, p.bounds.x1] : [p.bounds.z0, p.bounds.z1];
       if (p.t > lim[1]) { p.t = lim[1]; p.dir = -1; }
       if (p.t < lim[0]) { p.t = lim[0]; p.dir = 1; }
 
-      const x = p.alongX ? p.t : p.fixed;
-      const z = p.alongX ? p.fixed : p.t;
+      let x = p.alongX ? p.t : p.fixed;
+      let z = p.alongX ? p.fixed : p.t;
+      // المشاة على الرصيف بس: ممنوع يدخلوا تقاطع أو نص الشارع
+      if (nearIntersection(x, z, 1.5)) {
+        p.t = prevT;
+        p.dir = -p.dir;
+        x = p.alongX ? p.t : p.fixed;
+        z = p.alongX ? p.fixed : p.t;
+      }
       p.obj.position.set(x, 0.16, z);
 
       if (player) {
