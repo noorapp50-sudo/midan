@@ -1,7 +1,7 @@
 # حقوق واعتمادات / Credits
 
 ## موديلات 3D
-- **Lada VAZ 2107** — [87-Motors](https://sketchfab.com/87-Motors) — [Sketchfab](https://sketchfab.com/3d-models/lada-vaz2107-b2e2bd7ea9984143b446c1a9c13e1412) — رخصة CC BY 4.0
+كل موديلات الـ3D (العربية، عربيات المرور، الشخصيات) مبنية من الصفر في Blender جوه المشروع — مفيش أي أصل خارجي.
 
 ## مكتبات
 - [three.js](https://threejs.org/) — MIT
