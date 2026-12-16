@@ -145,7 +145,7 @@ export function attachGaugeFaces(model, parts, inner) {
   dials[0].updateWorldMatrix(true, false);
   const dq = new THREE.Quaternion();
   dials[0].getWorldQuaternion(dq);
-  const flipX = new THREE.Vector3(1, 0, 0).applyQuaternion(dq).x < 0;
+  const flipX = new THREE.Vector3(1, 0, 0).applyQuaternion(dq).x > 0;
   const flipY = new THREE.Vector3(0, 1, 0).applyQuaternion(dq).y < 0;
 
   const faces = [];
