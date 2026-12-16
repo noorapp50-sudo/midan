@@ -91,8 +91,9 @@ function faceTexture(kind) {
 }
 
 /**
- * يركّب وشّين على قرصي العدّاد اللي في الموديل ويظبّط مكان المؤشرات.
- * بيرجّع مصفوفة الوشوش عشان تتحرك لو احتاجنا.
+ * بيحوّل قرصي العدّاد اللي في الموديل لوشّين حقيقيين: بنستبدل چيومتري القرص
+ * بدايرة UV عادية وبنحطّ عليها الوشّ المرسوم. المحور والمقاس والمكان كلهم
+ * من الموديل نفسه، فمفيش أي حساب إحداثيات يدوي.
  */
 export function attachGaugeFaces(model, parts, inner) {
   const byName = {};
@@ -101,51 +102,21 @@ export function attachGaugeFaces(model, parts, inner) {
   const dials = [byName.dial, byName.dial2].filter(Boolean);
   if (!dials.length) return null;
 
-  // المؤشرات مركّبة في الموديل على +Z بتاع حامل العدادات، والسواق على نفس
-  // الناحية (المؤشرات بتترى من الكابينة). فالوشّ لازم يقع على نفس الناحية.
-  const holder = dials[0].parent;
-  const holderNormal = new THREE.Vector3(0, 0, 1);
-  if (holder) holderNormal.applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion()));
-
   const faces = [];
-  const rootInv = new THREE.Matrix4();
-  model.updateMatrixWorld(true);
-  inner.updateMatrixWorld(true);
-  rootInv.copy(inner.matrixWorld).invert();
-
   dials.forEach((dial, i) => {
-    const p = new THREE.Vector3();
-    const q = new THREE.Quaternion();
-    dial.getWorldPosition(p);
-    dial.getWorldQuaternion(q);
-
-    let n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    let fq = q.clone();
-    if (n.dot(holderNormal) < 0) {
-      n.negate();
-      fq.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
-    }
-
-    // مقاس القرص من الچيومتري نفسه
     let rad = 0.045;
-    const geo = dial.geometry;
-    if (geo) {
-      if (!geo.boundingSphere) geo.computeBoundingSphere();
-      const s = new THREE.Vector3();
-      dial.getWorldScale(s);
-      rad = geo.boundingSphere.radius * Math.max(s.x, s.y, s.z) || rad;
+    if (dial.geometry) {
+      if (!dial.geometry.boundingSphere) dial.geometry.computeBoundingSphere();
+      rad = dial.geometry.boundingSphere.radius || rad;
     }
-
-    const mat = new THREE.MeshBasicMaterial({ map: faceTexture(i === 0 ? 'speed' : 'rpm') });
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2), mat);
-    plane.renderOrder = 1;
-
-    const pos = p.clone().addScaledVector(n, 0.0055);
-    const world = new THREE.Matrix4().compose(pos, fq, new THREE.Vector3(1, 1, 1));
-    plane.matrixAutoUpdate = false;
-    plane.matrix.copy(rootInv.clone().multiply(world));
-    inner.add(plane);
-    faces.push(plane);
+    const tex = faceTexture(i === 0 ? 'speed' : 'rpm');
+    dial.geometry.dispose();
+    dial.geometry = new THREE.CircleGeometry(rad, 48);
+    const old = dial.material;
+    dial.material = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    if (old && old.dispose) old.dispose();
+    dial.name = i === 0 ? 'gaugeSpeed' : 'gaugeRpm';
+    faces.push(dial);
   });
 
   return { faces };
