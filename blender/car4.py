@@ -285,83 +285,229 @@ md.angle_limit = math.radians(26)
 # trim: drip rail + belt trim along the side glass
 
 
-# --------------------------------------------------------------- interior
-box('cabin_liner', (0, -0.42, 1.07), (1.16, 0.90, 0.22), INNER)
+# --------------------------------------------------------------- interior / cabin
+DRV = -0.36   # driver side in Blender coords (the export flips X, so this lands on the game's left)
+
+
+def slab(name, p0, p1, w, t, material, bevel=0.0):
+    p0 = Vector(p0)
+    p1 = Vector(p1)
+    d = p1 - p0
+    L = max(d.length, 1e-4)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(p0 + p1) * 0.5)
+    ob = bpy.context.object
+    ob.name = name
+    ob.scale = (w, t, L)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = d.to_track_quat('Z', 'Y')
+    ob.data.materials.append(material)
+    if bevel > 0:
+        md = ob.modifiers.new('bev', 'BEVEL')
+        md.width = bevel
+        md.segments = 2
+        md.limit_method = 'ANGLE'
+        md.angle_limit = math.radians(40)
+    return ob
+
+
+def loft(name, rows, material):
+    verts = [v for row in rows for v in row]
+    n = len(rows[0])
+    faces = []
+    for i in range(len(rows) - 1):
+        for j in range(n - 1):
+            faces.append((i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j))
+    return obj_from(name, verts, faces, [material], None)
+
+
 box('cabin_floor', (0, -0.30, 0.99), (1.50, 1.10, 0.06), INNER)
-# تابلوه بخطوط ناعمة: جسم مدوّر + بادّة مايلة + فتحات تكييف + شاشة مايلة للسواق
-box('dashboard', (0, 0.24, 0.975), (1.34, 0.22, 0.105), INNER, 0.032)
-pad = box('dash_top', (0, 0.20, 1.022), (1.24, 0.16, 0.030), DASHPAD, 0.020)
-pad.rotation_euler = (math.radians(-11), 0, 0)
-# شريط كروم رفيع على الحرف = خط ناعم بيلمع
-lip = box('dash_lip', (0, 0.122, 1.006), (1.22, 0.016, 0.010), CHROME, 0.004)
-lip.rotation_euler = (math.radians(-11), 0, 0)
-# فتحة التهوية الطويلة تحت الزجاج
-box('dash_demist', (0, 0.285, 1.020), (1.10, 0.030, 0.008), DARK, 0.003)
-# شبكة سماعة على يمين التابلوه
-box('dash_grille', (-0.50, 0.20, 1.038), (0.34, 0.13, 0.006), VENT, 0.003)
-box('dash_seam', (0, 0.135, 1.000), (1.22, 0.010, 0.004), DARK, 0.001)
-box('dash_tray', (0, 0.175, 1.006), (0.34, 0.075, 0.010), DARK, 0.004)
-# فتحات التكييف: مدوّرة وغاطسة في الوشّ المايل
-for vx, tag in ((0.50, 'l'), (-0.50, 'r')):
-    v = box('vent_%s' % tag, (vx, 0.140, 1.004), (0.19, 0.026, 0.072), VENT, 0.010)
-    v.rotation_euler = (math.radians(-11), 0, 0)
+
+# 1) بانل السقف: نازل تحت الصاج فالعين تشوف سقف مش سما
+rows = []
+for y in (0.215, 0.06, -0.14, -0.34, -0.54, -0.74, -0.94):
+    hw = 0.815 - 0.05 * max(0.0, (-y - 0.62))
+    zc = 1.392 + 0.009 * math.cos((y + 0.36) * 2.2)
+    row = []
+    for k in range(9):
+        fx = -1.0 + 2.0 * k / 8.0
+        row.append((fx * hw, y, zc - 0.050 * fx * fx))
+    rows.append(row)
+loft('headliner', rows, INNER)
+
+# 2) حاجب السقف + قوايم A + عتب الزجاج
+box('ws_header', (0, 0.246, 1.372), (1.63, 0.085, 0.058), INNER, 0.016)
+box('ws_cowl', (0, 0.775, 1.062), (1.64, 0.075, 0.045), INNER, 0.012)
+for sx in (1, -1):
+    slab('ws_pillar_%d' % (0 if sx > 0 else 1),
+         (sx * 0.792, 0.762, 1.058), (sx * 0.812, 0.250, 1.352),
+         0.055, 0.058, INNER, 0.012)
+# جلدة الزجاج: شريط رفيع على جسم العربية حوالين البلور
+box('ws_seal_top', (0, 0.232, 1.386), (1.615, 0.026, 0.024), RUBBER, 0.006)
+box('ws_seal_bot', (0, 0.752, 1.079), (1.625, 0.026, 0.024), RUBBER, 0.006)
+for sx in (1, -1):
+    slab('ws_seal_side_%d' % (0 if sx > 0 else 1),
+         (sx * 0.806, 0.752, 1.074), (sx * 0.826, 0.236, 1.376),
+         0.026, 0.028, RUBBER, 0.006)
+
+# 3) شماسات مرفوعة + مرآة وسط معلّقة في الحاجب
+for sx in (1, -1):
+    v = box('visor_%d' % (0 if sx > 0 else 1), (sx * 0.30, 0.315, 1.356),
+            (0.36, 0.016, 0.105), INNER, 0.008)
+    v.rotation_euler = (math.radians(-10), 0, 0)
+slab('mirror_stalk', (0, 0.250, 1.360), (0, 0.276, 1.328), 0.028, 0.026, INNER, 0.005)
+box('mirror_body', (0, 0.280, 1.316), (0.215, 0.022, 0.058), INNER, 0.010)
+box('mirror_face', (0, 0.268, 1.316), (0.196, 0.008, 0.046), DARK, 0.004)
+
+# 4) تابلوه منحني ببروفايل حقيقي (مش بلوك)
+DASH_P = [(0.815, 1.068), (0.700, 1.090), (0.520, 1.089), (0.380, 1.074),
+          (0.312, 1.052), (0.282, 1.020), (0.272, 0.988), (0.288, 0.958),
+          (0.352, 0.938), (0.560, 0.926), (0.720, 0.930), (0.815, 0.948)]
+dash_rows = []
+for fx, s in ((0.00, 1.00), (0.30, 1.00), (0.50, 0.995), (0.63, 0.978),
+              (0.72, 0.945), (0.775, 0.895), (0.808, 0.820)):
+    cy = 0.545
+    cz = 1.006
+    row = []
+    for (py, pz) in DASH_P:
+        row.append((fx * 0.84, cy + (py - cy) * s, cz + (pz - cz) * s))
+    dash_rows.append(row)
+loft('dashboard', dash_rows, DASHPAD)
+# حرف علوي لامع + خط الفصل بين البادّة والوش
+lip = box('dash_lip', (0, 0.300, 1.050), (1.66, 0.012, 0.009), CHROME, 0.003)
+lip.rotation_euler = (math.radians(-12), 0, 0)
+box('dash_seam', (0, 0.278, 0.986), (1.60, 0.008, 0.004), DARK, 0.001)
+# فتحة التهوية تحت الزجاج
+box('dash_demist', (0, 0.640, 1.086), (1.24, 0.030, 0.007), DARK, 0.002)
+# درج التابلوه (ناحية الراكب)
+box('glovebox', (0.42, 0.276, 0.984), (0.40, 0.014, 0.092), DASHPAD, 0.008)
+box('glovebox_latch', (0.42, 0.268, 1.018), (0.07, 0.012, 0.014), CHROME, 0.003)
+# فتحات تكييف مدوّرة على الوش المايل
+for vx in (0.60, 0.02, -0.62):
+    v = box('vent_%+.2f' % vx, (vx, 0.286, 1.006), (0.155, 0.024, 0.115), VENT, 0.014)
+    v.rotation_euler = (math.radians(-12), 0, 0)
     for k in range(3):
-        sl = box('vent_slat_%s%d' % (tag, k), (vx, 0.138, 0.976 + k * 0.023), (0.175, 0.010, 0.006), CHROME, 0.002)
-        sl.rotation_euler = (math.radians(-11), 0, 0)
-# شاشة صغيرة مايلة ناحية السواق
-bez = box('screen_bezel', (0, 0.150, 1.030), (0.225, 0.012, 0.130), DARK, 0.006)
-bez.rotation_euler = (math.radians(-20), 0, 0)
-scr = box('screen', (0, 0.142, 1.030), (0.200, 0.012, 0.108), SCREEN, 0.004)
-scr.rotation_euler = (math.radians(-20), 0, 0)
+        sl = box('vent_slat_%+.2f_%d' % (vx, k), (vx, 0.278, 0.966 + k * 0.026),
+                 (0.140, 0.010, 0.007), CHROME, 0.002)
+        sl.rotation_euler = (math.radians(-12), 0, 0)
+# راديو وكاسيت في وش التابلوه بأزرار وشرايط
+box('radio', (0.10, 0.284, 1.002), (0.28, 0.020, 0.078), DARK, 0.006)
+box('radio_face', (0.10, 0.276, 1.006), (0.235, 0.010, 0.052), SCREEN, 0.003)
+box('radio_slot', (0.10, 0.272, 0.976), (0.180, 0.008, 0.012), RUBBER, 0.002)
+for i, bx in enumerate((-0.075, -0.038, 0.000, 0.038, 0.075)):
+    box('radio_btn_%d' % i, (0.10 + bx, 0.271, 0.958), (0.028, 0.010, 0.016), CHROME, 0.002)
+box('radio_knob_l', (0.10 - 0.128, 0.272, 0.992), (0.026, 0.014, 0.026), CHROME, 0.004)
+box('radio_knob_r', (0.10 + 0.128, 0.272, 0.992), (0.026, 0.014, 0.026), CHROME, 0.004)
+
+# 5) بيت عدادات مقبّب: العدادات جوّاه والطايرة قدامه
+BIN_X, BIN_Z = DRV, 1.058
+# حاجب مقوّس فوق العدادات، مفتوح ناحية السواق
+for tag, (dy, sc) in (('a', (0.205, 1.00)), ('b', (0.155, 0.97)), ('c', (0.105, 0.88))):
+    top = box('binnacle_%s' % tag, (BIN_X, dy, BIN_Z + 0.079),
+              (0.360 * sc, 0.032, 0.026), INNER, 0.010)
+    top.rotation_euler = (math.radians(-16), 0, 0)
+for s2 in (1, -1):
+    for tag, (dy, hh) in (('a', (0.205, 0.078)), ('b', (0.155, 0.070)), ('c', (0.105, 0.052))):
+        side = box('binnacle_side_%s_%d' % (tag, 0 if s2 > 0 else 1),
+                   (BIN_X + s2 * 0.172, dy, BIN_Z + 0.030), (0.024, 0.032, hh), INNER, 0.008)
+        side.rotation_euler = (0, math.radians(-s2 * 8), 0)
+# ضهر بيت العدادات (ورا الدواير مباشرة) + رقبة بتوصل الحاجب بالتابلوه
+box('binnacle_back', (BIN_X, 0.252, BIN_Z + 0.012), (0.380, 0.020, 0.175), INNER, 0.008)
+box('binnacle_neck', (BIN_X, 0.268, BIN_Z - 0.030), (0.360, 0.040, 0.110), INNER, 0.010)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (0.36, 0.135, 1.055)
+cl.location = (BIN_X, 0.228, BIN_Z + 0.008)
 cl.rotation_euler = (math.radians(90), 0, 0)
 
-def gauge(tag, dx):
-    d = lathe(tag, [(-0.004, 0.0), (-0.004, 0.045), (0.004, 0.045), (0.004, 0.0)], CLUSTER, seg=20, axis='Z')
-    d.location = (dx, 0, 0)
-    d.parent = cl
-    return d
 
-gauge('dial', -0.055)
-gauge('dial2', 0.055)
-for nm, dx, ln in (('arrowSpeed', -0.055, 0.040), ('arrowTahom', 0.055, 0.036)):
-    bpy.ops.mesh.primitive_cube_add(size=1)
+def gauge(tag, dx):
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.062, depth=0.016, vertices=24,
+                                        location=(dx, 0, 0))
+    d = bpy.context.object
+    d.name = 'dial_%s' % tag
+    d.rotation_euler = (math.radians(90), 0, 0)
+    d.data.materials.append(CLUSTER)
+    d.parent = cl
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.064, minor_radius=0.006,
+                                     major_segments=20, minor_segments=6, location=(dx, -0.004, 0))
+    r = bpy.context.object
+    r.name = 'dial_ring_%s' % tag
+    r.rotation_euler = (math.radians(90), 0, 0)
+    r.data.materials.append(CHROME)
+    r.parent = cl
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(dx, -0.012, 0.0))
     nd = bpy.context.object
-    nd.name = nm
-    nd.scale = (0.007, ln, 0.005)
+    nd.name = 'arrow%s' % tag
+    nd.scale = (0.006, 0.004, 0.052)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     nd.location = (dx, 0, 0.010)
     nd.data.materials.append(CHROME)
     nd.parent = cl
 
-# seats
-for sx in (0.36, -0.36):
-    box('seat_base', (sx, -0.16, 1.02), (0.44, 0.46, 0.10), SEAT, 0.02)
-    box('seat_back', (sx, -0.40, 1.12), (0.44, 0.10, 0.32), SEAT, 0.02)
-box('bench', (0, -0.42, 1.10), (1.18, 0.10, 0.30), SEAT, 0.02)
 
-# بيت عدادات: حاجب فوق العدادات
-hood = box('binnacle', (0.36, 0.115, 1.105), (0.34, 0.16, 0.045), INNER, 0.012)
-hood.rotation_euler = (math.radians(-18), 0, 0)
-box('binnacle_back', (0.36, 0.045, 1.075), (0.34, 0.03, 0.11), INNER, 0.010)
-# راديو/كاسيت في نص التابلوه
-box('radio', (0, 0.165, 1.005), (0.26, 0.03, 0.075), DARK, 0.008)
-box('radio_face', (0, 0.152, 1.005), (0.22, 0.012, 0.055), SCREEN, 0.004)
-for bx in (-0.055, -0.020, 0.020, 0.055):
-    box('radio_btn', (bx, 0.150, 0.978), (0.022, 0.012, 0.016), CHROME, 0.003)
+gauge('Speed', -0.072)
+gauge('Tahom', 0.072)
 
-# steering wheel
-bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.021, major_segments=20, minor_segments=8)
+# 6) الطايرة: origin في مركز الهَب، node لوحدها
+bpy.ops.mesh.primitive_torus_add(major_radius=0.170, minor_radius=0.022,
+                                 major_segments=24, minor_segments=8)
 sw = bpy.context.object
 sw.name = 'SteeringWheel'
 sw.rotation_euler = (math.radians(64), 0, 0)
-sw.location = (0.36, 0.06, 1.15)
+sw.location = (DRV, 0.072, 1.152)
 sw.data.materials.append(INNER)
-box('col', (0.36, 0.18, 1.11), (0.05, 0.22, 0.05), INNER).rotation_euler = (math.radians(34), 0, 0)
-box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.052, depth=0.036, vertices=20)
+hub = bpy.context.object
+hub.name = 'wheel_hub'
+hub.rotation_euler = (math.radians(90), 0, 0)
+hub.data.materials.append(INNER)
+hub.parent = sw
+for k, ang in enumerate((0.0, 180.0, 270.0)):
+    sp = box('spoke_%d' % k, (0, 0, 0), (0.030, 0.019, 0.125), INNER, 0.005)
+    sp.parent = sw
+    a = math.radians(ang)
+    sp.rotation_euler = (0, 0, a)
+    sp.location = (0.078 * math.cos(a), 0.078 * math.sin(a), 0.0)
+slab('col', (DRV, 0.235, 1.088), (DRV, 0.085, 1.140), 0.046, 0.046, INNER, 0.006)
+
+# 7) كراسي بمسند رأس
+for sx in (DRV, -DRV):
+    box('seat_base', (sx, -0.34, 1.02), (0.46, 0.50, 0.10), SEAT, 0.025)
+    back = box('seat_back', (sx, -0.58, 1.135), (0.46, 0.115, 0.35), SEAT, 0.030)
+    back.rotation_euler = (math.radians(-9), 0, 0)
+    box('headrest', (sx, -0.628, 1.322), (0.235, 0.105, 0.135), SEAT, 0.022)
+    box('headrest_post', (sx, -0.620, 1.248), (0.05, 0.05, 0.055), DARK, 0.006)
+    for s in (1, -1):
+        box('bolster_%d_%d' % (int(sx * 100), 0 if s > 0 else 1),
+            (sx + s * 0.215, -0.505, 1.115), (0.055, 0.16, 0.26), SEAT, 0.018)
+box('bench', (0, -0.88, 1.08), (1.18, 0.14, 0.32), SEAT, 0.02)
+
+# 8) كارت أبواب بمسند وإيدال وسماعة
+for s in (1, -1):
+    x = s * 0.806
+    box('door_card_%d' % (0 if s > 0 else 1), (x, -0.30, 1.015), (0.036, 0.90, 0.29), INNER, 0.010)
+    box('armrest_%d' % (0 if s > 0 else 1), (x - s * 0.045, -0.24, 0.972),
+        (0.105, 0.36, 0.050), INNER, 0.014)
+    box('door_handle_%d' % (0 if s > 0 else 1), (x - s * 0.028, -0.06, 1.070),
+        (0.030, 0.135, 0.030), CHROME, 0.008)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.062, depth=0.014, vertices=20,
+                                        location=(x - s * 0.026, -0.34, 0.960))
+    spk = bpy.context.object
+    spk.name = 'door_speaker_%d' % (0 if s > 0 else 1)
+    spk.rotation_euler = (0, math.radians(90), 0)
+    spk.data.materials.append(DARK)
+
+# 9) فتيس بعرنة جلد + فرامل يد
+bpy.ops.mesh.primitive_cone_add(radius1=0.085, radius2=0.030, depth=0.115, vertices=16,
+                                location=(DRV + 0.22, 0.075, 1.005))
+boot = bpy.context.object
+boot.name = 'gear_boot'
+boot.data.materials.append(INNER)
+slab('gear', (DRV + 0.215, 0.078, 1.030), (DRV + 0.200, 0.010, 1.145), 0.026, 0.026, DARK, 0.006)
+box('gear_knob', (DRV + 0.198, 0.004, 1.152), (0.048, 0.048, 0.040), INNER, 0.014)
+slab('handbrake', (DRV + 0.10, -0.20, 0.995), (DRV + 0.095, -0.02, 1.055), 0.030, 0.028, DARK, 0.005)
+box('handbrake_grip', (DRV + 0.094, 0.010, 1.062), (0.052, 0.090, 0.048), INNER, 0.014)
 
 # --------------------------------------------------------------- details
 box('bumper_f', (0, 2.252, 0.485), (1.60, 0.085, 0.14), GREY, 0.025)
@@ -482,6 +628,13 @@ cam = bpy.data.objects.new('cam', cam_data)
 col.objects.link(cam)
 scene.camera = cam
 
+cl_data = bpy.data.lights.new('cabfill', 'POINT')
+cl_data.energy = 5.0
+cl_data.shadow_soft_size = 0.35
+cabfill = bpy.data.objects.new('cabfill', cl_data)
+col.objects.link(cabfill)
+cabfill.location = (-0.30, -0.05, 1.30)
+
 bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
 gp = bpy.context.object
 gp.name = 'GroundPlane'
@@ -510,6 +663,7 @@ if not os.environ.get('FASTVIEW'): shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.
 shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
 shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
 shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
+shoot('cab', (-0.33, -0.36, 1.172), (-0.33, 4.0, 1.02), lens=26)
 
 
 # split the glazing off the body so the game can hide the shell but keep the windshield
@@ -537,7 +691,7 @@ if _body and _body.type == 'MESH':
 R3 = Matrix.Rotation(math.pi, 3, 'Z')
 Rq = R3.to_quaternion()
 for ob in list(bpy.data.objects):
-    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane'):
+    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane', 'cabfill'):
         continue
     if ob.type == 'MESH':
         bm = bmesh.new()
@@ -553,7 +707,7 @@ for ob in list(bpy.data.objects):
 
 bpy.ops.object.select_all(action='SELECT')
 for ob in list(bpy.data.objects):
-    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane'):
+    if ob.name in ('cam', 'sun', 'fill', 'GroundPlane', 'cabfill'):
         ob.select_set(False)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUT), export_format='GLB',
                           use_selection=True, export_apply=True)
