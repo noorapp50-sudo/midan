@@ -300,6 +300,83 @@ export function buildServices(scene, blocks) {
       placed++;
     }
 
+    // ---- حديقة: ممرات مرصوفة + أحواض + مقاعد + إنارة ----
+    {
+      const BASE2 = BASE + 0.012;
+      const paveMat = new THREE.MeshStandardMaterial({ color: 0xc8bfae, roughness: 0.95 });
+      const soilMat = new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 1 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.85 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6, metalness: 0.35 });
+      const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0x3a3320, roughness: 0.4 });
+      const lx0 = b.x0 + 4, lx1 = b.x1 - 4, lz0 = b.z0 + 4, lz1 = b.z1 - 4;
+      const inYard = (x, z) => Math.abs(x - cx) < yardW / 2 + 3 && Math.abs(z - cz) < yardD / 2 + 3;
+      // ممرين متقاطعين
+      const pathW = 3.2;
+      const addPath = (x0, x1, z0, z1) => {
+        const pm = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), paveMat);
+        pm.rotation.x = -Math.PI / 2;
+        pm.position.set((x0 + x1) / 2, BASE2, (z0 + z1) / 2);
+        pm.receiveShadow = true;
+        group.add(pm);
+      };
+      const mx = (lx0 + lx1) / 2, mz = (lz0 + lz1) / 2;
+      addPath(lx0, lx1, mz - pathW / 2, mz + pathW / 2);
+      addPath(mx - pathW / 2, mx + pathW / 2, lz0, lz1);
+      // أحواض زرع
+      const beds = [[lx0 + 3, lz0 + 3], [lx1 - 6, lz0 + 3], [lx0 + 3, lz1 - 6], [lx1 - 6, lz1 - 6]];
+      for (const [bx, bz] of beds) {
+        if (inYard(bx, bz)) continue;
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.34, 4.4), soilMat);
+        rim.position.set(bx + 1.5, BASE + 0.17, bz + 1.5);
+        rim.receiveShadow = true;
+        group.add(rim);
+        const hedge = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.55, 3.9), leafMats[1]);
+        hedge.position.set(bx + 1.5, BASE + 0.52, bz + 1.5);
+        hedge.castShadow = true;
+        group.add(hedge);
+      }
+      // مقاعد على حافة الممر
+      const benchAt = (bx, bz, ry) => {
+        if (inYard(bx, bz)) return;
+        const bg = new THREE.Group();
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.09, 0.46), woodMat);
+        seat.position.set(0, 0.46, 0);
+        bg.add(seat);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.42, 0.07), woodMat);
+        back.position.set(0, 0.70, -0.20);
+        bg.add(back);
+        for (const sx of [-0.7, 0.7]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.42), metalMat);
+          leg.position.set(sx, 0.23, 0);
+          bg.add(leg);
+        }
+        bg.position.set(bx, BASE, bz);
+        bg.rotation.y = ry;
+        bg.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+        group.add(bg);
+      };
+      for (let i = 0; i < 4; i++) {
+        const t = 0.2 + i * 0.2;
+        benchAt(lx0 + (lx1 - lx0) * t, mz + pathW / 2 + 0.9, Math.PI);
+        benchAt(lx0 + (lx1 - lx0) * t, mz - pathW / 2 - 0.9, 0);
+      }
+      // إنارة الحديقة
+      const lampAt = (px2, pz2) => {
+        if (inYard(px2, pz2)) return;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.1, 6), metalMat);
+        post.position.set(px2, BASE + 1.55, pz2);
+        post.castShadow = true;
+        group.add(post);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 6), bulbMat);
+        head.position.set(px2, BASE + 3.2, pz2);
+        group.add(head);
+      };
+      lampAt(mx + pathW / 2 + 0.8, mz + pathW / 2 + 0.8);
+      lampAt(mx - pathW / 2 - 0.8, mz - pathW / 2 - 0.8);
+      lampAt(lx0 + 2, mz + pathW / 2 + 0.8);
+      lampAt(lx1 - 2, mz - pathW / 2 - 0.8);
+    }
+
     const info = BUILDERS[b.service](g);
     list.push({ type: b.service, label: info.label, x: cx, z: cz });
   }
