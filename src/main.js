@@ -123,7 +123,9 @@ async function main() {
   statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:none;direction:ltr;opacity:.85';
   document.body.appendChild(statEl);
 
+  const shopsGroup = engine.scene.getObjectByName('shops');
   engine.onUpdate((dt) => {
+    if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
         car.camMode = (car.camMode + 1) % car.camModes.length;

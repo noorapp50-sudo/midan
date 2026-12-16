@@ -152,9 +152,14 @@ function oneShop(w, type, parts, lights, pools, glassParts, frames) {
 
 export function buildShops(scene, shops) {
   if (!shops.length) return null;
-  const parts = [], lights = [], pools = [], glassParts = [], frames = [];
 
+  // merge per 90 m cell so shop interiors can be shown only near the player
+  const CELL = 90;
+  const cells = new Map();
   for (const s of shops) {
+    const key = Math.floor(s.x / CELL) + ':' + Math.floor(s.z / CELL);
+    if (!cells.has(key)) cells.set(key, { x: 0, z: 0, n: 0, parts: [], lights: [], pools: [], glass: [], frames: [] });
+    const c = cells.get(key);
     const sub = [], lsub = [], psub = [], gsub = [], fsub = [];
     oneShop(s.w, s.type, sub, lsub, psub, gsub, fsub);
     const m = new THREE.Matrix4().compose(
@@ -162,7 +167,6 @@ export function buildShops(scene, shops) {
       new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s.ry, 0)),
       new THREE.Vector3(1, 1, 1),
     );
-    // merge each shop first: thousands of tiny boxes would stall the load
     const push = (list, dst) => {
       if (!list.length) return;
       const g = mergeGeometries(list, false);
@@ -170,48 +174,52 @@ export function buildShops(scene, shops) {
       g.applyMatrix4(m);
       dst.push(g);
     };
-    push(sub, parts);
-    push(lsub, lights);
-    push(psub, pools);
-    push(gsub, glassParts);
-    push(fsub, frames);
+    push(sub, c.parts);
+    push(lsub, c.lights);
+    push(psub, c.pools);
+    push(gsub, c.glass);
+    push(fsub, c.frames);
+    c.x += s.x; c.z += s.z; c.n++;
   }
 
   const group = new THREE.Group();
   group.name = 'shops';
 
-  const shell = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide,
-  }));
-  shell.receiveShadow = true;
-  shell.castShadow = false;
-  group.add(shell);
+  const matShell = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide });
+  const matFrame = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 });
+  const matLamp = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const matGlass = new THREE.MeshStandardMaterial({ color: 0x9fbccc, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.13, side: THREE.DoubleSide });
+  const matPool = new THREE.MeshBasicMaterial({ color: 0xffe6b8, transparent: true, opacity: 0.18, depthWrite: false });
 
-  const frameMesh = new THREE.Mesh(mergeGeometries(frames, false), new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.5, metalness: 0.15,
-  }));
-  frameMesh.castShadow = false;
-  group.add(frameMesh);
-
-  const lampMesh = new THREE.Mesh(mergeGeometries(lights, false), new THREE.MeshBasicMaterial({ vertexColors: true }));
-  group.add(lampMesh);
-
-  if (glassParts.length) {
-    const glass = new THREE.Mesh(mergeGeometries(glassParts, false), new THREE.MeshStandardMaterial({
-      color: 0x9fbccc, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.13, side: THREE.DoubleSide,
-    }));
-    glass.renderOrder = 2;
-    group.add(glass);
+  const cellList = [];
+  for (const [, c] of cells) {
+    const cg = new THREE.Group();
+    const add = (list, mat, cast) => {
+      if (!list.length) return;
+      const g = mergeGeometries(list, false);
+      if (!g) return;
+      const mesh = new THREE.Mesh(g, mat);
+      mesh.castShadow = !!cast;
+      cg.add(mesh);
+    };
+    add(c.parts, matShell, false);
+    add(c.frames, matFrame, false);
+    add(c.lights, matLamp, false);
+    add(c.glass, matGlass, false);
+    add(c.pools, matPool, false);
+    group.add(cg);
+    cellList.push({ grp: cg, x: c.x / Math.max(1, c.n), z: c.z / Math.max(1, c.n) });
   }
-
-  if (pools.length) {
-    const poolMesh = new THREE.Mesh(mergeGeometries(pools, false), new THREE.MeshBasicMaterial({
-      color: 0xffdca8, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false,
-    }));
-    poolMesh.renderOrder = 1;
-    group.add(poolMesh);
-  }
-
   scene.add(group);
+
+  // جوه المحلات يتعرض للقريب بس
+  group.userData.update = (focus) => {
+    if (!focus) return;
+    const NEAR = 95;
+    for (const c of cellList) {
+      const vis = Math.hypot(c.x - focus.x, c.z - focus.z) < NEAR;
+      if (c.grp.visible !== vis) c.grp.visible = vis;
+    }
+  };
   return group;
 }
