@@ -131,8 +131,8 @@ export function buildPed(rng, look) {
   // ===== الوش: عينين على نص ارتفاع الراس، المسافة بينهم بعرض عين
   const eyeX = 0.031, eyeY = headY, eyeZ = 0.101;
   for (const sx of [-1, 1]) {
-    body.push(ball(0.0175, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.86, 0.55));
-    body.push(ball(0.0090, sx * eyeX, eyeY, eyeZ + 0.006, 0x241a14, 1, 1, 0.6));
+    body.push(ball(0.0150, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.78, 0.5));
+    body.push(ball(0.0074, sx * eyeX, eyeY, eyeZ + 0.005, 0x241a14, 1, 1, 0.6));
     // حاجب
     body.push(box(0.042, 0.010, 0.014, sx * eyeX, eyeY + 0.032, 0.104, hair, [0, 0, sx * 0.10]));
     // ودن
@@ -145,7 +145,7 @@ export function buildPed(rng, look) {
     { y: headY - 0.032, rx: 0.017, rz: 0.023, z: 0.113 },
   ], 8, skin));
   // بق خط
-  body.push(box(0.036, 0.009, 0.010, 0, headY - 0.066, 0.106, MOUTH));
+  body.push(box(0.040, 0.009, 0.012, 0, headY - 0.062, 0.108, MOUTH));
 
   // ===== شعر / طرحة / كاب — بيلف حوالين الجمجمة من فوق ومن ورا، ومش بيغطي الوش
   const hairZ = -0.028, hairY = headY + 0.010;
