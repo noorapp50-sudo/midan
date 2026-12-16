@@ -259,11 +259,11 @@ export function buildCarModel(opts = {}) {
   box(0.70, 0.17, 0.06, M.dark, 0, 0.62, nose - 0.06, 'grille');
   box(0.72, 0.025, 0.07, M.chrome, 0, 0.70, nose - 0.055, 'grille-trim');
   box(D.width - 0.06, 0.20, 0.12, M.body, 0, 0.40, nose - 0.07, 'bumper-f');
-  box(D.width - 0.10, 0.16, 0.10, M.dark, 0, 0.22, nose - 0.09, 'valance-f');
+  box(D.width - 0.10, 0.26, 0.10, M.dark, 0, 0.17, nose - 0.09, 'valance-f');
   box(0.36, 0.11, 0.025, M.plate, 0, 0.52, nose + 0.002, 'plate-f');
   // خلفة
   box(D.width - 0.06, 0.20, 0.12, M.body, 0, 0.40, tail + 0.07, 'bumper-r');
-  box(D.width - 0.10, 0.16, 0.10, M.dark, 0, 0.22, tail + 0.09, 'valance-r');
+  box(D.width - 0.10, 0.26, 0.10, M.dark, 0, 0.17, tail + 0.09, 'valance-r');
   box(0.36, 0.11, 0.025, M.plate, 0, 0.60, tail - 0.002, 'plate-r');
 
   // حوض البيك أب
@@ -322,7 +322,7 @@ export function buildCarModel(opts = {}) {
         const flare = new THREE.Mesh(
           new THREE.TorusGeometry(wheelR + 0.055, 0.05, 6, 14, Math.PI * 1.05), M.body);
         flare.position.set(sx * (halfW - D.wheelW / 2 - 0.005), wheelR, sz * axle + D.wheelW / 2 + 0.015);
-        flare.rotation.z = -0.02;
+        flare.scale.x = 0.45;   // متطلعش بره عرض البودي
         flare.castShadow = true;
         g.add(flare);
       }

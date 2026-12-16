@@ -30143,10 +30143,10 @@ void main() {
     box(0.7, 0.17, 0.06, M.dark, 0, 0.62, nose - 0.06, "grille");
     box(0.72, 0.025, 0.07, M.chrome, 0, 0.7, nose - 0.055, "grille-trim");
     box(D.width - 0.06, 0.2, 0.12, M.body, 0, 0.4, nose - 0.07, "bumper-f");
-    box(D.width - 0.1, 0.16, 0.1, M.dark, 0, 0.22, nose - 0.09, "valance-f");
+    box(D.width - 0.1, 0.26, 0.1, M.dark, 0, 0.17, nose - 0.09, "valance-f");
     box(0.36, 0.11, 0.025, M.plate, 0, 0.52, nose + 2e-3, "plate-f");
     box(D.width - 0.06, 0.2, 0.12, M.body, 0, 0.4, tail + 0.07, "bumper-r");
-    box(D.width - 0.1, 0.16, 0.1, M.dark, 0, 0.22, tail + 0.09, "valance-r");
+    box(D.width - 0.1, 0.26, 0.1, M.dark, 0, 0.17, tail + 0.09, "valance-r");
     box(0.36, 0.11, 0.025, M.plate, 0, 0.6, tail - 2e-3, "plate-r");
     if (kind === "pickup") {
       box(D.width - 0.1, 0.1, D.len * 0.42, M.body, 0, 0.86, tail + D.len * 0.24, "bed-floor");
@@ -30202,7 +30202,7 @@ void main() {
             M.body
           );
           flare.position.set(sx * (halfW - D.wheelW / 2 - 5e-3), wheelR, sz * axle + D.wheelW / 2 + 0.015);
-          flare.rotation.z = -0.02;
+          flare.scale.x = 0.45;
           flare.castShadow = true;
           g.add(flare);
         }
