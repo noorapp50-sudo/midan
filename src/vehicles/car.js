@@ -515,7 +515,7 @@ export class Car {
       const localOff = new THREE.Vector3(-0.10, still ? 1.26 : 1.30, still ? -0.62 : -0.70);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -20 * 0.0875, 0));
-      this.setBodyHidden(false);
+      this.setBodyHidden(true);
       // snap: a lerped camera trails the moving car and ends up outside the cabin
       camera.position.copy(desired);
       const targetQuat = new THREE.Quaternion();
