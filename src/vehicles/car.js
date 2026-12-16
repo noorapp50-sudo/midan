@@ -97,8 +97,7 @@ export class Car {
       box.getSize(size);
     }
 
-    // the model's nose points to -Z; our forward is +Z
-    model.rotation.y += Math.PI;
+    // موديل الكورولا نفه على +Z أصلاً (ده اللاعب الوحيد)، فمفيش لف
     model.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(model);
     box.getSize(size);
@@ -352,7 +351,7 @@ export class Car {
     let desired, look;
     if (this.camMode === 2) {
       // driver
-      const localOff = new THREE.Vector3(-0.36, 1.21, 0.02);
+      const localOff = new THREE.Vector3(-0.36, 1.20, -0.10);
       desired = localOff.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(this.pos);
       look = fwd.clone().multiplyScalar(20).add(desired).add(new THREE.Vector3(0, -1.08, 0));
       camera.position.lerp(desired, 1 - Math.pow(0.00001, dt));
