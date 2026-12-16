@@ -86,6 +86,8 @@ const HEAD_H = 0.242, HEAD_W = 0.172, HEAD_D = 0.212;
 
 export function buildPed(rng, look) {
   const { cloth, pants, skin, hair, hairKind, h = 1.75, build = 1 } = look;
+  const bentArm = rng() < 0.5 ? -1 : 1;   // دراع واحدة بتتني شوية
+  const stance = 0.10 + rng() * 0.10;      // رجل قدام ورجل ورا
   const trouser = pants || cloth;
   const g = new THREE.Group();
   const body = [];
@@ -185,25 +187,31 @@ export function buildPed(rng, look) {
   // ===== الدراعات: بتنزل بره الجسم (فرجة عند الإبط) والعضد باين
   for (const sx of [-1, 1]) {
     const jointX = sx * 0.140 * b;            // جوّه الكتف
-    const elbowX = sx * 0.205 * b;
-    const wristX = sx * 0.216 * b;
+    const elbowX = sx * 0.196 * b;
+    const wristX = sx * 0.192 * b;
     // كم القماش: من فوق الكتف لحد نص الساعد
     body.push(tube([
       { y: SHOULDER + 0.015, x: sx * 0.140 * b, rx: 0.078, rz: 0.078 },   // جوّه الكتف
       { y: SHOULDER - 0.045, x: sx * 0.175 * b, rx: 0.064, rz: 0.066 },
       { y: SHOULDER - 0.120, x: elbowX * 0.92, rx: 0.055, rz: 0.057 },
-      { y: SHOULDER - 0.300, x: elbowX, rx: 0.047, rz: 0.049 },       // مرفق (١٫١٤)
+      { y: SHOULDER - 0.300, x: elbowX, rx: 0.045, rz: 0.047 },       // مرفق (١٫١٤)
       { y: SHOULDER - 0.430, x: elbowX + sx * 0.006, z: 0.008, rx: 0.043, rz: 0.045 }, // نص الساعد
     ], 10, cloth));
     // الساعد + الإيد: بشرة، لحد نص الفخذ
     body.push(tube([
-      { y: SHOULDER - 0.415, x: elbowX + sx * 0.005, z: 0.008, rx: 0.042, rz: 0.044 },
-      { y: SHOULDER - 0.545, x: wristX, z: 0.014, rx: 0.032, rz: 0.034 },  // رسغ ٠٫٨٩٥
-      { y: SHOULDER - 0.575, x: wristX + sx * 0.002, z: 0.016, rx: 0.043, rz: 0.017 }, // كف ٨٫٦ سم عرض
-      { y: SHOULDER - 0.660, x: wristX + sx * 0.003, z: 0.018, rx: 0.045, rz: 0.016 },
-      { y: SHOULDER - 0.700, x: wristX + sx * 0.004, z: 0.019, rx: 0.042, rz: 0.015 }, // صوابع
-      { y: SHOULDER - 0.730, x: wristX + sx * 0.004, z: 0.020, rx: 0.034, rz: 0.012 },
+      { y: SHOULDER - 0.415, x: elbowX + sx * 0.005, z: 0.008 + (sx === bentArm ? 0.05 : 0), rx: 0.042, rz: 0.044 },
+      { y: SHOULDER - 0.545, x: wristX, z: 0.014 + (sx === bentArm ? 0.10 : 0), rx: 0.031, rz: 0.030 },  // رسغ ٠٫٨٩٥
+      { y: SHOULDER - 0.585, x: wristX + sx * 0.002, z: 0.016, rx: 0.036, rz: 0.019 }, // كف
+      { y: SHOULDER - 0.660, x: wristX + sx * 0.003, z: 0.018, rx: 0.038, rz: 0.018 },
+      { y: SHOULDER - 0.700, x: wristX + sx * 0.004, z: 0.019, rx: 0.034, rz: 0.016 }, // صوابع
+      { y: SHOULDER - 0.728, x: wristX + sx * 0.004, z: 0.020, rx: 0.026, rz: 0.013 },
     ], 10, skin));
+    // إبهام على الجنب الداخلي
+    body.push(tube([
+      { y: SHOULDER - 0.575, x: wristX - sx * 0.030, z: 0.022, rx: 0.014, rz: 0.014 },
+      { y: SHOULDER - 0.625, x: wristX - sx * 0.034, z: 0.030, rx: 0.013, rz: 0.013 },
+      { y: SHOULDER - 0.660, x: wristX - sx * 0.032, z: 0.036, rx: 0.010, rz: 0.010 },
+    ], 6, skin));
   }
 
   const bodyGeo = mergeGeometries(body, false);
@@ -244,7 +252,10 @@ export function buildPed(rng, look) {
   }
 
   g.scale.setScalar(h / 1.75);
+  legs[0].rotation.x = stance;
+  legs[1].rotation.x = -stance * 0.7;
   g.userData.legs = legs;
+  g.userData.stance = stance;
   g.userData.hipY = HIP * (h / 1.75);
   g.userData.height = h;
   return g;
@@ -255,6 +266,7 @@ export function animatePed(g, phase, speed) {
   if (!legs) return;
   const amp = Math.min(0.55, 0.18 + speed * 0.20);
   const a = Math.sin(phase);
-  legs[0].rotation.x = a * amp;
-  legs[1].rotation.x = -a * amp;
+  const st = g.userData.stance || 0;
+  legs[0].rotation.x = st + a * amp;
+  legs[1].rotation.x = -st * 0.7 - a * amp;
 }
