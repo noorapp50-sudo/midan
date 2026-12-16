@@ -245,10 +245,10 @@ export function buildBeach(scene) {
   // فواصل تمدد هندسية كل ٤ م: بتفضل باينة حتى في الزوايا المايلة (البلاط في الـmipmap بيسيح)
   {
     const joints = [];
-    for (let x = -1200; x < 1200; x += 4) {
+    for (let x = -1200; x < 1200; x += 2) {
       joints.push(new THREE.BoxGeometry(0.055, 0.012, promW - 0.3).translate(x, 0, 0));
     }
-    for (let z = -promW / 2 + 4; z < promW / 2; z += 4) {
+    for (let z = -promW / 2 + 2; z < promW / 2; z += 2) {
       joints.push(new THREE.BoxGeometry(2400, 0.012, 0.055).translate(0, 0, z));
     }
     const jg = mergeGeometries(joints, false);
