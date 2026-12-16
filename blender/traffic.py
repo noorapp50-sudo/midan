@@ -35,7 +35,7 @@ CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
 DARK = mat('dark', (0.05, 0.05, 0.055), 0.62, 0.0)
 GREY = mat('bumper', (0.30, 0.305, 0.315), 0.55, 0.0)
 INNER = mat('interior', (0.075, 0.075, 0.08), 0.80, 0.0)
-LIGHT = mat('headlight', (0.66, 0.68, 0.68), 0.16, 0.0, emit=(0.16, 0.16, 0.14))
+LIGHT = mat('headlight', (0.74, 0.76, 0.76), 0.16, 0.0, emit=(0.30, 0.30, 0.26))
 TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
 PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
 
@@ -183,7 +183,7 @@ def build(cfg):
 
     pc = cfg['pcol']
     paint = mat(cfg['name'] + '_p', pc, 0.42, 0.03)
-    paint_d = mat(cfg['name'] + '_pd', (pc[0] * 0.76, pc[1] * 0.76, pc[2] * 0.76), 0.45, 0.03)
+    paint_d = mat(cfg['name'] + '_pd', (pc[0] * 0.88, pc[1] * 0.88, pc[2] * 0.88), 0.45, 0.03)
     belt = cfg['belt']
     wind, back, sides = cfg['wind'], cfg['back'], cfg['side']
 
@@ -241,8 +241,8 @@ def build(cfg):
     yF, yR = cfg['yF'], cfg['yR']
     bw = hwmax * 1.94
     bz = sill + 0.15
-    objs.append(box('bumper_f', (0, yF - 0.09, bz), (bw, 0.10, 0.17), paint_d, 0.03))
-    objs.append(box('bumper_r', (0, yR + 0.09, bz), (bw * 0.98, 0.10, 0.17), paint_d, 0.03))
+    objs.append(box('bumper_f', (0, yF - 0.10, bz - 0.015), (bw, 0.09, 0.13), paint_d, 0.03))
+    objs.append(box('bumper_r', (0, yR + 0.10, bz - 0.015), (bw * 0.98, 0.09, 0.13), paint_d, 0.03))
     hz = cfg.get('head_z', belt - 0.04)
     face = cfg['face']
     for sx in (0.97, -0.97):
@@ -250,9 +250,9 @@ def build(cfg):
                         (0.085, 0.13, 0.085), paint, 0.02))
     if face == 'sedan':
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.66, yF - 0.05, hz), (0.26, 0.05, 0.06), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.68, yF - 0.045, hz + 0.01), (0.30, 0.05, 0.10), LIGHT, 0.01))
             objs.append(box('tl', (sx * hwmax * 0.68, yR + 0.05, hz), (0.26, 0.05, 0.07), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.04, hz - 0.03), (hwmax * 1.15, 0.05, 0.11), DARK, 0.01))
+        objs.append(box('grille', (0, yF - 0.035, hz - 0.04), (hwmax * 1.38, 0.05, 0.16), DARK, 0.01))
         for dz in (0.028, -0.028):
             objs.append(box('gbar', (0, yF - 0.06, hz - 0.03 + dz), (hwmax * 1.17, 0.02, 0.016), CHROME, 0.004))
     elif face == 'hatch':
@@ -260,18 +260,18 @@ def build(cfg):
             objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz), (0.22, 0.05, 0.08), LIGHT, 0.01))
             objs.append(box('tl', (sx * hwmax * 0.72, yR + 0.05, hz), (0.22, 0.05, 0.10), TAIL, 0.01))
         objs.append(box('grille', (0, yF - 0.04, hz + 0.02), (hwmax * 0.70, 0.05, 0.07), DARK, 0.008))
-        objs.append(box('mouth', (0, yF - 0.04, bz + 0.13), (hwmax * 1.42, 0.05, 0.13), DARK, 0.012))
+        objs.append(box('mouth', (0, yF - 0.035, bz + 0.11), (hwmax * 1.60, 0.05, 0.16), DARK, 0.012))
     elif face == 'pickup':
         for sx in (1, -1):
             objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz + 0.05), (0.18, 0.05, 0.16), LIGHT, 0.01))
             objs.append(box('tl', (sx * hwmax * 0.76, yR + 0.05, hz), (0.16, 0.05, 0.18), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.04, hz - 0.01), (hwmax * 1.18, 0.05, 0.22), DARK, 0.012))
+        objs.append(box('grille', (0, yF - 0.035, hz - 0.01), (hwmax * 1.34, 0.05, 0.27), DARK, 0.012))
         objs.append(box('gbar', (0, yF - 0.055, hz + 0.09), (hwmax * 1.20, 0.02, 0.03), CHROME, 0.006))
     else:
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.66, yF - 0.05, hz + 0.02), (0.16, 0.05, 0.14), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.045, hz + 0.03), (0.24, 0.05, 0.20), LIGHT, 0.01))
             objs.append(box('tl', (sx * hwmax * 0.84, yR + 0.12, hz + 0.06), (0.13, 0.05, 0.30), TAIL, 0.01))
-        objs.append(box('vent', (0, yF - 0.04, hz + 0.12), (hwmax * 1.30, 0.05, 0.08), DARK, 0.01))
+        objs.append(box('vent', (0, yF - 0.035, hz + 0.13), (hwmax * 1.44, 0.05, 0.11), DARK, 0.01))
     objs.append(box('plate_f', (0, yF - 0.02, bz - 0.02), (0.34, 0.02, 0.10), PLATE))
     objs.append(box('plate_r', (0, yR + 0.03, bz), (0.34, 0.02, 0.10), PLATE))
     if cfg.get('bed'):
@@ -282,11 +282,21 @@ def build(cfg):
         objs.append(box('bed_floor', (0, by, z - 0.06), (hwmax * 1.60, bl, 0.06), DARK, 0.01))
         for sx in (1, -1):
             objs.append(box('bed_rail', (sx * hwmax * 0.93, by, z + rh * 0.5),
-                            (0.10, bl, rh), paint, 0.02))
+                            (0.15, bl, rh), paint, 0.02))
         objs.append(box('tailgate', (0, y1 + 0.05, z + rh * 0.5), (hwmax * 1.86, 0.08, rh), paint, 0.02))
     objs.append(box('liner', (0, (wind[1] + back[0]) * 0.5, belt + 0.10),
                     (hwmax * 1.5, abs(wind[1] - back[0]) * 0.9, 0.24), INNER))
 
+    # dark arch liners so no body-colour surface shows through the wheel opening
+    for cy in axles:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=max(0.10, arch_r - 0.02),
+                                            depth=hwmax * 1.86, location=(0, cy, WR),
+                                            rotation=(0, math.pi / 2, 0))
+        lin = bpy.context.object
+        lin.name = 'arch_liner'
+        lin.data.materials.append(DARK)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        objs.append(lin)
     track = hwmax - TW / 2 + (0.10 if cfg['face'] == 'van' else 0.0)
     for (x, y) in ((track, axles[0]), (-track, axles[0]), (track, axles[1]), (-track, axles[1])):
         grp = bpy.data.objects.new('wheel', None)
