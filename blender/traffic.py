@@ -30,12 +30,12 @@ def mat(name, color, rough=0.45, metal=0.0, emit=None, alpha=1.0):
 
 GLASS = mat('glass', (0.085, 0.135, 0.185), 0.05, 0.0, alpha=0.80)
 RUBBER = mat('rubber', (0.035, 0.035, 0.04), 0.95, 0.0)
-RIM = mat('rim', (0.62, 0.64, 0.66), 0.32, 0.10)
+RIM = mat('rim', (0.50, 0.51, 0.53), 0.36, 0.08)
 CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
 DARK = mat('dark', (0.05, 0.05, 0.055), 0.62, 0.0)
 GREY = mat('bumper', (0.30, 0.305, 0.315), 0.55, 0.0)
 INNER = mat('interior', (0.075, 0.075, 0.08), 0.80, 0.0)
-LIGHT = mat('headlight', (0.74, 0.76, 0.76), 0.16, 0.0, emit=(0.30, 0.30, 0.26))
+LIGHT = mat('headlight', (0.58, 0.60, 0.60), 0.30, 0.0, emit=(0.18, 0.18, 0.16))
 TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
 PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
 
@@ -185,7 +185,8 @@ def build(cfg):
     paint = mat(cfg['name'] + '_p', pc, 0.42, 0.03)
     paint_d = mat(cfg['name'] + '_pd', (pc[0] * 0.88, pc[1] * 0.88, pc[2] * 0.88), 0.45, 0.03)
     belt = cfg['belt']
-    wind, back, sides = cfg['wind'], cfg['back'], cfg['side']
+    wind, back = cfg['wind'], cfg['back']
+    sides = [(y0 - 0.075, y1 + 0.075) for (y0, y1) in cfg['side']]
 
     def face_n(f):
         vs = [verts[k] for k in faces[f]]
@@ -212,7 +213,7 @@ def build(cfg):
             return 2
         if abs(face_n(f)[0]) < 0.80:
             for cy in axles:
-                if abs(ym - cy) < arch_r + 0.02 and zc < WR + 0.42:
+                if abs(ym - cy) < arch_r + 0.02 and zmin < zb_at(ym) + 0.035:
                     return 2
         if wind[0] >= ym >= wind[1] and rings[i + 1][2] > belt + 0.18:
             return 1 if (8 <= m <= 11 and zmin >= belt - 0.02) else 0
@@ -250,28 +251,28 @@ def build(cfg):
                         (0.085, 0.13, 0.085), paint, 0.02))
     if face == 'sedan':
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.68, yF - 0.045, hz + 0.01), (0.30, 0.05, 0.10), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.68, yF - 0.045, hz + 0.01), (0.30, 0.025, 0.10), LIGHT, 0.006))
             objs.append(box('tl', (sx * hwmax * 0.68, yR + 0.05, hz), (0.26, 0.05, 0.07), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.035, hz - 0.04), (hwmax * 1.38, 0.05, 0.16), DARK, 0.01))
+        objs.append(box('grille', (0, yF - 0.035, hz - 0.04), (hwmax * 1.30, 0.03, 0.15), DARK, 0.006))
         for dz in (0.028, -0.028):
             objs.append(box('gbar', (0, yF - 0.06, hz - 0.03 + dz), (hwmax * 1.17, 0.02, 0.016), CHROME, 0.004))
     elif face == 'hatch':
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz), (0.22, 0.05, 0.08), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz), (0.22, 0.025, 0.08), LIGHT, 0.006))
             objs.append(box('tl', (sx * hwmax * 0.72, yR + 0.05, hz), (0.22, 0.05, 0.10), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.04, hz + 0.02), (hwmax * 0.70, 0.05, 0.07), DARK, 0.008))
+        objs.append(box('grille', (0, yF - 0.04, hz + 0.02), (hwmax * 0.66, 0.03, 0.07), DARK, 0.006))
         objs.append(box('mouth', (0, yF - 0.035, bz + 0.11), (hwmax * 1.60, 0.05, 0.16), DARK, 0.012))
     elif face == 'pickup':
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz + 0.05), (0.18, 0.05, 0.16), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz + 0.05), (0.18, 0.025, 0.16), LIGHT, 0.006))
             objs.append(box('tl', (sx * hwmax * 0.76, yR + 0.05, hz), (0.16, 0.05, 0.18), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.035, hz - 0.01), (hwmax * 1.34, 0.05, 0.27), DARK, 0.012))
+        objs.append(box('grille', (0, yF - 0.035, hz - 0.01), (hwmax * 1.26, 0.03, 0.24), DARK, 0.008))
         objs.append(box('gbar', (0, yF - 0.055, hz + 0.09), (hwmax * 1.20, 0.02, 0.03), CHROME, 0.006))
     else:
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.045, hz + 0.03), (0.24, 0.05, 0.20), LIGHT, 0.01))
+            objs.append(box('hl', (sx * hwmax * 0.72, yF - 0.045, hz + 0.03), (0.24, 0.025, 0.20), LIGHT, 0.006))
             objs.append(box('tl', (sx * hwmax * 0.82, yR + 0.07, 1.02), (0.16, 0.05, 0.34), TAIL, 0.01))
-        objs.append(box('vent', (0, yF - 0.035, hz + 0.15), (hwmax * 1.50, 0.05, 0.19), DARK, 0.01))
+        objs.append(box('vent', (0, yF - 0.035, hz + 0.15), (hwmax * 1.42, 0.03, 0.17), DARK, 0.008))
         # rear door seams so the back of the van is not one blank panel
         objs.append(box('rseam_v', (0, yR + 0.045, 1.05), (0.035, 0.04, 0.75), DARK, 0.004))
         objs.append(box('rseam_h', (0, yR + 0.045, 1.46), (hwmax * 1.55, 0.04, 0.03), DARK, 0.004))
@@ -291,9 +292,20 @@ def build(cfg):
     objs.append(box('liner', (0, (wind[1] + back[0]) * 0.5, belt + 0.10),
                     (hwmax * 1.5, abs(wind[1] - back[0]) * 0.9, 0.24), INNER))
 
+    # door shut lines and handles so the flanks are not blank
+    z0s, z1s = sill + 0.05, belt - 0.03
+    for (gy0, gy1) in cfg['side']:
+        for dy in (gy0, gy1):
+            objs.append(box('door_seam', (0, dy, (z0s + z1s) * 0.5),
+                            (hwmax * 2.01, 0.014, z1s - z0s), DARK, 0.0))
+    for (gy0, gy1) in cfg['side'][:2]:
+        hy = (gy0 + gy1) * 0.5
+        for sx in (1, -1):
+            objs.append(box('handle', (sx * hwmax * 0.995, hy, belt - 0.10),
+                            (0.03, 0.15, 0.035), DARK, 0.006))
     # dark arch liners so no body-colour surface shows through the wheel opening
     for cy in axles:
-        bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=max(0.10, arch_r - 0.02),
+        bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=max(0.10, arch_r - 0.008),
                                             depth=hwmax * 1.86, location=(0, cy, WR),
                                             rotation=(0, math.pi / 2, 0))
         lin = bpy.context.object
@@ -310,8 +322,8 @@ def build(cfg):
                 (TW / 2 - 0.022, WR), (TW / 2, WR * 0.80), (TW / 2, WR * 0.60)]
         ty = lathe('tyre', prof, RUBBER, seg=16)
         ty.parent = grp
-        disc = lathe('rim', [(TW / 2 - 0.03, 0.05), (TW / 2 - 0.03, WR * 0.58),
-                             (TW / 2 - 0.005, WR * 0.58), (TW / 2 - 0.005, 0.05)], RIM, seg=16)
+        disc = lathe('rim', [(TW / 2 - 0.03, 0.0), (TW / 2 - 0.03, WR * 0.58),
+                             (TW / 2 - 0.005, WR * 0.58), (TW / 2 - 0.005, 0.0)], RIM, seg=16)
         disc.parent = grp
         objs += [grp, ty, disc]
     return objs
@@ -445,6 +457,11 @@ if os.environ.get('DEBUG') and not os.environ.get('NOSHOT'):
         if only and cfg['name'] not in only:
             continue
         x = offs[cfg['name']]
+        for c2, o2 in built:
+            vis = (c2['name'] == cfg['name'])
+            for o in o2:
+                if o.type == 'MESH':
+                    o.hide_render = not vis
         shoot('side-' + cfg['name'], (x + 12.0, 0.0, 0.95), (x, 0.0, 0.95), 50)
         shoot('q-' + cfg['name'], (x + 4.4, 6.0, 1.7), (x, 0.0, 0.85), 55)
 for cfg, objs in built:
