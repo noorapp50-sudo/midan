@@ -123,6 +123,7 @@ async function main() {
   statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
   let statFull = false;
   statEl.addEventListener('pointerdown', (e) => { e.preventDefault(); statFull = !statFull; statEl.style.opacity = statFull ? '1' : '.85'; });
+  statEl.id = 'stats';
   document.body.appendChild(statEl);
 
   const shopsGroup = engine.scene.getObjectByName('shops');
