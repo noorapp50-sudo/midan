@@ -314,6 +314,19 @@ export class Car {
           card.name = 'door_card';
           card.position.set(xIn - hinge.x + 0.04, yMid - hinge.y, zMid - hinge.z);
           skin.add(card);
+          // مسند إيد أفقي + سماعة صغيرة على البطانة
+          const armrest = new THREE.Mesh(
+            new THREE.BoxGeometry(0.07, 0.045, zLen * 0.78),
+            new THREE.MeshStandardMaterial({ color: 0x9a9ca0, roughness: 0.7 }));
+          armrest.name = 'door_armrest';
+          armrest.position.set(card.position.x - 0.045, yLen * 0.10, card.position.z);
+          skin.add(armrest);
+          const speaker = new THREE.Mesh(
+            new THREE.BoxGeometry(0.03, 0.11, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.95 }));
+          speaker.name = 'door_speaker';
+          speaker.position.set(card.position.x - 0.02, -yLen * 0.30, card.position.z + zLen * 0.26);
+          skin.add(speaker);
 
           // المقبض: بيرتفع الأول وبعدين الباب بيفتح
           const hPivot = new THREE.Group();
