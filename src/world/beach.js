@@ -404,15 +404,6 @@ export function buildBeach(scene) {
   const hubGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.26, 12);
   hubGeo.rotateX(Math.PI / 2);
   const parkCols = [0xd8d5cc, 0x2f6b8f, 0xb8352c, 0x3a3f45, 0xe8e2d0, 0x4a6b4a];
-  // كابينة متدرجة (إزاز مايل حوالين) من أسطوانة ٤ أضلاع
-  const cabinGeo = (() => {
-    const g = new THREE.CylinderGeometry(1.10, 1.44, 0.44, 4, 1);
-    g.rotateY(Math.PI / 4);
-    g.scale(1, 1, 0.80);
-    g.translate(-0.10, 1.16, 0);
-    return g;
-  })();
-  const roofGeo = new THREE.BoxGeometry(1.62, 0.07, 1.50);
   const parkedCar = (i) => {
     const g2 = new THREE.Group();
     const paint = new THREE.MeshStandardMaterial({ color: parkCols[i % parkCols.length], roughness: 0.38, metalness: 0.4 });
@@ -429,14 +420,16 @@ export function buildBeach(scene) {
     add(new THREE.BoxGeometry(4.30, 0.48, 1.80), paint, 0, 0.64, 0);
     add(new THREE.BoxGeometry(1.45, 0.22, 1.74), paint, 1.42, 0.90, 0, -0.10);
     add(new THREE.BoxGeometry(1.15, 0.26, 1.74), paint, -1.60, 0.92, 0, 0.08);
-    // كابينة إزاز متدرجة + سقف بلون العربية
-    add(cabinGeo, carGlass, 0, 0, 0);
-    add(roofGeo, paint, -0.10, 1.40, 0);
-    // قوائم الأبواب بلون العربية بتقطع الإزاز
-    for (const px of [-0.95, 0.72]) {
-      add(new THREE.BoxGeometry(0.07, 0.42, 0.05), paint, px, 1.16, 0.86);
-      add(new THREE.BoxGeometry(0.07, 0.42, 0.05), paint, px, 1.16, -0.86);
+    // كابينة بلون العربية + سقف
+    add(new THREE.BoxGeometry(2.00, 0.46, 1.64), paint, -0.10, 1.16, 0);
+    add(new THREE.BoxGeometry(1.86, 0.06, 1.58), paint, -0.10, 1.41, 0);
+    // إزاز: شباكين على كل جنب + زجاج أمامي وخلفي مايلين
+    for (const gz of [0.83, -0.83]) {
+      add(new THREE.BoxGeometry(0.74, 0.30, 0.03), carGlass, 0.36, 1.18, gz);
+      add(new THREE.BoxGeometry(0.66, 0.30, 0.03), carGlass, -0.52, 1.18, gz);
     }
+    add(new THREE.BoxGeometry(0.04, 0.46, 1.46), carGlass, 0.93, 1.17, 0, 0.52);
+    add(new THREE.BoxGeometry(0.04, 0.42, 1.44), carGlass, -1.13, 1.16, 0, -0.48);
     // صدامين + فوانيس
     add(new THREE.BoxGeometry(0.16, 0.24, 1.82), grey, 2.16, 0.56, 0);
     add(new THREE.BoxGeometry(0.16, 0.24, 1.82), grey, -2.16, 0.56, 0);
@@ -444,8 +437,8 @@ export function buildBeach(scene) {
     add(new THREE.BoxGeometry(0.10, 0.16, 0.42), lampMatF, 2.16, 0.80, -0.58);
     add(new THREE.BoxGeometry(0.09, 0.15, 0.40), lampMatR, -2.16, 0.82, 0.56);
     add(new THREE.BoxGeometry(0.09, 0.15, 0.40), lampMatR, -2.16, 0.82, -0.56);
-    // مرايات صغيرة
-    for (const mz of [0.94, -0.94]) add(new THREE.BoxGeometry(0.10, 0.07, 0.06), paint, 0.74, 1.10, mz);
+    // مرايات صغيرة على قايم الباب
+    for (const mz of [0.93, -0.93]) add(new THREE.BoxGeometry(0.09, 0.06, 0.05), paint, 0.80, 1.12, mz);
     // عجل جوّه الجسم وملامس للأرض
     for (const [wx, wz] of [[1.34, 0.84], [-1.34, 0.84], [1.34, -0.84], [-1.34, -0.84]]) {
       add(wheelGeo, tyreMat, wx, 0.34, wz);
