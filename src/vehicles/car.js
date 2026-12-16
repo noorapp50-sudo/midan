@@ -405,7 +405,7 @@ export class Car {
     if (this._bodyNodes === undefined) {
       this._bodyNodes = [];
       this.root.traverse((o) => {
-        if (o.isMesh && /^(cabin_liner|roof_liner|headliner)/i.test(o.name || '')) this._bodyNodes.push(o);
+        if (o.isMesh && /^(Body|cabin_liner|roof|door_|bonnet|boot_|mirror_)/i.test(o.name || '')) this._bodyNodes.push(o);
       });
     }
     for (const o of this._bodyNodes) o.visible = !hidden;
