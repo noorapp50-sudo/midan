@@ -139,15 +139,6 @@ export function attachGaugeFaces(model, parts, inner) {
     const parentQ = cluster.parent.getWorldQuaternion(new THREE.Quaternion());
     cluster.quaternion.copy(parentQ.invert().multiply(worldQ));
     cluster.updateMatrixWorld(true);
-
-    // بيت العدادات يتحط ورا الطاارة بالظبط (مش على يمين التابلوه)
-    const fwdW = new THREE.Vector3(0, 0, -1).applyQuaternion(
-      cluster.parent.getWorldQuaternion(new THREE.Quaternion()),
-    ).normalize();
-    const want = wheelPos.clone().addScaledVector(fwdW, 0.17).add(new THREE.Vector3(0, -0.05, 0));
-    const wantLocal = cluster.parent.worldToLocal(want.clone());
-    cluster.position.copy(wantLocal);
-    cluster.updateMatrixWorld(true);
   }
 
   // محاور العدادات بعد اللف: بنعكس الوشّ لو المحاور مقلوبة عن العربية
