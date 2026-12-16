@@ -288,22 +288,29 @@ box('cabin_floor', (0, -0.30, 0.99), (1.50, 1.10, 0.06), INNER)
 box('dashboard', (0, 0.24, 0.99), (1.34, 0.22, 0.12), INNER, 0.01)
 box('dash_top', (0, 0.20, 1.045), (1.28, 0.16, 0.04), INNER, 0.01)
 
+# binnacle + two 9 cm gauges sitting right behind the wheel, 8 cm clear of its top rim
+box('binnacle', (0.36, 0.11, 1.12), (0.32, 0.10, 0.17), INNER, 0.012)
+
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (0.34, 0.15, 1.015)
+cl.location = (0.36, 0.155, 1.172)
 cl.rotation_euler = (math.radians(90), 0, 0)
-for nm, off, ln, m in (('arrowSpeed', 0.0, 0.085, CHROME), ('arrowTahom', 0.0, 0.075, CHROME)):
-    pass
-dial = lathe('dial', [(-0.004, 0.0), (-0.004, 0.088), (0.006, 0.088), (0.006, 0.0)], CLUSTER, seg=20, axis='Z')
-dial.location = (0, 0, 0)
-dial.parent = cl
-for nm, r, ln, col_off in (('arrowSpeed', 0.0, 0.082, 0.0), ('arrowTahom', 0.0, 0.070, 0.0)):
+
+def gauge(tag, dx):
+    d = lathe(tag, [(-0.004, 0.0), (-0.004, 0.045), (0.004, 0.045), (0.004, 0.0)], CLUSTER, seg=20, axis='Z')
+    d.location = (dx, 0, 0)
+    d.parent = cl
+    return d
+
+gauge('dial', -0.055)
+gauge('dial2', 0.055)
+for nm, dx, ln in (('arrowSpeed', -0.055, 0.040), ('arrowTahom', 0.055, 0.036)):
     bpy.ops.mesh.primitive_cube_add(size=1)
     nd = bpy.context.object
     nd.name = nm
-    nd.scale = (0.008, ln, 0.006)
+    nd.scale = (0.007, ln, 0.005)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    nd.location = (0, 0, 0.012)
+    nd.location = (dx, 0, 0.010)
     nd.data.materials.append(CHROME)
     nd.parent = cl
 
@@ -318,9 +325,9 @@ bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.021, major_s
 sw = bpy.context.object
 sw.name = 'SteeringWheel'
 sw.rotation_euler = (math.radians(64), 0, 0)
-sw.location = (0.36, 0.06, 1.12)
+sw.location = (0.36, 0.06, 1.15)
 sw.data.materials.append(INNER)
-box('col', (0.36, 0.18, 1.08), (0.05, 0.22, 0.05), INNER).rotation_euler = (math.radians(34), 0, 0)
+box('col', (0.36, 0.18, 1.11), (0.05, 0.22, 0.05), INNER).rotation_euler = (math.radians(34), 0, 0)
 box('gear', (0.10, 0.02, 1.02), (0.05, 0.05, 0.26), INNER)
 
 # --------------------------------------------------------------- details
