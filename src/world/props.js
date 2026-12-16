@@ -195,13 +195,14 @@ export function buildProps(scene, blocks, intersections) {
   poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({
     map: lightPoolTexture(), color: 0xffe0b0, transparent: true, opacity: 0,
-    blending: THREE.NormalBlending, depthWrite: false,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
   });
   const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, lightMats.length);
   const poolTmp = new THREE.Matrix4().makeTranslation(1.85, 0.07, 0);
   lightMats.forEach((m, i) => poolMesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, poolTmp)));
   poolMesh.instanceMatrix.needsUpdate = true;
   poolMesh.frustumCulled = false;
+  poolMesh.renderOrder = 3;
   group.add(poolMesh);
   group.userData.lampMat = lampMat;
   group.userData.poolMat = poolMat;
