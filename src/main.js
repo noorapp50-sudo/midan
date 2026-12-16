@@ -124,7 +124,18 @@ async function main() {
   document.body.appendChild(statEl);
 
   const shopsGroup = engine.scene.getObjectByName('shops');
+  const winMats = (engine.scene.getObjectByName('buildings') || {}).userData?.windowMats || [];
+  let dayT = 0.5;
+  const DAY_LEN = 300; // دورة كاملة كل ٥ دقايق
+  const applyTime = (t) => {
+    const night = engine.setTimeOfDay(t);
+    for (const m of winMats) m.emissiveIntensity = 1.9 * night;
+    return night;
+  };
+  applyTime(dayT);
   engine.onUpdate((dt) => {
+    dayT = (dayT + dt / DAY_LEN) % 1;
+    applyTime(dayT);
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
@@ -155,7 +166,7 @@ async function main() {
   engine.start();
 
   // expose for debugging from the console / automated checks
-  window.__midan = { engine, car, city, cityMs, traffic, peds, testMode: TEST, wheels: car.parts.wheels.length, counts: city.counts };
+  window.__midan = { engine, car, city, cityMs, traffic, peds, testMode: TEST, applyTime, setTime: (t) => { dayT = t; return applyTime(t); }, wheels: car.parts.wheels.length, counts: city.counts };
   missionEl.textContent = 'مدينة مفتوحة — اتفسح براحتك';
 }
 

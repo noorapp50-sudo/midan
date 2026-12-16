@@ -81,6 +81,7 @@ export class Engine {
 
   _setupLights() {
     const hemi = new THREE.HemisphereLight(0xffe2c0, 0x7a6a56, 1.6);
+    this.hemi = hemi;
     this.scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xffcf94, 2.6);
@@ -104,6 +105,44 @@ export class Engine {
     const bounce = new THREE.DirectionalLight(0xffb878, 0.42);
     bounce.position.set(0.5, -0.4, -0.6);
     this.scene.add(bounce);
+  }
+
+  /** دورة الوقت: t من ٠ لـ١. ٠.٥ = غروب، ٠.٨٢ = ليل */
+  setTimeOfDay(t) {
+    const KEYS = [
+      { t: 0.00, elev: 0.22, sun: 0xffb070, sunI: 1.7, hs: 0xffc9a0, hg: 0x5a4a3a, hi: 0.95, top: 0x1f4a7a, hor: 0xffb27a, fog: 0xe0b48a, exp: 1.00, night: 0.45 },
+      { t: 0.25, elev: 0.85, sun: 0xfff2da, sunI: 2.3, hs: 0xcfe6f5, hg: 0x8a7a66, hi: 1.75, top: 0x2f6f9e, hor: 0xd9e6ec, fog: 0xcfdde6, exp: 1.02, night: 0.00 },
+      { t: 0.50, elev: 0.30, sun: 0xffcf94, sunI: 2.6, hs: 0xffe2c0, hg: 0x7a6a56, hi: 1.60, top: 0x2d5f92, hor: 0xffd3a4, fog: 0xe8c9a6, exp: 1.02, night: 0.05 },
+      { t: 0.70, elev: 0.12, sun: 0xb07a9a, sunI: 0.70, hs: 0x4a4a72, hg: 0x2a2630, hi: 0.70, top: 0x141c33, hor: 0x6a4a5a, fog: 0x3a3448, exp: 1.10, night: 0.60 },
+      { t: 0.82, elev: 0.06, sun: 0x6a7fb0, sunI: 0.25, hs: 0x28324e, hg: 0x14161e, hi: 0.45, top: 0x05080f, hor: 0x131a2c, fog: 0x10161f, exp: 1.15, night: 1.00 },
+      { t: 0.95, elev: 0.14, sun: 0x8a7fa0, sunI: 0.55, hs: 0x3a4260, hg: 0x1e1e26, hi: 0.60, top: 0x0d1526, hor: 0x2a3350, fog: 0x1c2434, exp: 1.12, night: 0.80 },
+    ];
+    const tt = ((t % 1) + 1) % 1;
+    let a = KEYS[KEYS.length - 1], b = KEYS[0], f = 0;
+    for (let i = 0; i < KEYS.length; i++) {
+      const k = KEYS[i], nx = KEYS[(i + 1) % KEYS.length];
+      const t0 = k.t, t1 = nx.t > k.t ? nx.t : nx.t + 1;
+      if (tt >= t0 && tt < t1) { a = k; b = nx; f = (tt - t0) / (t1 - t0); break; }
+    }
+    const L = (x, y) => x + (y - x) * f;
+    const C = (h1, h2) => new THREE.Color(h1).lerp(new THREE.Color(h2), f);
+    const elev = L(a.elev, b.elev);
+    this.sunDir.set(-0.62, elev, 0.71).normalize();
+    this.sun.color.copy(C(a.sun, b.sun));
+    this.sun.intensity = L(a.sunI, b.sunI);
+    if (this.hemi) {
+      this.hemi.color.copy(C(a.hs, b.hs));
+      this.hemi.groundColor.copy(C(a.hg, b.hg));
+      this.hemi.intensity = L(a.hi, b.hi);
+    }
+    this.skyMat.uniforms.top.value.copy(C(a.top, b.top));
+    this.skyMat.uniforms.horizon.value.copy(C(a.hor, b.hor));
+    this.skyMat.uniforms.sunColor.value.copy(this.sun.color);
+    this.skyMat.uniforms.sunDir.value.copy(this.sunDir);
+    this.scene.fog.color.copy(C(a.fog, b.fog));
+    this.renderer.toneMappingExposure = L(a.exp, b.exp);
+    this.nightness = L(a.night, b.night);
+    return this.nightness;
   }
 
   /** keep the shadow camera centred on the player */

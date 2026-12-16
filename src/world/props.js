@@ -38,12 +38,12 @@ function streetLightGeo() {
 /* ---------------- palm ---------------- */
 function palmGeo() {
   const trunkParts = [];
-  const seg = 7;
+  const seg = 9;
   const H = 1.0;
   for (let i = 0; i < seg; i++) {
-    const r0 = 0.24 - i * 0.022;
-    const r1 = 0.24 - (i + 1) * 0.022;
-    const c = new THREE.CylinderGeometry(Math.max(0.09, r1), r0, H, 7);
+    const r0 = 0.19 - i * 0.012;
+    const r1 = 0.19 - (i + 1) * 0.012;
+    const c = new THREE.CylinderGeometry(Math.max(0.1, r1), r0, H, 7);
     c.translate(Math.sin(i * 0.42) * 0.11, H * 0.5 + i * H, Math.cos(i * 0.42) * 0.05);
     trunkParts.push(c);
   }
@@ -53,15 +53,15 @@ function palmGeo() {
   const N = 14;
   for (let f = 0; f < N; f++) {
     const a = (f / N) * Math.PI * 2 + rnd(-0.12, 0.12);
-    const len = 2.6 + Math.random() * 1.3;
-    const g = new THREE.PlaneGeometry(len, 1.15, 8, 1);
+    const len = 2.2 + Math.random() * 0.7;
+    const g = new THREE.PlaneGeometry(len, 0.58, 8, 1);
     const pos = g.attributes.position;
     const droop = 1.1 + Math.random() * 1.5;
     const twist = rnd(-0.3, 0.3);
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;
       pos.setY(i, pos.getY(i) - u * u * droop);
-      pos.setZ(i, Math.sin(u * Math.PI) * 0.16 + u * twist);
+      pos.setZ(i, Math.sin(u * Math.PI) * 0.1 + u * twist);
     }
     g.computeVertexNormals();
     g.translate(len / 2, 0, 0);
@@ -74,8 +74,8 @@ function palmGeo() {
   // حلقة تانية أقصر ومتدلية أكتر
   for (let f = 0; f < 7; f++) {
     const a = (f / 7) * Math.PI * 2 + 0.3 + rnd(-0.15, 0.15);
-    const len = 1.7 + Math.random() * 0.7;
-    const g = new THREE.PlaneGeometry(len, 0.9, 6, 1);
+    const len = 1.4 + Math.random() * 0.6;
+    const g = new THREE.PlaneGeometry(len, 0.46, 6, 1);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const u = (pos.getX(i) + len / 2) / len;

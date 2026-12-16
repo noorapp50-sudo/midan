@@ -356,10 +356,15 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     std: windowTexture(), small: windowSmallTexture(), wide: windowWideTexture(),
     shutter: windowShutterTexture(), mash: mashrabiyaTexture(),
   };
+  const winMats = [];
   for (const key of Object.keys(winTextures)) {
     const list = col.windows[key];
     if (!list.length) continue;
     const m = new THREE.MeshStandardMaterial({ map: winTextures[key], roughness: 0.4, metalness: 0.12 });
+    m.emissive = new THREE.Color(0xffcf8a);
+    m.emissiveMap = winTextures[key];
+    m.emissiveIntensity = 0;
+    winMats.push(m);
     const im = new THREE.InstancedMesh(winGeo, m, list.length);
     list.forEach((mm, i) => im.setMatrixAt(i, mm));
     im.instanceMatrix.needsUpdate = true;
@@ -502,6 +507,7 @@ export function buildBuildings(scene, blocks, wallTexes = []) {
     group.add(signs);
   }
 
+  group.userData.windowMats = winMats;
   buildShops(scene, col.shops);
   scene.add(group);
   return {
