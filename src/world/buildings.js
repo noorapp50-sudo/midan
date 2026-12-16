@@ -95,7 +95,7 @@ function addSignQuad(col, x, y, z, w, h, ry, index) {
   const g = new THREE.PlaneGeometry(w, h);
   const [u0, v0, u1, v1] = signUV(index);
   const uv = g.attributes.uv;
-  uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+  uv.setXY(0, u1, v1); uv.setXY(1, u0, v1); uv.setXY(2, u1, v0); uv.setXY(3, u0, v0);
   g.rotateY(ry);
   g.translate(x, y, z);
   col.signGeos.push(g);
@@ -224,8 +224,8 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
     const [gx, gz] = local(cx, cz, ry, rnd(-(w - signW) / 2, (w - signW) / 2), d / 2 + 0.13);
     addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.15, ry, signFor(stype));
     if (chance(0.6)) {
-      const [ax, az] = local(cx, cz, ry, 0, d / 2 + 1.3);
-      col.awnings.push(mat(ax, groundH - 1.6, az, ry, Math.max(0.45, (w - 1.4) / 4.2), 1, 1));
+      const [ax, az] = local(cx, cz, ry, 0, d / 2 + 0.12);
+      col.awnings.push(mat(ax, groundH - 1.75, az, ry, Math.max(0.45, (w - 1.4) / 4.2), 1, 1));
     }
   } else if (g === 'double' && w > 9) {
     const half = w / 2;
@@ -237,8 +237,8 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
       const [gx, gz] = local(cx, cz, ry, sgn * half / 2, d / 2 + 0.13);
       addSignQuad(col, gx, groundH - 0.78, gz, signW, 1.0, ry, signFor(stype));
       if (chance(0.5)) {
-        const [ax, az] = local(cx, cz, ry, sgn * half / 2, d / 2 + 1.3);
-        col.awnings.push(mat(ax, groundH - 1.6, az, ry, Math.max(0.4, (half - 1.6) / 4.2), 1, 1));
+        const [ax, az] = local(cx, cz, ry, sgn * half / 2, d / 2 + 0.12);
+        col.awnings.push(mat(ax, groundH - 1.75, az, ry, Math.max(0.4, (half - 1.6) / 4.2), 1, 1));
       }
     }
   } else {
