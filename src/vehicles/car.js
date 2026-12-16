@@ -189,19 +189,20 @@ export class Car {
         m.opacity = 0.42;
         m.roughness = 0.06;
         m.metalness = 0.25;
-        m.color = new THREE.Color(0x9fb6c4);
+        m.color = new THREE.Color(0xa8c0cc);
+        m.metalness = 0.08;
         m.depthWrite = false;
       } else if (/hrom|chrome/.test(nm)) {
-        m.roughness = 0.18;
-        m.metalness = 0.95;
-        m.color = new THREE.Color(0xcfd6da);
+        m.roughness = 0.3;
+        m.metalness = 0.35;
+        m.color = new THREE.Color(0xdfe6ea);
       } else if (/rezina|tire/.test(nm)) {
         m.roughness = 0.95;
         m.color = new THREE.Color(0x14151a);
       } else if (/^body1|^body2|^primary/.test(nm)) {
-        m.color = new THREE.Color(0xdfe3e6);
-        m.roughness = 0.3;
-        m.metalness = 0.45;
+        m.color = new THREE.Color(0xf2efe6);
+        m.roughness = 0.34;
+        m.metalness = 0.12;
       } else if (/svet|fari|stopari|indicator|povorot/.test(nm)) {
         m.emissive = new THREE.Color(0x000000);
         m.roughness = 0.25;
