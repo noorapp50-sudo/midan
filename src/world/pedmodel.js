@@ -82,7 +82,7 @@ const KNEE = 0.49;         // ٢٨٪
 const ANKLE = 0.07;        // ٤٪
 const SHOULDER = 1.44;     // ٨٢٪
 const NECK_TOP = 1.545;    // تحت الفك — ٥ سم رقبة ظاهرة فوق فتحة القميص
-const HEAD_H = 0.242, HEAD_W = 0.172, HEAD_D = 0.212;
+const HEAD_H = 0.250, HEAD_W = 0.180, HEAD_D = 0.220;
 
 export function buildPed(rng, look) {
   const { cloth, pants, skin, hair, hairKind, h = 1.75, build = 1 } = look;
@@ -93,7 +93,7 @@ export function buildPed(rng, look) {
   const body = [];
   const b = build;
 
-  const headY = 1.629;   // قمة الراس ١٫٧٥، وقاعدتها ١٫٥٠٨
+  const headY = 1.625;   // قمة الراس ١٫٧٥، وقاعدتها ١٫٥٠
 
   // ===== الجسم: حوض ← وسط ضيق ← صدر ← كتف، ثم منحدر للرقبة
   body.push(tube([
@@ -103,10 +103,10 @@ export function buildPed(rng, look) {
     { y: 1.085, rx: 0.145 * b, rz: 0.094 * b },            // وسط ٦٢٪ (٣٠ سم)
     { y: 1.200, rx: 0.166 * b, rz: 0.104 * b },
     { y: 1.312, rx: 0.185 * b, rz: 0.112 * b },            // صدر ٧٥٪
-    { y: SHOULDER - 0.03, rx: 0.195 * b, rz: 0.110 * b },
-    { y: SHOULDER, rx: 0.196 * b, rz: 0.106 * b },         // كتف ٣٩ سم
-    { y: SHOULDER + 0.030, rx: 0.130 * b, rz: 0.092 * b }, // منحدر
-    { y: SHOULDER + 0.050, rx: 0.078 * b, rz: 0.076 * b }, // فتحة الرقبة ١٫٤٩
+    { y: SHOULDER - 0.02, rx: 0.196 * b, rz: 0.108 * b },  // كتف ٣٩ سم
+    { y: SHOULDER + 0.015, rx: 0.172 * b, rz: 0.100 * b },
+    { y: SHOULDER + 0.040, rx: 0.132 * b, rz: 0.090 * b }, // منحدر ٣٥°
+    { y: SHOULDER + 0.058, rx: 0.080 * b, rz: 0.076 * b }, // فتحة الرقبة
   ], 16, cloth));
 
   // ===== رقبة ظاهرة ٥ سم
@@ -129,9 +129,10 @@ export function buildPed(rng, look) {
   // ===== الوش
   const eyeX = 0.033, eyeY = headY + 0.004, eyeZ = 0.107;
   for (const sx of [-1, 1]) {
-    body.push(ball(0.0175, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.80, 0.5));
-    body.push(ball(0.0092, sx * eyeX, eyeY, eyeZ + 0.005, 0x1d1510, 1, 1, 0.6));
-    body.push(box(0.048, 0.013, 0.016, sx * eyeX, eyeY + 0.034, 0.110, hair, [0, 0, sx * 0.12]));
+    body.push(ball(0.0145, sx * eyeX, eyeY, eyeZ, WHITE, 1, 0.82, 0.5));
+    body.push(ball(0.0098, sx * eyeX, eyeY, eyeZ + 0.004, 0x1d1510, 1, 1, 0.55));
+    body.push(box(0.052, 0.016, 0.018, sx * eyeX, eyeY + 0.036, 0.112, hair, [0, 0, sx * 0.14]));
+    body.push(box(0.050, 0.008, 0.006, sx * eyeX, eyeY + 0.024, 0.111, 0x000000));
     body.push(ball(0.021, sx * 0.083, headY - 0.006, 0.006, skin, 0.5, 1, 0.85));
   }
   body.push(tube([
@@ -191,7 +192,7 @@ export function buildPed(rng, look) {
     const wristX = sx * 0.192 * b;
     // كم القماش: من فوق الكتف لحد نص الساعد
     body.push(tube([
-      { y: SHOULDER + 0.015, x: sx * 0.140 * b, rx: 0.078, rz: 0.078 },   // جوّه الكتف
+      { y: SHOULDER - 0.010, x: sx * 0.132 * b, rx: 0.074, rz: 0.076 },   // تحت الكتف
       { y: SHOULDER - 0.045, x: sx * 0.175 * b, rx: 0.064, rz: 0.066 },
       { y: SHOULDER - 0.120, x: elbowX * 0.92, rx: 0.055, rz: 0.057 },
       { y: SHOULDER - 0.300, x: elbowX, rx: 0.045, rz: 0.047 },       // مرفق (١٫١٤)
@@ -236,13 +237,14 @@ export function buildPed(rng, look) {
     ], 10, trouser));
     // الجزمة: من الكاحل لتحت، متوصلة بالساق وواخدة شكل قدم
     parts.push(tube([
-      { y: -0.815, x: lx, z: 0.004, rx: 0.044 * b, rz: 0.048 },
-      { y: -0.855, x: lx, z: 0.030, rx: 0.046 * b, rz: 0.075 },
-      { y: -0.878, x: lx, z: 0.060, rx: 0.045 * b, rz: 0.085 },
-      { y: -0.888, x: lx, z: 0.075, rx: 0.040 * b, rz: 0.080 },
-    ], 10, DARK));
-    // نعل
-    parts.push(box(0.092 * b, 0.022, 0.255, lx, -0.898, 0.055, SOLE));
+      { y: -0.800, x: lx, z: 0.004, rx: 0.044 * b, rz: 0.046 },
+      { y: -0.840, x: lx, z: 0.014, rx: 0.046 * b, rz: 0.070 },
+      { y: -0.872, x: lx, z: 0.048, rx: 0.046 * b, rz: 0.098 },
+      { y: -0.888, x: lx, z: 0.052, rx: 0.040 * b, rz: 0.086 }, // وش مستدير
+    ], 12, DARK));
+    // كعب + نعل
+    parts.push(box(0.070 * b, 0.030, 0.075, lx, -0.884, -0.030, SOLE));
+    parts.push(box(0.092 * b, 0.018, 0.250, lx, -0.899, 0.045, SOLE));
     const lg = mergeGeometries(parts, false);
     const lm = new THREE.Mesh(lg, mat);
     lm.castShadow = false;
