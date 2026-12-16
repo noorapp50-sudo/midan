@@ -7,7 +7,7 @@ import { Car, makeColliderGrid } from './vehicles/car.js';
 import { buildTraffic } from './world/traffic.js';
 import { buildPedestrians } from './world/pedestrians.js';
 import { BUILD } from './build-info.js';
-const MODEL_V = '2';
+const MODEL_V = String(BUILD);
 
 const $ = (s) => document.querySelector(s);
 
