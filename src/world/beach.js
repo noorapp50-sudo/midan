@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LAYOUT } from './roads.js';
+import { buildTeaKiosk } from './kiosk.js';
 
 /* كورنيش وشاطئ: شمسيات، كراسي، مراكب، أكشاك، سور بحر */
 
@@ -182,6 +183,59 @@ export function buildBeach(scene) {
   boatMats.forEach((m, i) => boats.setColorAt(i, boatCols[i]));
   if (boats.instanceColor) boats.instanceColor.needsUpdate = true;
   group.add(boats);
+
+  // ---- رصيف الكورنيش: بلاط بيج واسع من غير إنترلوك، والكشك عليه
+  const promZ1 = L.cornicheZ - L.cornicheW / 2;      // حد الأسفلت
+  const promZ0 = seaEdgeZ;                            // حد سور البحر
+  const promW = promZ1 - promZ0;
+  const promC = (promZ0 + promZ1) / 2;
+  const paving = (() => {
+    const S = 256;
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const x = c.getContext('2d');
+    x.fillStyle = '#cbbda0'; x.fillRect(0, 0, S, S);
+    // بلاطات كبيرة ١×١ م بفواصل رفيعة + تفاوت لون خفيف
+    for (let j = 0; j < 2; j++) {
+      for (let i = 0; i < 2; i++) {
+        const t = ((i * 3 + j * 5) % 4) / 4;
+        const g2 = 196 + t * 14;
+        x.fillStyle = `rgb(${g2 | 0},${(g2 - 12) | 0},${(g2 - 42) | 0})`;
+        x.fillRect(i * S / 2 + 1.5, j * S / 2 + 1.5, S / 2 - 3, S / 2 - 3);
+      }
+    }
+    for (let k = 0; k < 2600; k++) {
+      x.fillStyle = `rgba(${120 + Math.random() * 90 | 0},${110 + Math.random() * 80 | 0},${90 + Math.random() * 70 | 0},0.10)`;
+      x.fillRect(Math.random() * S, Math.random() * S, 2, 2);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  })();
+  const promGeo = new THREE.PlaneGeometry(2400, promW);
+  promGeo.rotateX(-Math.PI / 2);
+  const uv = promGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (2400 / 4), uv.getY(i) * (promW / 4));
+  const prom = new THREE.Mesh(promGeo, new THREE.MeshStandardMaterial({ map: paving, roughness: 0.94 }));
+  prom.position.set(0, L.curbH + 0.01, promC);
+  prom.receiveShadow = true;
+  group.add(prom);
+  // كرانيش الرصيف على الحدين
+  const curbGeo = new THREE.BoxGeometry(2400, L.curbH + 0.02, 0.32);
+  const curbMat2 = new THREE.MeshStandardMaterial({ color: 0xd8cfbe, roughness: 0.9 });
+  for (const cz2 of [promZ1 - 0.16, promZ0 + 0.16]) {
+    const cb = new THREE.Mesh(curbGeo, curbMat2);
+    cb.position.set(0, (L.curbH + 0.02) / 2, cz2);
+    cb.receiveShadow = true;
+    group.add(cb);
+  }
+  // أكشاك الشاي على الرصيف، واجهتها على الأسفلت
+  for (const kx of [-18, 42, -78, 102]) {
+    const k = buildTeaKiosk();
+    k.position.set(kx, L.curbH + 0.02, promC + 1.2);
+    group.add(k);
+  }
 
   scene.add(group);
   return { group, waterline, sandStart, sandEnd };
