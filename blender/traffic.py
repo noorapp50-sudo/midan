@@ -242,7 +242,8 @@ def build(cfg):
     yF, yR = cfg['yF'], cfg['yR']
     bw = hwmax * 1.94
     bz = sill + 0.15
-    objs.append(box('bumper_f', (0, yF - 0.10, bz - 0.015), (bw, 0.09, 0.13), paint_d, 0.03))
+    if cfg['face'] == 'hatch':
+        objs.append(box('bumper_f', (0, yF - 0.10, bz - 0.015), (bw, 0.09, 0.13), paint_d, 0.03))
     objs.append(box('bumper_r', (0, yR + 0.10, bz - 0.015), (bw * 0.98, 0.09, 0.13), paint_d, 0.03))
     hz = cfg.get('head_z', belt - 0.04)
     face = cfg['face']
@@ -250,12 +251,18 @@ def build(cfg):
         objs.append(box('mirror', (sx * hwmax * 1.02, wind[0] - 0.02, belt + 0.14),
                         (0.085, 0.13, 0.085), paint, 0.02))
     if face == 'sedan':
+        # sedan nose: wide low grille, two thin bars, no wide body slab under it
+        objs.append(box('brow_s', (0, yF + 0.008, 0.785), (hwmax * 1.40, 0.030, 0.060), paint, 0.006))
+        objs.append(box('grille', (0, yF + 0.002, 0.675), (hwmax * 1.115, 0.008, 0.130), DARK, 0.004))
+        for dz in (0.033, -0.033):
+            objs.append(box('gbar', (0, yF + 0.010, 0.675 + dz), (hwmax * 1.06, 0.010, 0.015), CHROME, 0.003))
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.68, yF - 0.045, hz + 0.01), (0.30, 0.025, 0.10), LIGHT, 0.006))
+            objs.append(box('hls', (sx * hwmax * 0.52, yF + 0.004, 0.675), (0.36, 0.010, 0.170), DARK, 0.004))
+            objs.append(box('hl', (sx * hwmax * 0.52, yF + 0.012, 0.675), (0.30, 0.012, 0.110), LIGHT, 0.004))
             objs.append(box('tl', (sx * hwmax * 0.68, yR + 0.05, hz), (0.26, 0.05, 0.07), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.035, hz - 0.04), (hwmax * 1.30, 0.03, 0.15), DARK, 0.006))
-        for dz in (0.028, -0.028):
-            objs.append(box('gbar', (0, yF - 0.06, hz - 0.03 + dz), (hwmax * 1.17, 0.02, 0.016), CHROME, 0.004))
+        objs.append(box('bumper_s', (0, yF + 0.008, 0.500), (hwmax * 1.40, 0.035, 0.160), paint, 0.008))
+        objs.append(box('plate_fs', (0, yF + 0.024, 0.500), (0.34, 0.008, 0.080), PLATE, 0.003))
+        objs.append(box('intake_s', (0, yF + 0.002, 0.375), (0.62, 0.008, 0.070), DARK, 0.004))
     elif face == 'hatch':
         for sx in (1, -1):
             objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz), (0.22, 0.025, 0.08), LIGHT, 0.006))
@@ -263,11 +270,18 @@ def build(cfg):
         objs.append(box('grille', (0, yF - 0.04, hz + 0.02), (hwmax * 0.66, 0.03, 0.07), DARK, 0.006))
         objs.append(box('mouth', (0, yF - 0.035, bz + 0.11), (hwmax * 1.60, 0.05, 0.16), DARK, 0.012))
     elif face == 'pickup':
+        # pickup nose: taller than the sedan, tall grille split into three wide slats
+        objs.append(box('brow_p', (0, yF + 0.008, 0.875), (hwmax * 1.40, 0.030, 0.060), paint, 0.006))
+        objs.append(box('grille', (0, yF + 0.002, 0.715), (hwmax * 0.955, 0.008, 0.240), DARK, 0.004))
+        for dz in (0.080, -0.080):
+            objs.append(box('gslat', (0, yF + 0.010, 0.715 + dz), (hwmax * 0.92, 0.010, 0.020), CHROME, 0.003))
         for sx in (1, -1):
-            objs.append(box('hl', (sx * hwmax * 0.70, yF - 0.05, hz + 0.05), (0.18, 0.025, 0.16), LIGHT, 0.006))
+            objs.append(box('hls', (sx * hwmax * 0.52, yF + 0.004, 0.715), (0.32, 0.010, 0.200), DARK, 0.004))
+            objs.append(box('hl', (sx * hwmax * 0.52, yF + 0.012, 0.715), (0.26, 0.012, 0.140), LIGHT, 0.004))
             objs.append(box('tl', (sx * hwmax * 0.76, yR + 0.05, hz), (0.16, 0.05, 0.18), TAIL, 0.01))
-        objs.append(box('grille', (0, yF - 0.035, hz - 0.01), (hwmax * 1.26, 0.03, 0.24), DARK, 0.008))
-        objs.append(box('gbar', (0, yF - 0.055, hz + 0.09), (hwmax * 1.20, 0.02, 0.03), CHROME, 0.006))
+        objs.append(box('bumper_p', (0, yF + 0.008, 0.500), (hwmax * 1.40, 0.035, 0.200), paint, 0.008))
+        objs.append(box('plate_fp', (0, yF + 0.024, 0.500), (0.34, 0.008, 0.080), PLATE, 0.003))
+        objs.append(box('intake_p', (0, yF + 0.002, 0.375), (0.66, 0.008, 0.070), DARK, 0.004))
     else:
         # four depth levels so the nose reads at 13 m: brow +0.040, bumper +0.035,
         # lamps +0.020, grille/intake +0.008 (all measured from the nose plane yF)
@@ -285,7 +299,8 @@ def build(cfg):
         # rear door seams so the back of the van is not one blank panel
         objs.append(box('rseam_v', (0, yR + 0.045, 1.05), (0.035, 0.04, 0.75), DARK, 0.004))
         objs.append(box('rseam_h', (0, yR + 0.045, 1.46), (hwmax * 1.55, 0.04, 0.03), DARK, 0.004))
-    objs.append(box('plate_f', (0, yF - 0.02, bz - 0.02), (0.34, 0.02, 0.10), PLATE))
+    if cfg['face'] == 'hatch':
+        objs.append(box('plate_f', (0, yF - 0.02, bz - 0.02), (0.34, 0.02, 0.10), PLATE))
     objs.append(box('plate_r', (0, yR + 0.03, bz), (0.34, 0.02, 0.10), PLATE))
     if cfg.get('bed'):
         y0, y1, z = cfg['bed']
@@ -359,8 +374,8 @@ CARS = [
     dict(name='pickup', yF=2.55, yR=-2.55, hw=0.900, wr=0.360, tw=0.210, face='pickup',
          pcol=(0.72, 0.72, 0.70), axles=(1.55, -1.55), belt=1.020,
          plan=[(2.55, 0.66), (2.35, 0.84), (1.55, 0.900), (-1.55, 0.900), (-2.30, 0.88), (-2.55, 0.80)],
-         top=[(2.550, 0.820, 0.0), (2.350, 0.920, 0.0), (1.950, 0.960, 0.0), (1.300, 0.980, 0.0),
-              (1.150, 1.000, 0.0), (0.950, 1.150, 0.45), (0.750, 1.350, 0.80), (0.550, 1.520, 0.95),
+         top=[(2.550, 0.900, 0.0), (2.350, 1.000, 0.0), (1.950, 1.030, 0.0), (1.300, 1.010, 0.0),
+              (1.150, 1.010, 0.0), (0.950, 1.150, 0.45), (0.750, 1.350, 0.80), (0.550, 1.520, 0.95),
               (0.380, 1.620, 1.0), (0.100, 1.660, 1.0), (-0.200, 1.655, 1.0), (-0.350, 1.600, 1.0),
               (-0.550, 1.100, 0.0), (-1.000, 1.060, 0.0), (-1.550, 1.050, 0.0), (-2.200, 1.030, 0.0),
               (-2.550, 0.880, 0.0)],
