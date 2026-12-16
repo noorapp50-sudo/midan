@@ -34,13 +34,13 @@ function umbrellaGeo() {
   pole.translate(0, 1.17, 0);
   parts.push(pole);
   // قبة مشدودة مش مثلث مسطح
-  const dome = new THREE.SphereGeometry(1.55, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.47);
+  const dome = new THREE.SphereGeometry(1.55, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.47);
   dome.scale(1, 0.66, 1);
   dome.translate(0, 1.98, 0);
   parts.push(dome);
   // ضلوع من القمة للحافة
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
     const rib = new THREE.CylinderGeometry(0.02, 0.02, 1.52, 4);
     rib.rotateZ(Math.PI / 2 - 0.30);
     rib.translate(0.74, 0, 0);
@@ -49,7 +49,7 @@ function umbrellaGeo() {
     parts.push(rib);
   }
   // حافة متدلية + رأس
-  const skirt = new THREE.CylinderGeometry(1.55, 1.63, 0.13, 18, 1, true);
+  const skirt = new THREE.CylinderGeometry(1.55, 1.63, 0.13, 12, 1, true);
   skirt.translate(0, 1.94, 0);
   parts.push(skirt);
   const tip = new THREE.SphereGeometry(0.085, 8, 6);
