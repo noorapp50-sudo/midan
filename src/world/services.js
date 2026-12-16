@@ -213,6 +213,12 @@ export function buildServices(scene, blocks) {
   const wallMat = new THREE.MeshStandardMaterial({ color: WALL, roughness: 0.92 });
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.95 });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.9 });
+  // تلات درجات أخضر عشان الشجر ما يبقاش لون واحد
+  const leafMats = [
+    leafMat,
+    new THREE.MeshStandardMaterial({ color: 0x4f7d3c, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ color: 0x33582a, roughness: 0.88 }),
+  ];
 
   for (const b of blocks) {
     if (!b.service || !BUILDERS[b.service]) continue;
@@ -253,16 +259,31 @@ export function buildServices(scene, blocks) {
     box(g, 0.75, 2.3, 0.75, gw / 2, 1.15, yardD / 2, 0xd8cfbe);
     box(g, gw + 1.6, 0.4, 0.8, 0, 2.45, yardD / 2, 0xd8cfbe);
     // سور الحوش بيغطي الحواف، فبنشيل الأطراف اللي برّه البلوك
+    // شجرة بتاج من ٣–٥ كرات بأحجام وألوان مختلفة وميل بسيط في الجذع (مش لولي بوب)
     const treeAt = (tx, tz) => {
       const tree = new THREE.Group();
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 3.4, 7), trunkMat);
-      tr.position.set(0, 1.7, 0);
+      const h = 2.7 + rnd2() * 1.3;
+      const lean = (rnd2() - 0.5) * 0.16;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.26, h, 6), trunkMat);
+      tr.position.set(0, h / 2, 0);
+      tr.rotation.z = lean;
+      tr.castShadow = true;
       tree.add(tr);
-      const lf = new THREE.Mesh(new THREE.SphereGeometry(1.7, 9, 7), leafMat);
-      lf.position.set(0, 3.9, 0);
-      lf.castShadow = true;
-      tree.add(lf);
+      const crown = new THREE.Group();
+      crown.position.set(-lean * h * 0.55, h - 0.25, 0);
+      const s = 0.85 + rnd2() * 0.55;
+      const balls = 3 + Math.floor(rnd2() * 3);
+      for (let k = 0; k < balls; k++) {
+        const r = (0.95 + rnd2() * 0.7) * s;
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 5), leafMats[k % leafMats.length]);
+        lf.position.set((rnd2() - 0.5) * 1.6 * s, (rnd2() - 0.25) * 1.0 * s, (rnd2() - 0.5) * 1.6 * s);
+        lf.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
+        lf.castShadow = true;
+        crown.add(lf);
+      }
+      tree.add(crown);
       tree.position.set(tx, BASE + 0.02, tz);
+      tree.rotation.y = rnd2() * Math.PI * 2;
       group.add(tree);
     };
     let seed = 7919 + Math.round(Math.abs(b.x0) * 13 + Math.abs(b.z0) * 29);
