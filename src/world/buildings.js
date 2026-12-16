@@ -159,7 +159,7 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
   const winSpec = {
     std: { w: 1.55, h: 1.95 },
     small: { w: 1.0, h: 1.15 },
-    wide: { w: 2.35, h: 1.7 },
+    wide: { w: 1.75, h: 1.45 },
     shutter: { w: 1.5, h: 1.85 },
     mash: { w: 1.7, h: 2.1 },
   }[wtype];
@@ -170,7 +170,7 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
     for (let f = 1; f < floors; f++) {
       const y = groundH + (f - 1) * floorH + floorH / 2;
       const [rx, rz] = local(cx, cz, ry, 0, d / 2 + 0.03);
-      col.windows.ribbon.push(mat(rx, y, rz, ry, w - 1.0, Math.min(1.7, floorH * 0.66), 1));
+      col.windows.ribbon.push(mat(rx, y, rz, ry, w - 2.4, Math.min(1.45, floorH * 0.56), 1));
       // شريط رقيق يفصل الأدوار
       col.bands.push({ m: mat(cx, groundH + (f - 1) * floorH, cz, ry, w + 0.06, 0.10, d + 0.06), c: color.clone().multiplyScalar(0.92) });
     }

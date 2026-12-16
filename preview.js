@@ -30112,10 +30112,17 @@ void main() {
       pillar((cab[1][0] + cab[2][0]) / 2, cab[1][1], (cab[1][0] + cab[2][0]) / 2, cab[2][1], 0.07);
       pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);
     } else {
-      box(0.06, 0.72, D.width - 0.3, M.glass, 0.9, 1.3, 0, "windscreen");
+      const ws = box(0.05, 0.58, D.width - 0.34, M.glass, 1.03, 1.3, 0, "windscreen");
+      ws.rotation.z = 0.32;
       for (const sx of [-1, 1]) {
-        box(1.6, 0.44, 0.03, M.glass, sx * (halfW - 0.02), 1.3, -0.2, "van-window");
+        box(1.24, 0.48, 0.02, M.glass, sx * (halfW + 6e-3), 1.3, 0.3, "van-window-f");
+        box(1.52, 0.48, 0.02, M.glass, sx * (halfW + 6e-3), 1.3, -1.14, "van-window-r");
+        box(0.035, 0.52, 0.2, M.body, sx * (halfW + 4e-3), 1.3, -0.34, "van-pillar-b");
       }
+      for (const sx of [-1, 1]) {
+        box(0.62, 0.44, 0.02, M.glass, sx * 0.44, 1.34, tail - 4e-3, "van-rear-window");
+      }
+      box(0.02, 1.1, 0.014, M.dark, 0, 1.04, tail - 8e-3, "van-doorline");
     }
     for (const sx of [-1, 1]) {
       for (const z of [0.14, -0.99]) {
@@ -30123,8 +30130,9 @@ void main() {
       }
       box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, 0.44, "handle");
       box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 8e-3), 0.87, -0.62, "handle");
-      box(0.1, 0.022, 0.022, M.dark, sx * (halfW + 0.035), 1, 0.88, "mirror-stalk");
-      const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.1), 1, 0.85, "mirror");
+      const mirY = kind === "van" ? 1.44 : 1;
+      box(0.1, 0.022, 0.022, M.dark, sx * (halfW + 0.035), mirY, 0.88, "mirror-stalk");
+      const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.1), mirY, 0.85, "mirror");
       head.rotation.y = sx * 0.18;
       box(0.4, 0.15, 0.07, M.lamp, sx * 0.58, 0.8, nose - 0.075, "headlight");
       box(0.13, 0.1, 0.06, M.amber, sx * 0.8, 0.7, nose - 0.07, "indicator");
@@ -30225,7 +30233,8 @@ void main() {
   var fill = new DirectionalLight(14673646, 0.75);
   fill.position.set(-7, 4, -6);
   scene.add(fill);
-  var car = buildCarModel();
+  var KIND = new URLSearchParams(location.search).get("kind") || "sedan";
+  var car = buildCarModel({ kind: KIND });
   scene.add(car);
   var ground = new Mesh(
     new PlaneGeometry(40, 40),

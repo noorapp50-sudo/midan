@@ -215,11 +215,19 @@ export function buildCarModel(opts = {}) {
     pillar((cab[1][0] + cab[2][0]) / 2, cab[1][1], (cab[1][0] + cab[2][0]) / 2, cab[2][1], 0.07); // B
     pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);          // C
   } else {
-    // ڤان: زجاج أمامي مايل + شبابيك جانبية غاطسة
-    box(0.06, 0.72, D.width - 0.30, M.glass, 0.90, 1.30, 0, 'windscreen');
+    // ڤان: زجاج أمامي مايل + شباكين على كل جنب بينهم عمود B + شبابيك على الباب الخلفي
+    const ws = box(0.05, 0.58, D.width - 0.34, M.glass, 1.03, 1.30, 0, 'windscreen');
+    ws.rotation.z = 0.32;
     for (const sx of [-1, 1]) {
-      box(1.6, 0.44, 0.03, M.glass, sx * (halfW - 0.02), 1.30, -0.2, 'van-window');
+      // الشباك على سطح البودي نفسه (كان مدفون جوّاه فمكانش بيبان)
+      box(1.24, 0.48, 0.02, M.glass, sx * (halfW + 0.006), 1.30, 0.30, 'van-window-f');
+      box(1.52, 0.48, 0.02, M.glass, sx * (halfW + 0.006), 1.30, -1.14, 'van-window-r');
+      box(0.035, 0.52, 0.20, M.body, sx * (halfW + 0.004), 1.30, -0.34, 'van-pillar-b');
     }
+    for (const sx of [-1, 1]) {
+      box(0.62, 0.44, 0.02, M.glass, sx * 0.44, 1.34, tail - 0.004, 'van-rear-window');
+    }
+    box(0.02, 1.10, 0.014, M.dark, 0, 1.04, tail - 0.008, 'van-doorline');
   }
 
   // ---- 3) التفاصيل ----
@@ -230,9 +238,10 @@ export function buildCarModel(opts = {}) {
     box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 0.008), 0.87, 0.44, 'handle');
     box(0.028, 0.05, 0.19, M.rim, sx * (halfW + 0.008), 0.87, -0.62, 'handle');
 
-    // مرايا: عمود رفيع + راس بجسم
-    box(0.10, 0.022, 0.022, M.dark, sx * (halfW + 0.035), 1.00, 0.88, 'mirror-stalk');
-    const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.10), 1.00, 0.85, 'mirror');
+    // مرايا: عمود رفيع + راس بجسم (أعلى في الڤان عند عمود A)
+    const mirY = kind === 'van' ? 1.44 : 1.00;
+    box(0.10, 0.022, 0.022, M.dark, sx * (halfW + 0.035), mirY, 0.88, 'mirror-stalk');
+    const head = box(0.05, 0.13, 0.17, M.body, sx * (halfW + 0.10), mirY, 0.85, 'mirror');
     head.rotation.y = sx * 0.18;
 
     // كشافات وإشارات قدام

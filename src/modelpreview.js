@@ -29,7 +29,8 @@ const fill = new THREE.DirectionalLight(0xdfe6ee, 0.75);
 fill.position.set(-7, 4, -6);
 scene.add(fill);
 
-const car = buildCarModel();
+const KIND = new URLSearchParams(location.search).get('kind') || 'sedan';
+const car = buildCarModel({ kind: KIND });
 scene.add(car);
 
 // أرضية رمادية فاتحة بظل خفيف عشان العربية متبقاش طايرة

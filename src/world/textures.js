@@ -351,13 +351,26 @@ export function windowShutterTexture() {
   const W = 128, H = 150;
   const c = cv(W, H), x = c.getContext('2d');
   x.fillStyle = '#e6dfd0'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#8a6a4a'; x.fillRect(6, 6, W - 12, H - 12);
-  for (let y = 8; y < H - 8; y += 7) {
-    x.fillStyle = (y / 7) % 2 === 0 ? '#a8835c' : '#97744f';
-    x.fillRect(8, y, W - 16, 5);
+  // الزجاج بيعكس سما النهار زي باقي الشبابيك
+  x.fillStyle = glassGradient(x, 8, 8, W - 16, H - 16);
+  x.fillRect(8, 8, W - 16, H - 16);
+  x.globalAlpha = 0.38; x.fillStyle = '#f2fbff';
+  x.beginPath(); x.moveTo(12, 8); x.lineTo(46, 8); x.lineTo(24, H - 8); x.lineTo(8, H - 8); x.closePath(); x.fill();
+  x.globalAlpha = 1;
+  // مصراعين خشب مفتوحين على الجناب (مش ساددين الزجاج)
+  const sw = 21;
+  for (const ox of [8, W - 8 - sw]) {
+    x.fillStyle = '#9c7750'; x.fillRect(ox, 8, sw, H - 16);
+    for (let y = 10; y < H - 10; y += 7) {
+      x.fillStyle = (Math.floor(y / 7) % 2 === 0) ? '#b08a5f' : '#8d6a45';
+      x.fillRect(ox + 2, y, sw - 4, 4);
+    }
   }
-  x.fillStyle = '#6f533a'; x.fillRect(W / 2 - 2, 6, 4, H - 12);
-  x.fillStyle = '#4a3a2a'; x.fillRect(6, 22, 10, 8); x.fillRect(6, H - 32, 10, 8);
+  x.fillStyle = '#e3dccd';
+  x.fillRect(W / 2 - 3, 8, 6, H - 16);
+  x.fillRect(8, H * 0.45, W - 16, 4);
+  x.fillStyle = 'rgba(0,0,0,0.16)';
+  x.fillRect(6, H - 12, W - 12, 6);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
