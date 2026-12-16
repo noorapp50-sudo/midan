@@ -318,33 +318,50 @@ export function buildBeach(scene) {
   }
 
   // ---- عربيات واقفة على حد الكورنيش
-  const carBody = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.35 });
-  const carGlass = new THREE.MeshStandardMaterial({ color: 0x1e2a33, roughness: 0.2, metalness: 0.5 });
-  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.95 });
-  const parkedGeo = (() => {
-    const parts = [];
-    parts.push(new THREE.BoxGeometry(4.1, 0.62, 1.78).translate(0, 0.62, 0));
-    parts.push(new THREE.BoxGeometry(2.15, 0.52, 1.62).translate(-0.15, 1.12, 0));
-    return mergeGeometries(parts, false);
-  })();
-  const glassGeo = new THREE.BoxGeometry(2.02, 0.40, 1.66).translate(-0.15, 1.14, 0);
-  const wheelGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
+  const carGlass = new THREE.MeshStandardMaterial({ color: 0x1b262e, roughness: 0.18, metalness: 0.45 });
+  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x191b1d, roughness: 0.95 });
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0xb9bfc4, roughness: 0.4, metalness: 0.6 });
+  const lampMatF = new THREE.MeshStandardMaterial({ color: 0xf6f2e2, roughness: 0.3, emissive: 0x3a3527, emissiveIntensity: 0.4 });
+  const lampMatR = new THREE.MeshStandardMaterial({ color: 0xb4241c, roughness: 0.4 });
+  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 14);
   wheelGeo.rotateX(Math.PI / 2);
+  const hubGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.26, 12);
+  hubGeo.rotateX(Math.PI / 2);
   const parkCols = [0xd8d5cc, 0x2f6b8f, 0xb8352c, 0x3a3f45, 0xe8e2d0, 0x4a6b4a];
-  for (let i = 0, px2 = -210; px2 <= 210; px2 += 44, i++) {
+  const parkedCar = (i) => {
     const g2 = new THREE.Group();
-    g2.position.set(px2, 0, promZ1 + 2.5);
-    const body = new THREE.Mesh(parkedGeo, new THREE.MeshStandardMaterial({ color: parkCols[i % parkCols.length], roughness: 0.42, metalness: 0.35 }));
-    body.castShadow = true; body.receiveShadow = true;
-    g2.add(body);
-    const gl = new THREE.Mesh(glassGeo, carGlass);
-    g2.add(gl);
-    for (const [wx, wz] of [[-1.35, 0.86], [1.35, 0.86], [-1.35, -0.86], [1.35, -0.86]]) {
-      const wh = new THREE.Mesh(wheelGeo, tyreMat);
-      wh.position.set(wx, 0.33, wz);
-      g2.add(wh);
+    const paint = new THREE.MeshStandardMaterial({ color: parkCols[i % parkCols.length], roughness: 0.38, metalness: 0.4 });
+    const add = (geo, material, x, y, z) => {
+      const m = new THREE.Mesh(geo, material);
+      m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      g2.add(m);
+      return m;
+    };
+    add(new THREE.BoxGeometry(4.15, 0.55, 1.80), paint, 0, 0.62, 0);      // جسم
+    add(new THREE.BoxGeometry(3.95, 0.20, 1.74), paint, 0, 0.36, 0);      // عتبة
+    add(new THREE.BoxGeometry(2.05, 0.46, 1.66), paint, -0.10, 1.10, 0);  // كابينة
+    add(new THREE.BoxGeometry(1.95, 0.07, 1.60), paint, -0.10, 1.36, 0);  // سقف
+    add(new THREE.BoxGeometry(1.90, 0.34, 0.03), carGlass, -0.10, 1.11, 0.83);
+    add(new THREE.BoxGeometry(1.90, 0.34, 0.03), carGlass, -0.10, 1.11, -0.83);
+    add(new THREE.BoxGeometry(0.05, 0.34, 1.52), carGlass, 0.94, 1.11, 0);
+    add(new THREE.BoxGeometry(0.05, 0.34, 1.52), carGlass, -1.14, 1.11, 0);
+    add(new THREE.BoxGeometry(0.10, 0.16, 0.42), lampMatF, 2.06, 0.72, 0.60);
+    add(new THREE.BoxGeometry(0.10, 0.16, 0.42), lampMatF, 2.06, 0.72, -0.60);
+    add(new THREE.BoxGeometry(0.09, 0.16, 0.40), lampMatR, -2.06, 0.72, 0.58);
+    add(new THREE.BoxGeometry(0.09, 0.16, 0.40), lampMatR, -2.06, 0.72, -0.58);
+    add(new THREE.BoxGeometry(4.20, 0.09, 0.10), hubMat, 0, 0.40, 0.90);
+    add(new THREE.BoxGeometry(4.20, 0.09, 0.10), hubMat, 0, 0.40, -0.90);
+    for (const [wx, wz] of [[1.32, 0.86], [-1.32, 0.86], [1.32, -0.86], [-1.32, -0.86]]) {
+      add(wheelGeo, tyreMat, wx, 0.32, wz);
+      add(hubGeo, hubMat, wx, 0.32, wz);
     }
-    group.add(g2);
+    return g2;
+  };
+  for (let i = 0, px2 = -210; px2 <= 210; px2 += 44, i++) {
+    const car2 = parkedCar(i);
+    car2.position.set(px2, 0, promZ1 + 2.6);
+    group.add(car2);
   }
 
   scene.add(group);
