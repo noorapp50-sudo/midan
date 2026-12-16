@@ -268,7 +268,21 @@ export function buildProps(scene, blocks, intersections) {
   {
     const near = (x, z, pad) => intersections.some((it) =>
       Math.abs(it.x - x) < it.w / 2 + pad && Math.abs(it.z - z) < it.d / 2 + pad);
-    const mhGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.07, 16);
+    // غطاء بلاعة بحلقة معدنية بارزة وأضلاع + رقعة أسفلت أغمق حواليه
+    const mhParts = [];
+    const ring = new THREE.TorusGeometry(0.50, 0.055, 6, 22);
+    ring.rotateX(-Math.PI / 2);
+    ring.translate(0, 0.05, 0);
+    mhParts.push(ring);
+    const cover = new THREE.CylinderGeometry(0.465, 0.465, 0.07, 22);
+    cover.translate(0, 0.038, 0);
+    mhParts.push(cover);
+    for (let i = -1; i <= 1; i++) {
+      const rib = new THREE.BoxGeometry(0.80, 0.022, 0.055);
+      rib.translate(0, 0.072, i * 0.17);
+      mhParts.push(rib);
+    }
+    const mhGeo = mergeGeometries(mhParts, false);
     const mhMat = new THREE.MeshStandardMaterial({ color: 0x45494c, roughness: 0.78, metalness: 0.14 });
     const mhM = [];
     for (const ax of L.aveX) {
@@ -286,6 +300,16 @@ export function buildProps(scene, blocks, intersections) {
       }
     }
     group.add(instanced(mhGeo, mhMat, mhM));
+    // رقعة الأسفلت حوالين كل بلاعة
+    const patchGeo = new THREE.CircleGeometry(0.68, 18);
+    patchGeo.rotateX(-Math.PI / 2);
+    const patchMat = new THREE.MeshStandardMaterial({ color: 0x4b4a46, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const patchM = mhM.map((m) => {
+      const mm = m.clone();
+      mm.elements[13] = 0.012;
+      return mm;
+    });
+    group.add(instanced(patchGeo, patchMat, patchM, false));
 
     // فتحات صرف عند حد الرصيف
     const grGeo = new THREE.BoxGeometry(0.9, 0.1, 0.44);

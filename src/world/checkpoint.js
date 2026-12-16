@@ -128,10 +128,24 @@ export function buildCheckpoint(scene, x, z) {
   box(boom, 0.26, 0.30, 0.20, 0, 0.92, -0.16, 0x4a5560, 0.8);
   g.add(boom);
 
-  // أكياس رمل
-  for (let i = 0; i < 6; i++) {
-    box(g, 0.9, 0.32, 0.5, 4.9 + (i % 2) * 0.1, 0.16 + i * 0.0, -3.4 + (i % 3) * 0.55, 0xb9a887, 1);
-    box(g, 0.9, 0.32, 0.5, 4.9, 0.16, -3.4 + (i % 3) * 0.55, 0xb9a887, 1);
+  // أكياس رمل مدوّرة مرصوصة هرميًا (مش صناديق)
+  {
+    const bagMat = M(0xb9a887, 1);
+    const bagGeo = new THREE.SphereGeometry(0.5, 8, 6);
+    bagGeo.scale(0.92, 0.34, 0.54);
+    const rows = [
+      [0, 0.15, 0], [0, 0.15, 1], [0, 0.15, 2],
+      [1, 0.42, 0], [1, 0.42, 1],
+      [2, 0.68, 0.5],
+    ];
+    for (const [lvl, y, k] of rows) {
+      const b = new THREE.Mesh(bagGeo, bagMat);
+      b.position.set(4.9 + (lvl === 1 ? 0.06 : 0), y, -3.4 + k * 0.56 + (lvl === 1 ? 0.28 : 0));
+      b.rotation.y = (k % 2 ? 1 : -1) * 0.06;
+      b.castShadow = true;
+      b.receiveShadow = true;
+      g.add(b);
+    }
   }
 
   // لوحة «قف» على عمود
