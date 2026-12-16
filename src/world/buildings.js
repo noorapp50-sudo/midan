@@ -152,7 +152,8 @@ function buildOne(col, cx, cz, w, d, ry, opts) {
   // ---------------- facade ----------------
   const wtype = opts.window;
   const btype = opts.balcony;
-  const cols = Math.max(1, Math.floor((w - 1.4) / 2.9));
+  // شبابيك أوضح على الواجهات العريضة: مسافة ~٢.٢ متر بين الشباك والتاني بدل ~٢.٩
+  const cols = Math.max(2, Math.floor((w - 1.0) / 2.2));
   const colStep = (w - 1.6) / cols;
 
   const winSpec = {
