@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LAYOUT } from './roads.js';
+
+/* كورنيش وشاطئ: شمسيات، كراسي، مراكب، أكشاك، سور بحر */
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[(Math.random() * a.length) | 0];
+
+const _e = new THREE.Euler();
+const _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+const _s = new THREE.Vector3(1, 1, 1);
+function mat(x, y, z, ry = 0, sc = 1) {
+  _e.set(0, ry, 0); _q.setFromEuler(_e);
+  _v.set(x, y, z); _s.set(sc, sc, sc);
+  return new THREE.Matrix4().compose(_v, _q, _s);
+}
+
+function instanced(geo, material, mats, cast = true) {
+  const im = new THREE.InstancedMesh(geo, material, Math.max(1, mats.length));
+  im.count = mats.length;
+  mats.forEach((m, i) => im.setMatrixAt(i, m));
+  im.instanceMatrix.needsUpdate = true;
+  im.castShadow = cast;
+  im.receiveShadow = true;
+  return im;
+}
+
+function umbrellaGeo() {
+  const parts = [];
+  const pole = new THREE.CylinderGeometry(0.05, 0.05, 2.35, 6);
+  pole.translate(0, 1.17, 0);
+  parts.push(pole);
+  const canopy = new THREE.ConeGeometry(1.45, 0.5, 10, 1, true);
+  canopy.translate(0, 2.45, 0);
+  parts.push(canopy);
+  const rim = new THREE.CylinderGeometry(1.45, 1.45, 0.06, 10, 1, true);
+  rim.translate(0, 2.2, 0);
+  parts.push(rim);
+  return mergeGeometries(parts, false);
+}
+
+function sunbedGeo() {
+  const parts = [];
+  const base = new THREE.BoxGeometry(0.66, 0.09, 1.9);
+  base.translate(0, 0.36, 0);
+  parts.push(base);
+  for (const [dx, dz] of [[-0.26, -0.78], [0.26, -0.78], [-0.26, 0.78], [0.26, 0.78]]) {
+    const leg = new THREE.BoxGeometry(0.06, 0.32, 0.06);
+    leg.translate(dx, 0.16, dz);
+    parts.push(leg);
+  }
+  const back = new THREE.BoxGeometry(0.66, 0.09, 0.62);
+  back.rotateX(-0.7);
+  back.translate(0, 0.56, -0.86);
+  parts.push(back);
+  return mergeGeometries(parts, false);
+}
+
+function boatGeo() {
+  const parts = [];
+  const hull = new THREE.BoxGeometry(1.9, 0.72, 5.2);
+  hull.translate(0, 0.36, 0);
+  parts.push(hull);
+  const bow = new THREE.ConeGeometry(0.95, 1.6, 4);
+  bow.rotateX(Math.PI / 2);
+  bow.rotateZ(Math.PI / 4);
+  bow.translate(0, 0.4, 3.3);
+  parts.push(bow);
+  const cabin = new THREE.BoxGeometry(1.3, 0.85, 1.7);
+  cabin.translate(0, 1.1, -0.5);
+  parts.push(cabin);
+  const mast = new THREE.CylinderGeometry(0.05, 0.05, 3.2, 5);
+  mast.translate(0, 2.4, 1.4);
+  parts.push(mast);
+  return mergeGeometries(parts, false);
+}
+
+function shackGeo() {
+  const parts = [];
+  const box = new THREE.BoxGeometry(3.2, 2.3, 2.6);
+  box.translate(0, 1.15, 0);
+  parts.push(box);
+  const roof = new THREE.BoxGeometry(3.7, 0.14, 3.1);
+  roof.translate(0, 2.4, 0);
+  parts.push(roof);
+  const awning = new THREE.BoxGeometry(3.4, 0.08, 1.5);
+  awning.rotateX(0.22);
+  awning.translate(0, 2.1, 1.9);
+  parts.push(awning);
+  return mergeGeometries(parts, false);
+}
+
+export function buildBeach(scene) {
+  const L = LAYOUT;
+  const group = new THREE.Group();
+  group.name = 'beach';
+
+  const seaEdgeZ = L.cornicheZ - L.cornicheW / 2 - 12; // حرف الرصيف
+  const sandStart = seaEdgeZ - 6;
+  const sandEnd = sandStart - 46;
+  const waterline = sandEnd - 4;
+
+  // سور البحر: حجر أبيض على حرف الرصيف
+  const wallParts = [];
+  const wallLen = 2400;
+  const wallTop = new THREE.BoxGeometry(wallLen, 0.42, 0.55);
+  wallTop.translate(0, 0.62, 0);
+  wallParts.push(wallTop);
+  const wallBody = new THREE.BoxGeometry(wallLen, 0.9, 0.4);
+  wallBody.translate(0, 0.15, 0);
+  wallParts.push(wallBody);
+  for (let x = -1200; x < 1200; x += 6) {
+    const pil = new THREE.BoxGeometry(0.5, 1.15, 0.7);
+    pil.translate(x, 0.5, 0);
+    wallParts.push(pil);
+  }
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 0.92 });
+  const wall = new THREE.Mesh(mergeGeometries(wallParts, false), wallMat);
+  wall.position.set(0, L.curbH, seaEdgeZ);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  group.add(wall);
+
+  // رمل مبلول عند الماية (لون أغمق) + الرمل الجاف
+  const wetGeo = new THREE.PlaneGeometry(2400, 10);
+  wetGeo.rotateX(-Math.PI / 2);
+  const wet = new THREE.Mesh(wetGeo, new THREE.MeshStandardMaterial({ color: 0xbfae8c, roughness: 0.85 }));
+  wet.position.set(0, 0.015, waterline + 5);
+  wet.receiveShadow = true;
+  group.add(wet);
+
+  // شمسيات
+  const umbMats = [];
+  const umbCols = [0xe8dcc0, 0x2f7f96, 0xd9534f, 0xe0a83c, 0xf2efe6, 0x3f7f4f];
+  const umbCol = [];
+  for (let x = -560; x < 560; x += rnd(9, 15)) {
+    const n = 1 + ((Math.random() * 2) | 0);
+    for (let i = 0; i < n; i++) {
+      umbMats.push(mat(x + rnd(-3, 3), 0.05, sandStart - rnd(4, 34), rnd(0, 6.28), rnd(0.9, 1.1)));
+      umbCol.push(new THREE.Color(pick(umbCols)));
+    }
+  }
+  const umbMat = new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide });
+  const umb = instanced(umbrellaGeo(), umbMat, umbMats);
+  umbMats.forEach((m, i) => umb.setColorAt(i, umbCol[i]));
+  if (umb.instanceColor) umb.instanceColor.needsUpdate = true;
+  group.add(umb);
+
+  // كراسي شمس
+  const bedMats = [];
+  for (let i = 0; i < umbMats.length; i++) {
+    const p = new THREE.Vector3().setFromMatrixPosition(umbMats[i]);
+    bedMats.push(mat(p.x + rnd(-1.6, 1.6), 0.05, p.z - rnd(1.4, 2.6), rnd(-0.5, 0.5)));
+    if (Math.random() < 0.7) bedMats.push(mat(p.x + rnd(-1.6, 1.6), 0.05, p.z - rnd(1.4, 2.6), rnd(-0.5, 0.5)));
+  }
+  const bedMat = new THREE.MeshStandardMaterial({ color: 0xf0eadd, roughness: 0.9 });
+  group.add(instanced(sunbedGeo(), bedMat, bedMats));
+
+  // أكشاك على الشاطئ
+  const shackMats = [];
+  for (let x = -420; x < 420; x += rnd(70, 120)) {
+    shackMats.push(mat(x, 0.05, sandStart - rnd(10, 18), rnd(-0.3, 0.3)));
+  }
+  const shackMat = new THREE.MeshStandardMaterial({ color: 0xe6ddc8, roughness: 0.9 });
+  const shacks = instanced(shackGeo(), shackMat, shackMats);
+  const shackCols = [0x2f7f96, 0xd9534f, 0xe0a83c, 0x3f7f4f];
+  shackMats.forEach((m, i) => shacks.setColorAt(i, new THREE.Color(pick(shackCols))));
+  if (shacks.instanceColor) shacks.instanceColor.needsUpdate = true;
+  group.add(shacks);
+
+  // مراكب على الماية
+  const boatMats = [];
+  const boatCols = [];
+  for (let i = 0; i < 9; i++) {
+    boatMats.push(mat(rnd(-460, 460), 0.0, waterline - rnd(14, 70), rnd(0, 6.28), rnd(0.85, 1.25)));
+    boatCols.push(new THREE.Color(pick([0xf2efe6, 0x2f6b8f, 0xd9534f, 0xe8dcc0, 0x3f7f6f])));
+  }
+  const boatMat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
+  const boats = instanced(boatGeo(), boatMat, boatMats);
+  boatMats.forEach((m, i) => boats.setColorAt(i, boatCols[i]));
+  if (boats.instanceColor) boats.instanceColor.needsUpdate = true;
+  group.add(boats);
+
+  scene.add(group);
+  return { group, waterline, sandStart, sandEnd };
+}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildRoads, LAYOUT } from './roads.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
+import { buildBeach } from './beach.js';
 
 const SEA_VERT = `
 uniform float time;
@@ -61,7 +62,7 @@ function buildSea(scene, engine) {
     },
   });
   const sea = new THREE.Mesh(geo, mat);
-  sea.position.set(0, -0.35, -1900);
+  sea.position.set(0, -0.18, -1900);
   scene.add(sea);
   return mat;
 }
@@ -73,7 +74,7 @@ export function buildCity(scene, engine, wallTexes = []) {
 
   // beach
   const L = LAYOUT;
-  const beachW = 90;
+  const beachW = 50;
   const beachGeo = new THREE.PlaneGeometry(2400, beachW, 1, 1);
   beachGeo.rotateX(-Math.PI / 2);
   const beachMat = new THREE.MeshStandardMaterial({ color: 0xd7c49b, roughness: 1 });
@@ -91,6 +92,7 @@ export function buildCity(scene, engine, wallTexes = []) {
   prom.receiveShadow = true;
   scene.add(prom);
 
+  buildBeach(scene);
   const seaMat = buildSea(scene, engine);
   engine.onUpdate((dt) => { seaMat.uniforms.time.value += dt; });
 
