@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LAYOUT, roadW } from './roads.js';
+import { BUILD } from '../build-info.js';
 
 /* ---------------- palettes ---------------- */
 const THOBE = [0xf4f1e8, 0xe9e4d6, 0xdfe6ea, 0xd7d2c4, 0xc9d2d6, 0xefe6d2];
