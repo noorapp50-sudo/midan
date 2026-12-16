@@ -199,6 +199,13 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       const mat = entry.mat.clone();
       mat.side = THREE.FrontSide;
       if (mat.metalness > 0.2) { mat.metalness = 0.12; mat.roughness = 0.45; }
+      // الجنوط تفضل لامعة ومعدنية حتى وهي في الضل
+      if (/^rim/i.test(mat.name || '')) {
+        mat.color = new THREE.Color(0xe6e9ec);
+        mat.roughness = 0.34;
+        mat.metalness = 0.28;
+        mat.emissive = new THREE.Color(0x14161a);
+      }
       const im = new THREE.InstancedMesh(geo, mat, total);
       im.castShadow = !entry.blob;
       im.frustumCulled = false;
