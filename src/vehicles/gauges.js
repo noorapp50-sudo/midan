@@ -17,9 +17,9 @@ function faceTexture(kind) {
 
   // وشّ غامق زي العدادات الأصلية
   const g = x.createRadialGradient(R, R * 0.72, R * 0.08, R, R, R);
-  g.addColorStop(0, '#22262c');
-  g.addColorStop(0.72, '#14171b');
-  g.addColorStop(1, '#0a0c0e');
+  g.addColorStop(0, '#2b3036');
+  g.addColorStop(0.72, '#1b1f24');
+  g.addColorStop(1, '#0d1013');
   x.fillStyle = g;
   x.beginPath(); x.arc(R, R, R, 0, 7); x.fill();
 
@@ -32,7 +32,7 @@ function faceTexture(kind) {
   const isSpeed = kind === 'speed';
   const max = isSpeed ? 240 : 8;
   const step = isSpeed ? 20 : 0.5;
-  const labelEvery = isSpeed ? 40 : 1;
+  const labelEvery = isSpeed ? 60 : 2;
   const redFrom = isSpeed ? 190 : 6.5;
 
   // نفس مدى حركة المؤشر في car.js: يبدأ عند 0.72π وينتهي عند -0.73π
@@ -51,18 +51,18 @@ function faceTexture(kind) {
     const isLabel = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-6;
     const inner = isLabel ? R * 0.70 : R * 0.76;
     x.strokeStyle = v >= redFrom ? '#e0554a' : (isLabel ? '#f2efe6' : '#9aa1a8');
-    x.lineWidth = isLabel ? 6 : 3;
+    x.lineWidth = isLabel ? 9 : 4;
     x.beginPath();
     x.moveTo(R + Math.cos(a) * inner, R + Math.sin(a) * inner);
     x.lineTo(R + Math.cos(a) * (R - 34), R + Math.sin(a) * (R - 34));
     x.stroke();
 
     if (isLabel) {
-      const rl = R * 0.55;
+      const rl = R * 0.52;
       x.save();
       x.translate(R + Math.cos(a) * rl, R + Math.sin(a) * rl);
       x.fillStyle = v >= redFrom ? '#ef6156' : '#f4f1e8';
-      x.font = '700 52px Cairo, sans-serif';
+      x.font = '700 82px Cairo, sans-serif';
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       x.fillText(String(Math.round(v)), 0, 0);
@@ -72,10 +72,10 @@ function faceTexture(kind) {
 
   // اسم العدّاد
   x.fillStyle = '#8e959c';
-  x.font = '600 26px Cairo, sans-serif';
+  x.font = '600 34px Cairo, sans-serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.fillText(isSpeed ? 'السرعة كم/س' : 'لفة الموتور x1000', R, R * 1.30);
+  x.fillText(isSpeed ? 'كم/س' : 'x1000', R, R * 1.34);
 
   // غطاء المحور
   const hub = x.createRadialGradient(R, R, 2, R, R, 26);
