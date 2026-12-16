@@ -39,7 +39,7 @@ INNER = mat('interior', (0.048, 0.048, 0.052), 0.82, 0.0)
 SEAT = mat('seat', (0.085, 0.078, 0.072), 0.88, 0.0)
 LIGHT = mat('headlight', (0.66, 0.68, 0.68), 0.16, 0.0, emit=(0.16, 0.16, 0.14))
 TAIL = mat('taillight', (0.45, 0.02, 0.02), 0.20, 0.0, emit=(0.50, 0.03, 0.02))
-CLUSTER = mat('cluster', (0.03, 0.06, 0.10), 0.30, 0.0, emit=(0.20, 0.45, 0.70))
+CLUSTER = mat('cluster', (0.03, 0.05, 0.07), 0.30, 0.0, emit=(0.08, 0.20, 0.30))
 PLATE = mat('plate', (0.86, 0.86, 0.80), 0.55, 0.0)
 VENT = mat('vent', (0.10, 0.105, 0.11), 0.72, 0.0)
 DASHPAD = mat('dashpad', (0.072, 0.072, 0.078), 0.92, 0.0)
@@ -311,6 +311,21 @@ def slab(name, p0, p1, w, t, material, bevel=0.0):
     return ob
 
 
+def loft_ring(name, rows, material, cap=True):
+    verts = [v for row in rows for v in row]
+    n = len(rows[0])
+    faces = []
+    for i in range(len(rows) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            faces.append((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j))
+    if cap:
+        faces.append(tuple(range(n - 1, -1, -1)))
+        base = (len(rows) - 1) * n
+        faces.append(tuple(base + j for j in range(n)))
+    return obj_from(name, verts, faces, [material], None)
+
+
 def loft(name, rows, material):
     verts = [v for row in rows for v in row]
     n = len(rows[0])
@@ -352,12 +367,17 @@ for sx in (1, -1):
 
 # 3) شماسات مرفوعة + مرآة وسط معلّقة في الحاجب
 for sx in (1, -1):
-    v = box('visor_%d' % (0 if sx > 0 else 1), (sx * 0.30, 0.315, 1.356),
-            (0.36, 0.016, 0.105), INNER, 0.008)
-    v.rotation_euler = (math.radians(-10), 0, 0)
-slab('mirror_stalk', (0, 0.250, 1.360), (0, 0.276, 1.328), 0.028, 0.026, INNER, 0.005)
-box('mirror_body', (0, 0.280, 1.316), (0.215, 0.022, 0.058), INNER, 0.010)
-box('mirror_face', (0, 0.268, 1.316), (0.196, 0.008, 0.046), DARK, 0.004)
+    v = box('visor_%d' % (0 if sx > 0 else 1), (sx * 0.305, 0.288, 1.346),
+            (0.345, 0.011, 0.092), INNER, 0.006)
+    v.rotation_euler = (math.radians(-8), 0, 0)
+    box('visor_hinge_%d' % (0 if sx > 0 else 1), (sx * 0.150, 0.288, 1.360),
+        (0.030, 0.024, 0.030), CHROME, 0.004)
+    box('visor_arm_%d' % (0 if sx > 0 else 1), (sx * 0.430, 0.288, 1.360),
+        (0.026, 0.020, 0.026), CHROME, 0.004)
+slab('mirror_stalk', (0, 0.252, 1.352), (0, 0.302, 1.322), 0.018, 0.018, INNER, 0.004)
+box('mirror_arm', (0, 0.302, 1.318), (0.026, 0.026, 0.030), INNER, 0.004)
+box('mirror_body', (0, 0.300, 1.300), (0.200, 0.030, 0.056), INNER, 0.012)
+box('mirror_face', (0, 0.286, 1.300), (0.182, 0.006, 0.042), DARK, 0.003)
 
 # 4) تابلوه منحني ببروفايل حقيقي (مش بلوك)
 DASH_P = [(0.815, 1.068), (0.700, 1.090), (0.520, 1.089), (0.380, 1.074),
@@ -399,26 +419,16 @@ for i, bx in enumerate((-0.075, -0.038, 0.000, 0.038, 0.075)):
 box('radio_knob_l', (0.10 - 0.128, 0.272, 0.992), (0.026, 0.014, 0.026), CHROME, 0.004)
 box('radio_knob_r', (0.10 + 0.128, 0.272, 0.992), (0.026, 0.014, 0.026), CHROME, 0.004)
 
-# 5) بيت عدادات مقبّب: العدادات جوّاه والطايرة قدامه
-BIN_X, BIN_Z = DRV, 1.058
-# حاجب مقوّس فوق العدادات، مفتوح ناحية السواق
-for tag, (dy, sc) in (('a', (0.205, 1.00)), ('b', (0.155, 0.97)), ('c', (0.105, 0.88))):
-    top = box('binnacle_%s' % tag, (BIN_X, dy, BIN_Z + 0.079),
-              (0.360 * sc, 0.032, 0.026), INNER, 0.010)
-    top.rotation_euler = (math.radians(-16), 0, 0)
-for s2 in (1, -1):
-    for tag, (dy, hh) in (('a', (0.205, 0.078)), ('b', (0.155, 0.070)), ('c', (0.105, 0.052))):
-        side = box('binnacle_side_%s_%d' % (tag, 0 if s2 > 0 else 1),
-                   (BIN_X + s2 * 0.172, dy, BIN_Z + 0.030), (0.024, 0.032, hh), INNER, 0.008)
-        side.rotation_euler = (0, math.radians(-s2 * 8), 0)
-# ضهر بيت العدادات (ورا الدواير مباشرة) + رقبة بتوصل الحاجب بالتابلوه
-box('binnacle_back', (BIN_X, 0.252, BIN_Z + 0.012), (0.380, 0.020, 0.175), INNER, 0.008)
-box('binnacle_neck', (BIN_X, 0.268, BIN_Z - 0.030), (0.360, 0.040, 0.110), INNER, 0.010)
+# 5) بيت عدادات: بيزل غامق على وش التابلوه + حاجب رفيع فوقه، العدادات جوّاه
+BIN_X = DRV
+box('cluster_bezel', (BIN_X, 0.290, 1.062), (0.352, 0.030, 0.176), INNER, 0.024)
+box('cluster_visor', (BIN_X, 0.262, 1.152), (0.336, 0.060, 0.016), INNER, 0.006).rotation_euler = (math.radians(-16), 0, 0)
+box('cluster_lip', (BIN_X, 0.266, 1.144), (0.342, 0.020, 0.014), DARK, 0.004)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (BIN_X, 0.228, BIN_Z + 0.008)
-cl.rotation_euler = (math.radians(90), 0, 0)
+cl.location = (BIN_X, 0.248, 1.060)
+cl.rotation_euler = (math.radians(76), 0, 0)
 
 
 def gauge(tag, dx):
@@ -426,28 +436,35 @@ def gauge(tag, dx):
                                         location=(dx, 0, 0))
     d = bpy.context.object
     d.name = 'dial_%s' % tag
-    d.rotation_euler = (math.radians(90), 0, 0)
+    d.rotation_euler = (0, 0, 0)
     d.data.materials.append(CLUSTER)
     d.parent = cl
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.064, minor_radius=0.006,
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.064, minor_radius=0.005,
                                      major_segments=20, minor_segments=6, location=(dx, -0.004, 0))
     r = bpy.context.object
     r.name = 'dial_ring_%s' % tag
-    r.rotation_euler = (math.radians(90), 0, 0)
+    r.rotation_euler = (0, 0, 0)
     r.data.materials.append(CHROME)
     r.parent = cl
+    for ti in range(9):
+        ta = math.radians(-120 + ti * 30)
+        tk = box('tick_%s_%d' % (tag, ti),
+                 (dx + 0.046 * math.cos(ta), -0.006, 0.046 * math.sin(ta)),
+                 (0.004, 0.003, 0.011), CHROME, 0.0)
+        tk.rotation_euler = (0, -ta, 0)
+        tk.parent = cl
     bpy.ops.mesh.primitive_cube_add(size=1, location=(dx, -0.012, 0.0))
     nd = bpy.context.object
     nd.name = 'arrow%s' % tag
-    nd.scale = (0.006, 0.004, 0.052)
+    nd.scale = (0.046, 0.005, 0.004)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    nd.location = (dx, 0, 0.010)
+    nd.location = (dx, 0.008, 0.0)
     nd.data.materials.append(CHROME)
     nd.parent = cl
 
 
-gauge('Speed', -0.072)
-gauge('Tahom', 0.072)
+gauge('Speed', -0.064)
+gauge('Tahom', 0.064)
 
 # 6) الطايرة: origin في مركز الهَب، node لوحدها
 bpy.ops.mesh.primitive_torus_add(major_radius=0.170, minor_radius=0.022,
@@ -455,21 +472,21 @@ bpy.ops.mesh.primitive_torus_add(major_radius=0.170, minor_radius=0.022,
 sw = bpy.context.object
 sw.name = 'SteeringWheel'
 sw.rotation_euler = (math.radians(64), 0, 0)
-sw.location = (DRV, 0.072, 1.152)
+sw.location = (DRV, 0.075, 1.086)
 sw.data.materials.append(INNER)
-bpy.ops.mesh.primitive_cylinder_add(radius=0.052, depth=0.036, vertices=20)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.030, depth=0.028, vertices=20)
 hub = bpy.context.object
 hub.name = 'wheel_hub'
 hub.rotation_euler = (math.radians(90), 0, 0)
 hub.data.materials.append(INNER)
 hub.parent = sw
 for k, ang in enumerate((0.0, 180.0, 270.0)):
-    sp = box('spoke_%d' % k, (0, 0, 0), (0.030, 0.019, 0.125), INNER, 0.005)
+    sp = box('spoke_%d' % k, (0, 0, 0), (0.019, 0.015, 0.105 if ang < 200 else 0.080), INNER, 0.004)
     sp.parent = sw
     a = math.radians(ang)
     sp.rotation_euler = (0, 0, a)
     sp.location = (0.078 * math.cos(a), 0.078 * math.sin(a), 0.0)
-slab('col', (DRV, 0.235, 1.088), (DRV, 0.085, 1.140), 0.046, 0.046, INNER, 0.006)
+slab('col', (DRV, 0.238, 1.020), (DRV, 0.092, 1.078), 0.044, 0.044, INNER, 0.006)
 
 # 7) كراسي بمسند رأس
 for sx in (DRV, -DRV):
