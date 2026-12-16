@@ -316,7 +316,7 @@ scr.rotation_euler = (math.radians(-20), 0, 0)
 
 cl = bpy.data.objects.new('Dashboard', None)
 col.objects.link(cl)
-cl.location = (0.36, 0.132, 1.172)
+cl.location = (0.36, 0.135, 1.055)
 cl.rotation_euler = (math.radians(90), 0, 0)
 
 def gauge(tag, dx):
@@ -342,6 +342,16 @@ for sx in (0.36, -0.36):
     box('seat_base', (sx, -0.16, 1.02), (0.44, 0.46, 0.10), SEAT, 0.02)
     box('seat_back', (sx, -0.40, 1.12), (0.44, 0.10, 0.32), SEAT, 0.02)
 box('bench', (0, -0.42, 1.10), (1.18, 0.10, 0.30), SEAT, 0.02)
+
+# بيت عدادات: حاجب فوق العدادات
+hood = box('binnacle', (0.36, 0.115, 1.105), (0.34, 0.16, 0.045), INNER, 0.012)
+hood.rotation_euler = (math.radians(-18), 0, 0)
+box('binnacle_back', (0.36, 0.045, 1.075), (0.34, 0.03, 0.11), INNER, 0.010)
+# راديو/كاسيت في نص التابلوه
+box('radio', (0, 0.165, 1.005), (0.26, 0.03, 0.075), DARK, 0.008)
+box('radio_face', (0, 0.152, 1.005), (0.22, 0.012, 0.055), SCREEN, 0.004)
+for bx in (-0.055, -0.020, 0.020, 0.055):
+    box('radio_btn', (bx, 0.150, 0.978), (0.022, 0.012, 0.016), CHROME, 0.003)
 
 # steering wheel
 bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.021, major_segments=20, minor_segments=8)

@@ -132,6 +132,41 @@ export class Car {
     if (byName['Dashboard']) byName['Dashboard'].position.x *= -1;
     if (byName['col']) byName['col'].position.x *= -1;
     if (byName['gear']) byName['gear'].position.x *= -1;
+    // ---- زجاج أمامي داكن + حاجب + قوايم A رفيعة، مربوطة بالكابينة ----
+    {
+      const glassMat = new THREE.MeshPhongMaterial({
+        color: 0x14232c, transparent: true, opacity: 0.22, shininess: 110,
+        specular: 0x9fc4dd, depthWrite: false, side: THREE.DoubleSide,
+      });
+      const trimMat = new THREE.MeshPhongMaterial({ color: 0x121214, shininess: 26, specular: 0x2a2a2e });
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.20, 0.46), glassMat);
+      glass.position.set(0, 1.21, 0.50);
+      glass.lookAt(0, 1.86, 3.4);
+      glass.renderOrder = 3;
+      glass.name = 'windscreen';
+      model.add(glass);
+
+      const header = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.05, 0.055), trimMat);
+      header.position.set(0, 1.415, 0.395);
+      header.rotation.x = -0.30;
+      header.name = 'ws_header';
+      model.add(header);
+
+      for (const sx of [0.605, -0.605]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.50, 0.05), trimMat);
+        pil.position.set(sx, 1.205, 0.50);
+        pil.rotation.x = -0.30;
+        pil.name = 'ws_pillar';
+        model.add(pil);
+      }
+      const mir = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.055, 0.028), trimMat);
+      mir.position.set(0, 1.375, 0.40);
+      mir.name = 'rearview';
+      model.add(mir);
+      const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.06, 0.022), trimMat);
+      stalk.position.set(0, 1.412, 0.395);
+      model.add(stalk);
+    }
     for (const n of ['arrowSpeed', 'arrowTahom']) if (byName[n]) parts.needles.push(byName[n]);
     parts.dashboard = byName['Dashboard'] || null;
 
