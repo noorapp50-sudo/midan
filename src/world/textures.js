@@ -127,7 +127,7 @@ export function sidewalkTexture() {
   // إنترلوك حقيقي: بلاطات ٢:١ متعرّجة (herringbone) مش مربعات
   const S = 512;
   const c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#8f8880';           // لون الفواصل (رمل + أسمنت)
+  x.fillStyle = '#6e6960';           // لون الفواصل (رمل + أسمنت)
   x.fillRect(0, 0, S, S);
 
   const u = 64;                       // وحدة البلاطة = 64px، فالبلاطة 128×64
@@ -137,12 +137,14 @@ export function sidewalkTexture() {
   const at = (i, j) => ((i % cols) + cols) % cols + (((j % rows) + rows) % rows) * cols;
 
   const brick = (px, py, w, h, shade) => {
-    const g = 168 + shade * 26;
-    x.fillStyle = `rgb(${g},${g - 6},${g - 14})`;
+    const g = 158 + shade * 46;
+    x.fillStyle = `rgb(${g},${g - 7},${g - 16})`;
     x.fillRect(px + gap / 2, py + gap / 2, w - gap, h - gap);
-    // لمعة خفيفة على الحرف العلوي
-    x.fillStyle = 'rgba(255,255,255,0.10)';
+    // حرف مضيء من فوق وظل من تحت = البلاطة بتتقري بعمق
+    x.fillStyle = 'rgba(255,255,255,0.16)';
     x.fillRect(px + gap / 2, py + gap / 2, w - gap, 2);
+    x.fillStyle = 'rgba(0,0,0,0.20)';
+    x.fillRect(px + gap / 2, py + h - gap / 2 - 2, w - gap, 2);
   };
 
   for (let j = 0; j < rows; j++) {
