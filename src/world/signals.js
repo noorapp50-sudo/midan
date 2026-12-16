@@ -25,7 +25,7 @@ export function createSignals(scene) {
   const one = new THREE.Vector3(1, 1, 1);
 
   for (const it of its) {
-    const halfW = it.w / 2 + 2.6, halfD = it.d / 2 + 2.6;
+    const halfW = it.w / 2 + 0.75, halfD = it.d / 2 + 0.75;   // نفس مكان أعمدة الإشارات في props.js
     const poles = [
       { x: it.x - halfW, z: it.z - halfD, ry: Math.PI * 0.5, axis: 'x' },
       { x: it.x + halfW, z: it.z + halfD, ry: -Math.PI * 0.5, axis: 'x' },

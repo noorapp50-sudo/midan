@@ -321,31 +321,33 @@ export function buildProps(scene, blocks, intersections) {
     group.add(instanced(patchGeo, patchMat, patchM, false));
 
     // فتحات صرف عند حد الرصيف
-    // فتحة صرف حقيقية: إطار معدني + شقوق، مدفونة في الأسفلت
+    // بلاعة حد الرصيف دايرة ومسطحة مع الأسفلت (مش لوح أسود)
     const grParts = [];
-    const gw = 0.92, gd = 0.46, gb = 0.06;
-    grParts.push(new THREE.BoxGeometry(gw, gb, 0.055).translate(0, 0, -gd / 2 + 0.028));
-    grParts.push(new THREE.BoxGeometry(gw, gb, 0.055).translate(0, 0, gd / 2 - 0.028));
-    grParts.push(new THREE.BoxGeometry(0.055, gb, gd).translate(-gw / 2 + 0.028, 0, 0));
-    grParts.push(new THREE.BoxGeometry(0.055, gb, gd).translate(gw / 2 - 0.028, 0, 0));
-    for (let i = 0; i < 7; i++) {
-      grParts.push(new THREE.BoxGeometry(0.055, gb * 0.8, gd - 0.12).translate(-gw / 2 + 0.12 + i * ((gw - 0.24) / 6), 0, 0));
+    const gRing = new THREE.TorusGeometry(0.40, 0.045, 6, 18);
+    gRing.rotateX(-Math.PI / 2);
+    gRing.translate(0, 0.045, 0);
+    grParts.push(gRing);
+    const gCover = new THREE.CylinderGeometry(0.37, 0.37, 0.06, 18);
+    gCover.translate(0, 0.032, 0);
+    grParts.push(gCover);
+    for (let i = -1; i <= 1; i++) {
+      grParts.push(new THREE.BoxGeometry(0.62, 0.018, 0.05).translate(0, 0.064, i * 0.14));
     }
     const grGeo = mergeGeometries(grParts, false);
-    const grMat = new THREE.MeshStandardMaterial({ color: 0x4c5256, roughness: 0.62, metalness: 0.3 });
+    const grMat = new THREE.MeshStandardMaterial({ color: 0x55595c, roughness: 0.7, metalness: 0.25 });
     const grM = [];
     for (const ax of L.aveX) {
       for (let z = -300; z <= 300; z += 17) {
         if (near(ax, z, 4)) continue;
         const side = Math.random() < 0.5 ? -1 : 1;
-        grM.push(mat(ax + side * (L.aveW / 2 - 0.45), 0.012, z, 0));
+        grM.push(mat(ax + side * (L.aveW / 2 - 0.45), 0.01, z, 0));
       }
     }
     for (const sz of L.stZ) {
       for (let x = -300; x <= 300; x += 19) {
         if (near(x, sz, 4)) continue;
         const side = Math.random() < 0.5 ? -1 : 1;
-        grM.push(mat(x, 0.045, sz + side * (roadW(sz) / 2 - 0.45), Math.PI / 2));
+        grM.push(mat(x, 0.01, sz + side * (roadW(sz) / 2 - 0.45), Math.PI / 2));
       }
     }
     group.add(instanced(grGeo, grMat, grM));
