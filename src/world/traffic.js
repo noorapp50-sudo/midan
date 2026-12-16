@@ -84,6 +84,25 @@ function normalise(model, len) {
   return model;
 }
 
+// ظل تلامس ناعم: بقعة رمادية بتختفي عند الحواف
+let BLOB_MAT = null;
+function blobMaterial() {
+  if (BLOB_MAT) return BLOB_MAT;
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+  grd.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grd.addColorStop(0.55, 'rgba(0,0,0,0.30)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  BLOB_MAT = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.85 });
+  return BLOB_MAT;
+}
+
 export async function buildTraffic(scene, count = 12, _url = null, origin = { x: 0, z: -160 }) {
   count = Math.max(0, Math.min(count | 0, 24)); // hard ceiling: never more than 24 cars in the street
   // ---- parked cars ----
@@ -94,7 +113,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       if (Math.abs(ax - origin.x) > 200 && Math.random() < 0.6) continue;
       if (LAYOUT.stZ.some((sz) => Math.abs(z - sz) < roadW(sz) / 2 + 9)) continue;
       const side = Math.random() < 0.5 ? 1 : -1;
-      parked.push({ x: ax + side * (LAYOUT.aveW / 2 - 1.05), z, ry: side > 0 ? Math.PI : 0 });
+      parked.push({ x: ax + side * (LAYOUT.aveW / 2 - 1.30), z, ry: side > 0 ? Math.PI : 0 });
     }
   }
   for (const sz of LAYOUT.stZ) {
@@ -103,7 +122,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       if (Math.abs(sz - origin.z) > 200 && Math.random() < 0.6) continue;
       if (LAYOUT.aveX.some((ax) => Math.abs(x - ax) < LAYOUT.aveW / 2 + 9)) continue;
       const side = Math.random() < 0.5 ? 1 : -1;
-      parked.push({ x, z: sz + side * (roadW(sz) / 2 - 1.05), ry: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      parked.push({ x, z: sz + side * (roadW(sz) / 2 - 1.30), ry: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
     }
   }
 
@@ -126,6 +145,13 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       g.applyMatrix4(o.matrixWorld);
       byMat.get(key).geos.push(g);
     });
+    // ظل ناعم مرسوم تحت كل عربية بدل الظل الحقيقي (كان بيطلع حاد ومقطوع عند حدود خريطة الظل)
+    {
+      const q = new THREE.PlaneGeometry(2.9, 5.1);
+      q.rotateX(-Math.PI / 2);
+      q.translate(0, 0.035, 0);
+      byMat.set('blob', { mat: blobMaterial(), geos: [q], blob: true });
+    }
     for (const [, entry] of byMat) {
       if (!entry.geos.length) continue;
       const geo = mergeGeometries(entry.geos, false);
@@ -134,8 +160,9 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       mat.side = THREE.FrontSide;
       if (mat.metalness > 0.2) { mat.metalness = 0.12; mat.roughness = 0.45; }
       const im = new THREE.InstancedMesh(geo, mat, total);
-      im.castShadow = true;
+      im.castShadow = !entry.blob;
       im.frustumCulled = false;
+      if (entry.blob) { im.renderOrder = 2; im.name = 'traffic-blob-' + t; }
       im.userData.tint = /_(p|pd)$/.test(mat.name || '');
       typeMeshes[t].push(im);
       group.add(im);
