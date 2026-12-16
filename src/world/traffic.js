@@ -141,13 +141,13 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
   group.add(lowMesh);
 
   // park them once
+  const parkedMats = [];
   {
     const pm = new THREE.Matrix4();
     const pq = new THREE.Quaternion();
     const pe = new THREE.Euler();
     const pv = new THREE.Vector3();
     const ps = new THREE.Vector3(1, 1, 1);
-    const parkedMats = [];
     parked.forEach((p, k) => {
       pe.set(0, p.ry, 0);
       pq.setFromEuler(pe);
