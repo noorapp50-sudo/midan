@@ -126,7 +126,12 @@ export function attachGaugeFaces(model, parts, inner) {
     wheel.updateWorldMatrix(true, false);
     const dialPos = dials[0].getWorldPosition(new THREE.Vector3());
     const wheelPos = wheel.getWorldPosition(new THREE.Vector3());
-    const zAxis = wheelPos.clone().sub(dialPos).normalize();        // ناحية السواق
+    // ناحية السواق أفقياً + ميل بسيط لفوق، زي أي عدّاد في تابلوة حقيقي
+    const flat = wheelPos.clone().sub(dialPos);
+    flat.y = 0;
+    flat.normalize();
+    const tilt = THREE.MathUtils.degToRad(18);
+    const zAxis = flat.multiplyScalar(Math.cos(tilt)).add(new THREE.Vector3(0, Math.sin(tilt), 0)).normalize();
     const yAxis = new THREE.Vector3(0, 1, 0).projectOnPlane(zAxis).normalize(); // فوق
     const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
     const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
