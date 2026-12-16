@@ -48,6 +48,8 @@ export function mergeStaticMeshes(root, opts = {}) {
   });
 
   let made = 0, merged = 0;
+  // الخامات اللي اندمجت فعلاً بس هي اللي بنشيل ميشاتها؛ أي خامة ليها ميش واحد بتفضل مكانها
+  const mergedKeys = new Set();
   const parent = root.parent || root;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   for (const [, g] of groups) {
@@ -64,10 +66,15 @@ export function mergeStaticMeshes(root, opts = {}) {
     m.matrixAutoUpdate = false;
     m.updateMatrix();
     root.add(m);
+    mergedKeys.add(g.mat.uuid);
     made++; merged += 1;
     if (maxPerGroup && made >= maxPerGroup) break;
   }
-  for (const o of victims) if (o.parent) o.parent.remove(o);
+  let removed = 0;
+  for (const o of victims) {
+    if (!o.material || !mergedKeys.has(o.material.uuid)) continue;
+    if (o.parent) { o.parent.remove(o); removed++; }
+  }
   root.userData.mergedMeshes = made;
-  return { groups: groups.size, meshes: made, removed: victims.length };
+  return { groups: groups.size, meshes: made, removed };
 }
