@@ -120,7 +120,9 @@ async function main() {
   const spdEl = $('#spd'), gearEl = $('#gear'), camEl = $('#camlabel'), missionEl = $('#mission');
   let fpsAcc = 0, fpsFrames = 0, fps = 0;
   const statEl = document.createElement('div');
-  statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:none;direction:ltr;opacity:.85';
+  statEl.style.cssText = 'position:fixed;bottom:6px;left:8px;font:11px monospace;color:#9fb4c6;z-index:30;pointer-events:auto;direction:ltr;opacity:.85;padding:4px 6px;border-radius:6px;background:rgba(8,14,20,.35)';
+  let statFull = false;
+  statEl.addEventListener('pointerdown', (e) => { e.preventDefault(); statFull = !statFull; statEl.style.opacity = statFull ? '1' : '.85'; });
   document.body.appendChild(statEl);
 
   const shopsGroup = engine.scene.getObjectByName('shops');
@@ -156,7 +158,7 @@ async function main() {
   });
   const updateDetailLod = () => {
     for (const d of detailMeshes) {
-      const vis = Math.hypot(d.c.x - car.pos.x, d.c.z - car.pos.z) < 92;
+      const vis = Math.hypot(d.c.x - car.pos.x, d.c.z - car.pos.z) < 25;
       if (d.m.visible !== vis) d.m.visible = vis;
     }
   };
@@ -206,6 +208,8 @@ async function main() {
     applyTime(dayT);
     poleTick += dt;
     if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
+    // shadow map refreshes every 4th frame
+    engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
     if (shopsGroup && shopsGroup.userData.update) shopsGroup.userData.update(car.pos);
     for (const ev of input.drain()) {
       if (ev === 'camera') {
@@ -248,7 +252,9 @@ async function main() {
       fps = Math.round(fpsFrames / fpsAcc);
       fpsAcc = 0; fpsFrames = 0;
       const s = engine.stats();
-      statEl.textContent = `${fps} fps · ${s.calls} calls · ${(s.tris / 1000).toFixed(0)}k tris`;
+      statEl.textContent = statFull
+        ? `${fps} fps · ${s.calls} calls · ${(s.tris / 1000).toFixed(0)}k tris · dpr ${Math.min(window.devicePixelRatio || 1, 1.5).toFixed(2)}`
+        : `${fps} fps`;
     }
   });
 
