@@ -333,13 +333,18 @@ async function main() {
     return night;
   };
   applyTime(dayT);
-  // شاشة قياس الأداء: بتبان بس لو اللينك فيه ?perf=1
-  let perfEl = null, perfN = 0, perfT = 0;
+  // شاشة قياس الأداء: بتبان بس لو اللينك فيه ?perf=1 (شغالة على الموبايل)
+  let perfEl = null, perfN = 0, perfT = 0, perfBuckets = [], perfBktT = 0, perfBktN = 0;
   if (new URLSearchParams(location.search).get('perf') === '1') {
     perfEl = document.createElement('div');
     perfEl.id = 'perf';
-    perfEl.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:60;background:rgba(0,0,0,.62);'
-      + 'color:#8ff;font:13px/1.55 monospace;padding:6px 10px;border-radius:6px;direction:rtl;pointer-events:none';
+    perfEl.style.cssText = 'position:fixed;z-index:9999;left:0;bottom:0;margin:0;'
+      + 'padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;'
+      + 'background:rgba(0,0,0,.74);color:#7ef9ff;'
+      + 'font:700 clamp(15px,4.3vw,20px)/1.5 "Courier New",monospace;'
+      + 'direction:rtl;text-align:right;pointer-events:none;'
+      + 'border-top-right-radius:8px;text-shadow:0 1px 2px #000;white-space:nowrap';
+    perfEl.textContent = 'قياس الأداء…';
     document.body.appendChild(perfEl);
   }
   engine.onUpdate((dt) => {
@@ -350,11 +355,18 @@ async function main() {
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
     if (perfEl) {
-      perfN++; perfT += dt;
-      if (perfT > 0.5) {
+      perfN++; perfT += dt; perfBktN++; perfBktT += dt;
+      // أسوأ إطار في آخر ٥ ثواني: بنقسم لخمس جرايم كل واحدة ثانية
+      if (perfBktT >= 1) {
+        perfBuckets.push(perfBktN / perfBktT);
+        if (perfBuckets.length > 5) perfBuckets.shift();
+        perfBktN = 0; perfBktT = 0;
+      }
+      if (perfT > 0.4) {
         const ri = engine.renderer.info.render;
-        perfEl.textContent = 'FPS ' + Math.round(perfN / perfT) + ' | نداءات ' + ri.calls
-          + ' | مثلثات ' + Math.round(ri.triangles / 1000) + 'k';
+        const worst = perfBuckets.length ? Math.round(Math.min.apply(null, perfBuckets)) : Math.round(perfN / perfT);
+        perfEl.textContent = 'FPS ' + Math.round(perfN / perfT) + ' · أسوأ ' + worst
+          + ' · نداءات ' + ri.calls + ' · مثلثات ' + Math.round(ri.triangles / 1000) + 'k';
         perfN = 0; perfT = 0;
       }
     }
