@@ -3,6 +3,7 @@ import { Engine } from './core/engine.js';
 import { Input } from './core/input.js';
 import { buildCity } from './world/city.js';
 import { LAYOUT } from './world/roads.js';
+import { mergeStaticMeshes } from './world/mergeStatic.js';
 import { buildBuildings } from './world/buildings.js';
 import { Car, makeColliderGrid } from './vehicles/car.js';
 import { createCabin2D } from './vehicles/cabin2d.js';
@@ -250,6 +251,11 @@ async function main() {
   statEl.id = 'stats';
   document.body.appendChild(statEl);
 
+  // دمج ميشات الخدمات الثابتة حسب الخامة: ٢٩٦ ميش → عشرات (نداءات رسم أقل)
+  const svcGroup = engine.scene.getObjectByName('services');
+  if (svcGroup) {
+    try { mergeStaticMeshes(svcGroup); } catch (e) { console.warn('merge services', e); }
+  }
   const shopsGroup = engine.scene.getObjectByName('shops');
   const winMats = (engine.scene.getObjectByName('buildings') || {}).userData?.windowMats || [];
   const carMats = [];
