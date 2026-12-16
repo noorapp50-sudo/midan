@@ -29,6 +29,11 @@ def mat(name, color, rough=0.45, metal=0.0, emit=None, alpha=1.0):
 
 PAINT = mat('paint', (0.50, 0.52, 0.55), 0.45, 0.03)
 GLASS = mat('glass', (0.085, 0.135, 0.185), 0.05, 0.0, alpha=0.80)
+_gb = GLASS.node_tree.nodes.get('Principled BSDF')
+if _gb:
+    for _k, _v in (('Transmission Weight', 0.85), ('Transmission', 0.85), ('IOR', 1.45)):
+        if _k in _gb.inputs:
+            _gb.inputs[_k].default_value = _v
 RUBBER = mat('rubber', (0.035, 0.035, 0.04), 0.95, 0.0)
 RIM = mat('rim', (0.62, 0.64, 0.66), 0.32, 0.10)
 CHROME = mat('chrome', (0.78, 0.80, 0.82), 0.24, 0.12)
@@ -474,19 +479,21 @@ gauge('Tahom', 0.064)
 
 # 6) الطايرة: origin في مركز الهَب، node لوحدها
 bpy.ops.mesh.primitive_torus_add(major_radius=0.168, minor_radius=0.034,
-                                 major_segments=32, minor_segments=10)
+                                 major_segments=48, minor_segments=14)
 sw = bpy.context.object
 sw.name = 'SteeringWheel'
 sw.rotation_euler = (math.radians(64), 0, 0)
 sw.location = (DRV, 0.075, 1.086)
 sw.data.materials.append(LEATHER)
-bpy.ops.mesh.primitive_cylinder_add(radius=0.046, depth=0.042, vertices=22)
+for _p in sw.data.polygons:
+    _p.use_smooth = True
+bpy.ops.mesh.primitive_cylinder_add(radius=0.030, depth=0.040, vertices=22)
 hub = bpy.context.object
 hub.name = 'wheel_hub'
 hub.rotation_euler = (math.radians(90), 0, 0)
 hub.data.materials.append(LEATHER)
 hub.parent = sw
-bpy.ops.mesh.primitive_torus_add(major_radius=0.047, minor_radius=0.005,
+bpy.ops.mesh.primitive_torus_add(major_radius=0.032, minor_radius=0.004,
                                  major_segments=24, minor_segments=6)
 hr = bpy.context.object
 hr.name = 'wheel_hub_ring'
@@ -503,14 +510,14 @@ slab('col', (DRV, 0.238, 1.020), (DRV, 0.092, 1.078), 0.044, 0.044, INNER, 0.006
 
 # 7) كراسي بمسند رأس
 for sx in (DRV, -DRV):
-    box('seat_base', (sx, -0.34, 1.02), (0.46, 0.50, 0.10), SEAT, 0.025)
-    back = box('seat_back', (sx, -0.58, 1.135), (0.46, 0.115, 0.35), SEAT, 0.030)
+    box('seat_base', (sx, -0.40, 1.02), (0.46, 0.60, 0.10), SEAT, 0.025)
+    back = box('seat_back', (sx, -0.72, 1.135), (0.46, 0.115, 0.35), SEAT, 0.030)
     back.rotation_euler = (math.radians(-9), 0, 0)
-    box('headrest', (sx, -0.628, 1.322), (0.235, 0.105, 0.135), SEAT, 0.022)
-    box('headrest_post', (sx, -0.620, 1.248), (0.05, 0.05, 0.055), DARK, 0.006)
+    box('headrest', (sx, -0.768, 1.322), (0.235, 0.105, 0.135), SEAT, 0.022)
+    box('headrest_post', (sx, -0.760, 1.248), (0.05, 0.05, 0.055), DARK, 0.006)
     for s in (1, -1):
         box('bolster_%d_%d' % (int(sx * 100), 0 if s > 0 else 1),
-            (sx + s * 0.215, -0.505, 1.115), (0.055, 0.16, 0.26), SEAT, 0.018)
+            (sx + s * 0.215, -0.645, 1.115), (0.055, 0.16, 0.26), SEAT, 0.018)
 box('bench', (0, -0.88, 1.08), (1.18, 0.14, 0.32), SEAT, 0.02)
 
 # 8) كارت أبواب بمسند وإيدال وسماعة
@@ -696,21 +703,39 @@ def shoot(tag, loc, tgt, osc=None, lens=None):
     bpy.ops.render.render(write_still=True)
 
 
-shoot('side', (9.0, 0.0, 0.73), (0, 0.0, 0.73), 5.0)
+if not os.environ.get('CABHI'): shoot('side', (9.0, 0.0, 0.73), (0, 0.0, 0.73), 5.0)
 if not os.environ.get('FASTVIEW'): shoot('front', (0, 9.0, 0.73), (0, 0, 0.73), 2.3)
 if not os.environ.get('FASTVIEW'): shoot('rear', (0, -9.0, 0.73), (0, 0, 0.73), 2.3)
 if not os.environ.get('FASTVIEW'): shoot('3q', (4.9, -6.6, 1.70), (0, -0.05, 0.72), lens=64)
 if not os.environ.get('FASTVIEW'): shoot('nose', (1.9, 3.3, 1.02), (0, 2.05, 0.66), lens=85)
 if not os.environ.get('FASTVIEW'): shoot('top3q', (3.2, -4.0, 3.4), (0, -0.2, 0.85), lens=55)
-shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
-shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
-shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
-shoot('cab', (-0.33, -0.36, 1.172), (-0.33, 4.0, 1.02), lens=26)
+if not os.environ.get('CABHI'): shoot('f3q', (4.9, 6.6, 1.70), (0, -0.05, 0.72), lens=64)
+if not os.environ.get('CABHI'): shoot('play', (2.6, -4.4, 1.85), (0, -0.35, 0.80), lens=32)
+if not os.environ.get('CABHI'): shoot('playf', (2.4, 4.2, 1.60), (0, 0.30, 0.75), lens=32)
+if not os.environ.get('CABHI'): shoot('cab', (-0.33, -0.36, 1.172), (-0.33, 4.0, 1.02), lens=26)
 for _l in (cab_key, cab_fill, cab_rim):
     _l.data.energy *= 2.6
 sun.data.energy = 7.5
 world.node_tree.nodes['Background'].inputs[1].default_value = 1.35
-shoot('cabday', (-0.33, -0.36, 1.172), (-0.33, 4.0, 1.02), lens=26)
+if not os.environ.get('CABHI'): shoot('cabday', (-0.33, -0.36, 1.172), (-0.33, 4.0, 1.02), lens=26)
+
+if os.environ.get('CABHI'):
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 22
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = 0.02
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 900
+    scene.render.image_settings.file_format = 'PNG'
+    scene.eevee.taa_render_samples = 64
+    sun.data.energy = 5.0
+    world.node_tree.nodes['Background'].inputs[1].default_value = 0.9
+    for _l in (cab_key, cab_fill, cab_rim):
+        _l.data.energy *= 1.4
+    shoot('hi', (-0.33, -0.66, 1.205), (-0.33, 4.0, 1.00), lens=34)
+    print('HI RENDER DONE')
 
 
 # split the glazing off the body so the game can hide the shell but keep the windshield
