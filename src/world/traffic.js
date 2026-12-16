@@ -49,7 +49,9 @@ const TINTS = [
   [1.00, 1.00, 1.00], [0.62, 0.64, 0.68], [1.16, 1.06, 0.92],
   [0.80, 0.86, 1.00], [1.06, 0.94, 0.94], [0.92, 1.00, 0.92],
 ];
-const tintOf = (i) => new THREE.Color().setRGB(...TINTS[i % TINTS.length]);
+// لون كل عربية من بالِت المدينة (البودي مادته بيضا، فاللون بيتضرب فيها)
+const PALETTE = COLORS.map((c) => new THREE.Color(c));
+const tintOf = (i) => PALETTE[i % PALETTE.length].clone();
 
 function stripGeo(g0) {
   let g = g0.index ? g0.toNonIndexed() : g0;
