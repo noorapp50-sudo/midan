@@ -207,6 +207,8 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
   const LOD2 = LOD_DIST * LOD_DIST;
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const carMats = cars.map(() => new THREE.Matrix4());
+  const lowColors = [];
+  for (let i = 0; i < count + parked.length; i++) lowColors.push(new THREE.Color(COLORS[(i * 5 + 3) % COLORS.length]));
   const total = count + parked.length;
 
   function update(dt, focus) {
@@ -246,6 +248,7 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
     const fx = focus ? focus.x : 0;
     const fz = focus ? focus.z : 0;
     let lo = 0;
+    const nearMats = [], nearIdx = [];
     for (let i = 0; i < total; i++) {
       const isCar = i < count;
       const px = isCar ? cars[i].x : parked[i - count].x;
@@ -253,15 +256,26 @@ export async function buildTraffic(scene, count = 12, url = 'assets/models/traff
       const dx = px - fx, dz = pz - fz;
       const m = isCar ? carMats[i] : parkedMats[i - count];
       if (dx * dx + dz * dz > LOD2) {
-        lowMesh.setMatrixAt(lo++, m);
-        for (const im of meshes) im.setMatrixAt(i, hidden);
+        lowMesh.setMatrixAt(lo, m);
+        lowMesh.setColorAt(lo, lowColors[i]);
+        lo++;
       } else {
-        for (const im of meshes) im.setMatrixAt(i, m);
+        nearMats.push(m);
+        nearIdx.push(i);
       }
     }
     lowMesh.count = lo;
     lowMesh.instanceMatrix.needsUpdate = true;
-    for (const im of meshes) im.instanceMatrix.needsUpdate = true;
+    if (lowMesh.instanceColor) lowMesh.instanceColor.needsUpdate = true;
+    for (const im of meshes) {
+      for (let k = 0; k < nearMats.length; k++) im.setMatrixAt(k, nearMats[k]);
+      im.count = nearMats.length;
+      if (im.instanceColor) {
+        for (let k = 0; k < nearIdx.length; k++) im.setColorAt(k, lowColors[nearIdx[k]]);
+        im.instanceColor.needsUpdate = true;
+      }
+      im.instanceMatrix.needsUpdate = true;
+    }
   }
 
   update(0.016);
