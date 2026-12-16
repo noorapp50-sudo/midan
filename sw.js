@@ -1,7 +1,8 @@
 /* ميدان — service worker: بيخزّن كل حاجة عشان اللعبة تشتغل من غير نت.
    شبكة أولاً (عشان أي تحديث يوصل فوراً)، ولو مفيش نت بيرجّع النسخة المخزّنة. */
 
-const CACHE = 'midan-v1';
+const CACHE = 'midan-v2';
+const PREFIX = 'midan-';
 
 const CORE = [
   './',
@@ -36,15 +37,21 @@ const CORE = [
 ];
 
 self.addEventListener('install', (e) => {
+  // لو أي ملف أساسي ناقص التنزيل لازم يفشل، مش يعدّي بنص الملفات
   e.waitUntil(
-    caches.open(CACHE).then((c) => Promise.allSettled(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })))))
+    caches.open(CACHE)
+      .then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })))))
       .then(() => self.skipWaiting()),
   );
 });
 
 self.addEventListener('activate', (e) => {
+  // نمسح كاشات ميدان القديمة بس — الدومين مشترك مع تطبيقات تانية وممنوع نلمس كاشاتها
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((k) => k !== CACHE && k.indexOf(PREFIX) === 0)
+        .map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
