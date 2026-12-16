@@ -125,6 +125,10 @@ async function main() {
 
   const shopsGroup = engine.scene.getObjectByName('shops');
   const winMats = (engine.scene.getObjectByName('buildings') || {}).userData?.windowMats || [];
+  const carMats = [];
+  car.root.traverse((o) => {
+    if (o.isMesh && o.material && !Array.isArray(o.material) && /^palette/i.test(o.material.name || '')) carMats.push(o.material);
+  });
   let dayT = 0.5;
   const DAY_LEN = 300; // دورة كاملة كل ٥ دقايق
   const propsGroup = engine.scene.getObjectByName('props');
@@ -133,6 +137,7 @@ async function main() {
   const applyTime = (t) => {
     const night = engine.setTimeOfDay(t);
     for (const w of winMats) w.mat.emissiveIntensity = w.base * night;
+    for (const m of carMats) m.emissive.setRGB(0.07 * night, 0.08 * night, 0.11 * night);
     if (lampMat) lampMat.color.setRGB(0.23 + 0.77 * night, 0.2 + 0.72 * night, 0.16 + 0.5 * night);
     if (poolMat) poolMat.opacity = 0.95 * night;
     return night;

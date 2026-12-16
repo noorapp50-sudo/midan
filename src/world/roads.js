@@ -105,14 +105,15 @@ export function buildRoads(scene) {
     for (let z = Z0; z < Z1; z += 9) {
       // skip intersections
       if (nearIntersection(x, z, 12)) continue;
-      dash(x - 5.6, z, 3.4, 'z');
-      dash(x + 5.6, z, 3.4, 'z');
+      const dl = 2.4 + Math.random() * 1.4;
+      dash(x - 5.6, z, dl, 'z');
+      dash(x + 5.6, z, 2.4 + Math.random() * 1.4, 'z');
     }
   }
   for (const z of L.stZ) {
     for (let x = X0; x < X1; x += 9) {
       if (nearIntersection(x, z, 12)) continue;
-      dash(x, z, 3.4, 'x');
+      dash(x, z, 2.4 + Math.random() * 1.4, 'x');
     }
   }
 
@@ -143,7 +144,7 @@ export function buildRoads(scene) {
   const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTexture(), color: 0xf2ece2, roughness: 0.9, metalness: 0.02 });
   const walkMat = new THREE.MeshStandardMaterial({ map: sidewalkTexture(), color: 0xffffff, roughness: 0.92 });
   const curbMat = new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: 0.9 });
-  const markMat = new THREE.MeshStandardMaterial({ color: 0xf3f0e4, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const markMat = new THREE.MeshStandardMaterial({ color: 0xd9d2bd, roughness: 0.86, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const medMat = new THREE.MeshStandardMaterial({ color: 0x9c968a, roughness: 0.95 });
 
   const add = (geos, mat, shadow = false) => {
