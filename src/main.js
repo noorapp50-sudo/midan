@@ -74,7 +74,7 @@ async function main() {
   setBoot(0.55, 'بنحمّل العربية…');
   let carParts;
   try {
-    carParts = await Car.load('assets/models/player.glb?v=' + MODEL_V, (p) => setBoot(0.55 + p * 0.35, 'بنحمّل العربية…'));
+    carParts = await Car.load('assets/models/car-player.glb?v=' + MODEL_V, (p) => setBoot(0.55 + p * 0.35, 'بنحمّل العربية…'));
   } catch (e) {
     throw new Error('فشل تحميل موديل العربية: ' + e.message);
   }
