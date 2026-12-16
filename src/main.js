@@ -303,8 +303,30 @@ async function main() {
   });
   const updateDetailLod = () => {
     for (const d of detailMeshes) {
-      const vis = Math.hypot(d.c.x - car.pos.x, d.c.z - car.pos.z) < 25;
+      const vis = Math.hypot(d.c.x - car.pos.x, d.c.z - car.pos.z) < 110;
       if (d.m.visible !== vis) d.m.visible = vis;
+    }
+  };
+  // LOD بالمسافة على مستوى خلايا المدينة: الخلية البعيدة كلها تتخفي (نداءات رسم ومثلثات أقل)
+  const cityCells = [];
+  for (const gname of ['buildings', 'shops']) {
+    const grp = engine.scene.getObjectByName(gname);
+    if (!grp) continue;
+    for (const c of grp.children) {
+      if (!c.isGroup) continue;
+      const box = new THREE.Box3().setFromObject(c);
+      if (box.isEmpty()) continue;
+      const ctr = box.getCenter(new THREE.Vector3());
+      const rad = box.getSize(new THREE.Vector3()).length() / 2;
+      cityCells.push({ g: c, x: ctr.x, z: ctr.z, rad });
+    }
+  }
+  const CELL_FAR = 190;   // أبعد من كده الخلية كلها مش باينة في الضباب
+  const updateCellLod = () => {
+    for (const c of cityCells) {
+      const d = Math.hypot(c.x - car.pos.x, c.z - car.pos.z) - c.rad;
+      const vis = d < CELL_FAR;
+      if (c.g.visible !== vis) c.g.visible = vis;
     }
   };
 
@@ -371,7 +393,7 @@ async function main() {
     dayT = (dayT + dt / DAY_LEN) % 1;
     applyTime(dayT);
     poleTick += dt;
-    if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); }
+    if (poleTick > 0.35) { poleTick = 0; updatePoles(); updateDetailLod(); updateCellLod(); }
     // shadow map refreshes every 4th frame
     engine.renderer.shadowMap.needsUpdate = (++engine._shadowTick % 4 === 0);
     if (perfEl) {
