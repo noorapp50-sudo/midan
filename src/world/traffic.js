@@ -94,7 +94,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       if (Math.abs(ax - origin.x) > 200 && Math.random() < 0.6) continue;
       if (LAYOUT.stZ.some((sz) => Math.abs(z - sz) < roadW(sz) / 2 + 9)) continue;
       const side = Math.random() < 0.5 ? 1 : -1;
-      parked.push({ x: ax + side * (LAYOUT.aveW / 2 + 0.55), z, ry: side > 0 ? Math.PI : 0 });
+      parked.push({ x: ax + side * (LAYOUT.aveW / 2 - 1.05), z, ry: side > 0 ? Math.PI : 0 });
     }
   }
   for (const sz of LAYOUT.stZ) {
@@ -103,7 +103,7 @@ export async function buildTraffic(scene, count = 12, _url = null, origin = { x:
       if (Math.abs(sz - origin.z) > 200 && Math.random() < 0.6) continue;
       if (LAYOUT.aveX.some((ax) => Math.abs(x - ax) < LAYOUT.aveW / 2 + 9)) continue;
       const side = Math.random() < 0.5 ? 1 : -1;
-      parked.push({ x, z: sz + side * (roadW(sz) / 2 + 0.55), ry: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      parked.push({ x, z: sz + side * (roadW(sz) / 2 - 1.05), ry: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
     }
   }
 
