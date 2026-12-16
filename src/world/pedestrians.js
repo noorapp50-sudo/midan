@@ -21,6 +21,29 @@ const MODELS = [
   { url: 'assets/models/ped-woman.glb?v=1', clip: null, gender: 'f' },
 ];
 
+/* silhouette for far pedestrians: 2 triangles instead of 11k */
+let _billTex = null;
+function billboardTexture() {
+  if (_billTex) return _billTex;
+  const W = 64, H = 128;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = '#ffffff';
+  x.beginPath(); x.arc(W / 2, 19, 9.5, 0, Math.PI * 2); x.fill();
+  x.beginPath();
+  x.moveTo(W / 2 - 13, 33); x.lineTo(W / 2 + 13, 33);
+  x.lineTo(W / 2 + 17, 98); x.lineTo(W / 2 - 17, 98);
+  x.closePath(); x.fill();
+  x.fillRect(W / 2 - 12, 98, 10, 28);
+  x.fillRect(W / 2 + 2, 98, 10, 28);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _billTex = t;
+  return t;
+}
+
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const chance = (p) => Math.random() < p;
 
@@ -259,6 +282,16 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       bounds,
     };
     group.add(m);
+
+    // بيلبورد بسيط للبعيد
+    const billCol = new THREE.Color(pick(clothing === 'thobe' || clothing === 'abaya' ? [0xe8e4d8, 0x2b2b33, 0x4a4a52, 0xd8d2c4] : TSHIRT));
+    const bill = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.76),
+      new THREE.MeshBasicMaterial({ map: billboardTexture(), color: billCol, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, depthWrite: true }));
+    bill.position.set(0, 0.16, 0);
+    bill.visible = false;
+    group.add(bill);
+    ped.bill = bill;
+
     peds.push(ped);
   }
 
@@ -312,6 +345,28 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       _q.setFromEuler(_e);
       p.obj.quaternion.copy(_q);
       p.mixer.update(dt);
+    }
+
+    // LOD: أقرب ٨ بس بالموديل الكامل، الباقي بيلبورد، والأبعد من ٨٠ متر يتشال
+    if (player) {
+      for (const p of peds) {
+        const dx = p.obj.position.x - player.x, dz = p.obj.position.z - player.z;
+        p.d2 = dx * dx + dz * dz;
+        if (p.bill) p.bill.position.set(p.obj.position.x, 0.16, p.obj.position.z);
+      }
+      const sorted = peds.slice().sort((a, b) => a.d2 - b.d2);
+      for (let i = 0; i < sorted.length; i++) {
+        const p = sorted[i];
+        const full = i < 8 && p.d2 < 34 * 34;
+        if (p.obj.visible !== full) p.obj.visible = full;
+        if (p.bill) {
+          const showBill = !full && p.d2 < 80 * 80;
+          if (p.bill.visible !== showBill) p.bill.visible = showBill;
+          if (showBill) {
+            p.bill.rotation.y = Math.atan2(player.x - p.obj.position.x, player.z - p.obj.position.z);
+          }
+        }
+      }
     }
   }
 

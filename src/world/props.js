@@ -378,7 +378,8 @@ export function buildProps(scene, blocks, intersections) {
       map: signAtlas(), emissiveMap: signAtlas(), emissive: 0xffffff, emissiveIntensity: 0,
       roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide,
     });
-    const boardMesh = new THREE.InstancedMesh(frameGeo, boardMat, bbMats.length);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x2f3438, roughness: 0.7, metalness: 0.25 });
+    const boardMesh = new THREE.InstancedMesh(frameGeo, frameMat, bbMats.length);
     bbMats.forEach((m, i) => boardMesh.setMatrixAt(i, m));
     boardMesh.instanceMatrix.needsUpdate = true;
     group.add(boardMesh);
