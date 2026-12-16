@@ -42,10 +42,10 @@ void main(){
     vec2 uv = d.xz / max(h + 0.14, 0.14) * 0.6;
     uv += vec2(time * 0.0035, time * 0.0012);
     float c = fbm(uv * 1.7);
-    float cov = smoothstep(0.50, 0.84, c) * smoothstep(0.01, 0.20, h);
-    vec3 cloudCol = mix(vec3(0.95, 0.96, 0.99), vec3(1.0, 0.84, 0.68), clamp(sunColor.r * 1.2, 0.0, 1.0));
-    cloudCol *= mix(0.22, 1.0, 1.0 - night * 0.9);
-    col = mix(col, cloudCol, cov * (0.62 + 0.30 * (1.0 - night)));
+    float cov = smoothstep(0.58, 0.88, c) * smoothstep(0.01, 0.16, h);
+    vec3 cloudCol = mix(vec3(1.02, 1.03, 1.05), vec3(1.05, 0.92, 0.80), clamp(sunColor.r * 0.9, 0.0, 1.0));
+    cloudCol *= mix(0.30, 1.0, 1.0 - night * 0.85);
+    col = mix(col, cloudCol, cov * (0.48 + 0.42 * (1.0 - night)));
   }
 
   // ---- نجوم بالليل ----
