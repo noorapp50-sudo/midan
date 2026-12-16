@@ -362,7 +362,7 @@ export class Car {
 
     // steering wheel + needles
     if (this.parts.steeringWheel) {
-      this.parts.steeringWheel.rotation.z = -this.steer * 5.2;
+      this.parts.steeringWheel.rotation.z = this.steer * 1.7;
     }
     this.speedKmh = Math.abs(this.speed) * 3.6;
     const gearIdx = this.speedKmh < 1 ? 0 : Math.min(5, Math.floor(this.speedKmh / 26) + 1);

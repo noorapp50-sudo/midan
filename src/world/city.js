@@ -68,6 +68,17 @@ function buildSea(scene, engine) {
 }
 
 export function buildCity(scene, engine, wallTexes = []) {
+  // base ground under the whole city: any gap in the road/block meshes shows this,
+  // never the sea plane that sits 18 cm below and used to poke through as "water on the road"
+  {
+    const baseGeo = new THREE.PlaneGeometry(820, 620);
+    baseGeo.rotateX(-Math.PI / 2);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x3b3a36, roughness: 1 });
+    const base = new THREE.Mesh(baseGeo, baseMat);
+    base.position.set(0, -0.07, -100);
+    base.receiveShadow = true;
+    scene.add(base);
+  }
   const roads = buildRoads(scene);
   const buildings = buildBuildings(scene, roads.blocks, wallTexes);
   buildProps(scene, roads.blocks, roads.intersections);

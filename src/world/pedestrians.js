@@ -287,7 +287,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
     const billCol = new THREE.Color(pick(clothing === 'thobe' || clothing === 'abaya' ? [0xe8e4d8, 0x2b2b33, 0x4a4a52, 0xd8d2c4] : TSHIRT));
     const bill = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.76),
       new THREE.MeshBasicMaterial({ map: billboardTexture(), color: billCol, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, depthWrite: true }));
-    bill.position.set(0, 0.16, 0);
+    bill.position.set(0, 0.16 + 0.88, 0);
     bill.visible = false;
     group.add(bill);
     ped.bill = bill;
@@ -352,7 +352,7 @@ export async function buildPedestrians(scene, count = 32, origin = { x: 0, z: -1
       for (const p of peds) {
         const dx = p.obj.position.x - player.x, dz = p.obj.position.z - player.z;
         p.d2 = dx * dx + dz * dz;
-        if (p.bill) p.bill.position.set(p.obj.position.x, 0.16, p.obj.position.z);
+        if (p.bill) p.bill.position.set(p.obj.position.x, 0.16 + 0.88, p.obj.position.z);
       }
       const sorted = peds.slice().sort((a, b) => a.d2 - b.d2);
       for (let i = 0; i < sorted.length; i++) {
